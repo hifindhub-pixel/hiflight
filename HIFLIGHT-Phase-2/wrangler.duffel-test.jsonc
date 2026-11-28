@@ -1,0 +1,19 @@
+// Site de TEST du moteur de vols Duffel. Worker séparé : aucun domaine, aucune tâche planifiée.
+// Secret à saisir dans Cloudflare : DUFFEL_ACCESS_TOKEN (jeton duffel_test_… uniquement).
+{
+  "name": "hiflight-duffel-test",
+  "main": "worker-duffel-test.ts",
+  "compatibility_date": "2026-10-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "previews": {},
+  "workers_dev": true,
+  "routes": [],
+  "ratelimits": [
+    { "name": "DUFFEL_SEARCH_LIMITER", "namespace_id": "196428001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "DUFFEL_PLACES_LIMITER", "namespace_id": "196428002", "simple": { "limit": 90, "period": 60 } }
+  ],
+  "account_id": "0e347c14aca97a02f4f6fb6b971d69df"
+}

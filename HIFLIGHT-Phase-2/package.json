@@ -10,7 +10,9 @@
     "test": "node --experimental-strip-types scripts/test-route-stats.mjs",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "build:cloudflare": "opennextjs-cloudflare build",
-    "deploy:cloudflare": "opennextjs-cloudflare deploy"
+    "deploy:cloudflare": "opennextjs-cloudflare deploy",
+    "build:duffel-test": "NEXT_PUBLIC_FLIGHT_ENGINE=duffel opennextjs-cloudflare build --config wrangler.duffel-test.jsonc",
+    "deploy:duffel-test": "opennextjs-cloudflare deploy --config wrangler.duffel-test.jsonc"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

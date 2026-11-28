@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { isDuffelEngine } from "@/lib/flight-engine";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
@@ -88,12 +89,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Impact-Site-Verification: 52b1d8cb-a0bb-4e31-b350-02e35cb25e61
         </span>
         <AuthProvider>
-          <Analytics />
-          <AffiliateScripts />
+          {!isDuffelEngine && <Analytics />}
+          {!isDuffelEngine && <AffiliateScripts />}
             <Header />
             {children}
             <Footer />
-          <CookieBanner />
+          {!isDuffelEngine && <CookieBanner />}
         </AuthProvider>
       </body>
     </html>

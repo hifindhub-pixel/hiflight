@@ -5,9 +5,11 @@ import FlightSearchButton from "./FlightSearchButton";
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { airportCities, AirportCity, findAirportCity } from "@/lib/airports";
 import { searchUrl } from "@/lib/content";
+import { isDuffelEngine } from "@/lib/flight-engine";
+import { FlightQuery, serializeFlightQuery } from "@/lib/duffel/query";
 import { trackPartnerClick, trackSearch } from "./Analytics";
 
-type Props = { origin?: string; destination?: string; originCode?: string; destinationCode?: string; compact?: boolean };
+type Props = { origin?: string; destination?: string; originCode?: string; destinationCode?: string; compact?: boolean; initialQuery?: FlightQuery | null };
 type DateMode = "departure" | "return";
 type TripType = "roundtrip" | "oneway" | "multicity";
 type TravelClass = "economy" | "business" | "first";
@@ -142,7 +144,8 @@ function CityField({ label, value, selectedCode, onChange, onSelect }: {
     const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/cities?mode=flight&q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const endpoint = isDuffelEngine ? "/api/duffel/places/?" : "/api/cities?mode=flight&";
+        const response = await fetch(`${endpoint}q=${encodeURIComponent(query)}`, { signal: controller.signal });
         if (!response.ok) throw new Error("flight-places-unavailable");
         const payload = (await response.json()) as { cities: ApiPlace[] };
         const places = payload.cities.filter((place) => place.code).map((place) => ({ id: place.id, type: place.type, city: place.name, country: place.countryName, code: place.code, airports: place.type === "airport" ? "Aéroport" : undefined, distanceKm: place.distanceKm, referenceCity: place.referenceCity }));
@@ -218,25 +221,30 @@ function MonthView({ month, prices, mode, departure, returnDate, minimumDate = "
   );
 }
 
-export default function SearchForm({ origin = "", destination = "", originCode = "", destinationCode = "", compact = false }: Props) {
-  const [from, setFrom] = useState(originCode ? `${origin} (${originCode})` : origin);
-  const [to, setTo] = useState(destinationCode ? `${destination} (${destinationCode})` : destination);
-  const [fromCode, setFromCode] = useState(originCode);
-  const [toCode, setToCode] = useState(destinationCode);
-  const [tripType, setTripType] = useState<TripType>("roundtrip");
-  const [departure, setDeparture] = useState("");
-  const [returnDate, setReturnDate] = useState("");
+export default function SearchForm({ origin = "", destination = "", originCode = "", destinationCode = "", compact = false, initialQuery = null }: Props) {
+  // Sur la page de résultats, le formulaire reprend la recherche en cours.
+  const first = initialQuery?.legs[0];
+  const isReturn = initialQuery?.legs.length === 2 && initialQuery.legs[1].from === first?.to && initialQuery.legs[1].to === first?.from;
+  const initialType: TripType = !initialQuery ? "roundtrip" : isReturn ? "roundtrip" : initialQuery.legs.length === 1 ? "oneway" : "multicity";
+  const placeLabel = (code: string) => { const match = findAirportCity(code); return match ? `${match.city} (${match.code})` : code; };
+  const [from, setFrom] = useState(first ? placeLabel(first.from) : originCode ? `${origin} (${originCode})` : origin);
+  const [to, setTo] = useState(first ? placeLabel(first.to) : destinationCode ? `${destination} (${destinationCode})` : destination);
+  const [fromCode, setFromCode] = useState(first?.from || originCode);
+  const [toCode, setToCode] = useState(first?.to || destinationCode);
+  const [tripType, setTripType] = useState<TripType>(initialType);
+  const [departure, setDeparture] = useState(first?.date || "");
+  const [returnDate, setReturnDate] = useState(isReturn ? initialQuery!.legs[1].date : "");
   const [dateMode, setDateMode] = useState<DateMode>("departure");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [priceStatus, setPriceStatus] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
-  const [adults, setAdults] = useState(1);
-  const [children, setChildren] = useState(0);
-  const [infants, setInfants] = useState(0);
-  const [travelClass, setTravelClass] = useState<TravelClass>("economy");
-  const [direct, setDirect] = useState(false);
-  const [multiLegs, setMultiLegs] = useState<MultiLeg[]>([
+  const [adults, setAdults] = useState(initialQuery?.adults || 1);
+  const [children, setChildren] = useState(initialQuery?.children || 0);
+  const [infants, setInfants] = useState(initialQuery?.infants || 0);
+  const [travelClass, setTravelClass] = useState<TravelClass>(initialQuery?.cabin || "economy");
+  const [direct, setDirect] = useState(initialQuery?.direct || false);
+  const [multiLegs, setMultiLegs] = useState<MultiLeg[]>(initialQuery && initialType === "multicity" ? initialQuery.legs.map((leg) => ({ from: placeLabel(leg.from), fromCode: leg.from, to: placeLabel(leg.to), toCode: leg.to, date: leg.date })) : [
     { from: "", fromCode: "", to: "", toCode: "", date: "" },
     { from: "", fromCode: "", to: "", toCode: "", date: "" },
   ]);
@@ -259,7 +267,7 @@ export default function SearchForm({ origin = "", destination = "", originCode =
   }, [calendarOpen]);
 
   useEffect(() => {
-    if (!calendarOpen || !calendarFromCode || !calendarToCode) { setPriceStatus("idle"); return; }
+    if (isDuffelEngine || !calendarOpen || !calendarFromCode || !calendarToCode) { setPriceStatus("idle"); return; }
     const controller = new AbortController();
     setPriceStatus("loading");
     Promise.all([calendarMonth, addMonths(calendarMonth, 1)].map(async (month) => {
@@ -350,6 +358,12 @@ export default function SearchForm({ origin = "", destination = "", originCode =
       if (tripType === "roundtrip" && !returnDate) { setError("Sélectionnez une date de retour, ou choisissez Aller simple."); return; }
       route = `${fromCode}${formatRouteDate(departure)}${toCode}${tripType === "roundtrip" ? formatRouteDate(returnDate) : ""}`;
     }
+    const duffelQuery: FlightQuery = {
+      legs: tripType === "multicity"
+        ? multiLegs.map((leg) => ({ from: leg.fromCode, to: leg.toCode, date: leg.date }))
+        : [{ from: fromCode, to: toCode, date: departure }, ...(tripType === "roundtrip" ? [{ from: toCode, to: fromCode, date: returnDate }] : [])],
+      adults, children, infants, cabin: travelClass, direct,
+    };
     route += passengerSuffix(travelClass, adults, children, infants);
     const analyticsParams = {
       origin: tripType === "multicity" ? multiLegs[0].fromCode : fromCode,
@@ -358,6 +372,11 @@ export default function SearchForm({ origin = "", destination = "", originCode =
       source: window.location.pathname,
     };
     trackSearch("flight", analyticsParams);
+    if (isDuffelEngine) {
+      // Les résultats restent sur HiFlight.
+      window.location.assign(`/recherche/?${serializeFlightQuery(duffelQuery)}`);
+      return;
+    }
     const target = new URL(searchUrl); target.pathname = "/"; target.search = "";
     target.searchParams.set("flightSearch", route);
     if (direct) target.searchParams.set("direct", "true");
@@ -408,7 +427,7 @@ export default function SearchForm({ origin = "", destination = "", originCode =
               <div className="calendar-top"><div><strong>Choisissez la date</strong><span>La date doit suivre l’étape précédente.</span></div><button type="button" aria-label="Fermer" onClick={() => { setCalendarOpen(false); setMultiDateIndex(null); }}>×</button></div>
               <div className="calendar-nav"><button type="button" aria-label="Mois précédent" onClick={() => setCalendarMonth((month) => addMonths(month, -1))} disabled={monthKey(calendarMonth) <= monthKey(new Date())}>‹</button><button type="button" aria-label="Mois suivant" onClick={() => setCalendarMonth((month) => addMonths(month, 1))}>›</button></div>
               <div className="calendar-grid"><MonthView month={calendarMonth} prices={prices} mode="departure" departure={leg.date} returnDate="" minimumDate={index ? multiLegs[index - 1].date : ""} onChoose={chooseDate} /><MonthView month={addMonths(calendarMonth, 1)} prices={prices} mode="departure" departure={leg.date} returnDate="" minimumDate={index ? multiLegs[index - 1].date : ""} onChoose={chooseDate} /></div>
-              <div className="calendar-status">{!leg.fromCode || !leg.toCode ? "Sélectionnez les villes de cette étape pour voir les prix." : priceStatus === "loading" ? "Chargement des meilleurs prix…" : priceStatus === "unavailable" ? "Dates disponibles — les prix seront confirmés lors de la recherche." : priceStatus === "ready" && !Object.keys(prices).length ? "Aucun prix disponible pour ces dates." : ""}</div>
+              <div className="calendar-status">{isDuffelEngine ? "" : !leg.fromCode || !leg.toCode ? "Sélectionnez les villes de cette étape pour voir les prix." : priceStatus === "loading" ? "Chargement des meilleurs prix…" : priceStatus === "unavailable" ? "Dates disponibles — les prix seront confirmés lors de la recherche." : priceStatus === "ready" && !Object.keys(prices).length ? "Aucun prix disponible pour ces dates." : ""}</div>
             </div>}
           </div>
           {multiLegs.length > 2 && <button type="button" className="remove-leg" aria-label={`Supprimer l’étape ${index + 1}`} onClick={() => setMultiLegs((current) => current.filter((_, legIndex) => legIndex !== index))}>×</button>}
@@ -430,7 +449,7 @@ export default function SearchForm({ origin = "", destination = "", originCode =
               <div className="calendar-top"><div><strong>{dateMode === "departure" ? "Choisissez votre aller" : "Choisissez votre retour"}</strong><span>Les prix affichés sont indicatifs et peuvent évoluer.</span></div><button type="button" aria-label="Fermer" onClick={() => setCalendarOpen(false)}>×</button></div>
               <div className="calendar-nav"><button type="button" aria-label="Mois précédent" onClick={() => setCalendarMonth((month) => addMonths(month, -1))} disabled={monthKey(calendarMonth) <= monthKey(new Date())}>‹</button><button type="button" aria-label="Mois suivant" onClick={() => setCalendarMonth((month) => addMonths(month, 1))}>›</button></div>
               <div className="calendar-grid"><MonthView month={calendarMonth} prices={prices} mode={dateMode} departure={departure} returnDate={returnDate} onChoose={chooseDate} /><MonthView month={addMonths(calendarMonth, 1)} prices={prices} mode={dateMode} departure={departure} returnDate={returnDate} onChoose={chooseDate} /></div>
-              <div className="calendar-status">{!fromCode || !toCode ? "Sélectionnez d’abord le départ et la destination pour voir les prix." : priceStatus === "loading" ? "Chargement des meilleurs prix…" : priceStatus === "unavailable" ? "Dates disponibles — les prix seront confirmés lors de la recherche." : priceStatus === "ready" && !Object.keys(prices).length ? "Aucun prix disponible pour ces dates." : ""}</div>
+              <div className="calendar-status">{isDuffelEngine ? "" : !fromCode || !toCode ? "Sélectionnez d’abord le départ et la destination pour voir les prix." : priceStatus === "loading" ? "Chargement des meilleurs prix…" : priceStatus === "unavailable" ? "Dates disponibles — les prix seront confirmés lors de la recherche." : priceStatus === "ready" && !Object.keys(prices).length ? "Aucun prix disponible pour ces dates." : ""}</div>
             </div>
           )}
         </div>
