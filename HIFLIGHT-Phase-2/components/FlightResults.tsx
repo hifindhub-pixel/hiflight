@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import SearchForm from "./SearchForm";
 import styles from "./FlightResults.module.css";
 import { parseFlightQuery } from "@/lib/duffel/query";
@@ -93,7 +94,8 @@ function OfferCard({ offer, travelers }: { offer: FlightOffer; travelers: number
       </div>
       <div className={styles.verify}>
         <button type="button" onClick={verify} disabled={check.busy}>{check.busy ? "Vérification…" : "Vérifier le prix"}</button>
-        <span role="status">{check.text || "La réservation n’est pas encore ouverte sur ce site de test."}</span>
+        <Link className={styles.book} href={`/reservation/?offer=${offer.id}`}>Choisir ce vol</Link>
+        <span role="status">{check.text || "Réservation d’essai : aucun argent n’est prélevé."}</span>
       </div>
     </div>}
   </article>;

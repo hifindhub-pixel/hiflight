@@ -55,3 +55,4 @@
   .detail { padding:4px 16px 18px; }
 }
 .top :global(form.search-form) { margin-top:22px; }
+.verify .book { display:inline-flex; min-height:44px; align-items:center; padding:0 22px; border-radius:10px; color:#fff; background:var(--navy); font-weight:800; }

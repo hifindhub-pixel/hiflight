@@ -7,15 +7,15 @@ import { frenchCityName } from "@/lib/duffel/french-places";
 const API = "https://api.duffel.com";
 
 export class DuffelError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public code = "", public detail = "") { super(message); }
 }
 
 type RateLimiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
 
-export async function withinRateLimit(request: NextRequest, bucket: "search" | "places") {
+export async function withinRateLimit(request: NextRequest, bucket: "search" | "places" | "order") {
   try {
     const env = getCloudflareContext().env as unknown as Record<string, RateLimiter | undefined>;
-    const limiter = env[bucket === "search" ? "DUFFEL_SEARCH_LIMITER" : "DUFFEL_PLACES_LIMITER"];
+    const limiter = env[{ search: "DUFFEL_SEARCH_LIMITER", places: "DUFFEL_PLACES_LIMITER", order: "DUFFEL_ORDER_LIMITER" }[bucket]];
     if (!limiter) return true;
     return (await limiter.limit({ key: request.headers.get("cf-connecting-ip") || "local" })).success;
   } catch {
@@ -31,7 +31,7 @@ function accessToken() {
   return token;
 }
 
-export async function duffel<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<T> {
+export async function duffel<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
   const token = accessToken();
   let response: Response;
   try {
@@ -42,21 +42,23 @@ export async function duffel<T>(path: string, init: { method?: "GET" | "POST"; b
         "Duffel-Version": "v2", Authorization: `Bearer ${token}`,
       },
       body: init.body ? JSON.stringify(init.body) : undefined,
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(init.timeoutMs || 30000),
       cache: "no-store",
     });
   } catch {
-    throw new DuffelError(504, "Les compagnies mettent trop de temps à répondre. Relancez la recherche.");
+    throw new DuffelError(504, "Les compagnies mettent trop de temps à répondre. Relancez la recherche.", "no_response");
   }
   const payload = (await response.json().catch(() => null)) as { data?: T; errors?: Array<{ code?: string; title?: string; message?: string }> } | null;
   if (!response.ok || !payload?.data) {
     const first = payload?.errors?.[0];
     console.log(`Duffel ${response.status} ${first?.code || ""} ${first?.message || ""}`);
+    const code = first?.code || "";
+    const detail = first?.message || "";
     if (response.status === 401) throw new DuffelError(503, "La clé Duffel de test est refusée.");
     if (response.status === 429) throw new DuffelError(429, "Trop de recherches à la suite. Patientez une minute.");
-    if (response.status === 404 || first?.code === "offer_no_longer_available") throw new DuffelError(404, "Cette offre n’est plus disponible. Relancez la recherche.");
-    if (response.status === 400 || response.status === 422) throw new DuffelError(400, "Cette recherche n’est pas acceptée. Vérifiez les villes et les dates.");
-    throw new DuffelError(502, "Les tarifs sont momentanément indisponibles.");
+    if (response.status === 404 || code === "offer_no_longer_available") throw new DuffelError(404, "Cette offre n’est plus disponible. Relancez la recherche.", code);
+    if (response.status === 400 || response.status === 422) throw new DuffelError(400, "Cette recherche n’est pas acceptée. Vérifiez les villes et les dates.", code, detail);
+    throw new DuffelError(502, "Les tarifs sont momentanément indisponibles.", code);
   }
   return payload.data;
 }

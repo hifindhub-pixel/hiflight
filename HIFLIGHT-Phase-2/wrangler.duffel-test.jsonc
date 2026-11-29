@@ -13,7 +13,8 @@
   "routes": [],
   "ratelimits": [
     { "name": "DUFFEL_SEARCH_LIMITER", "namespace_id": "196428001", "simple": { "limit": 10, "period": 60 } },
-    { "name": "DUFFEL_PLACES_LIMITER", "namespace_id": "196428002", "simple": { "limit": 90, "period": 60 } }
+    { "name": "DUFFEL_PLACES_LIMITER", "namespace_id": "196428002", "simple": { "limit": 90, "period": 60 } },
+    { "name": "DUFFEL_ORDER_LIMITER", "namespace_id": "196428003", "simple": { "limit": 3, "period": 60 } }
   ],
   "account_id": "0e347c14aca97a02f4f6fb6b971d69df"
 }
