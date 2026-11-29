@@ -2,6 +2,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { NextRequest } from "next/server";
 import type { FlightCondition, FlightOffer } from "./types";
+import { frenchCityName } from "@/lib/duffel/french-places";
 
 const API = "https://api.duffel.com";
 
@@ -106,8 +107,8 @@ export function normalizeOffer(offer: RawOffer): FlightOffer {
     expiresAt: offer.expires_at,
     co2Kg: offer.total_emissions_kg ? Number(offer.total_emissions_kg) : null,
     slices: offer.slices.map((slice) => ({
-      from: slice.origin.iata_code || "", fromCity: slice.origin.city_name || slice.origin.name || "",
-      to: slice.destination.iata_code || "", toCity: slice.destination.city_name || slice.destination.name || "",
+      from: slice.origin.iata_code || "", fromCity: frenchCityName(slice.origin.city_name || slice.origin.name || ""),
+      to: slice.destination.iata_code || "", toCity: frenchCityName(slice.destination.city_name || slice.destination.name || ""),
       durationMinutes: minutes(slice.duration),
       segments: slice.segments.map((segment) => ({
         from: segment.origin.iata_code || "", fromName: segment.origin.name || "",

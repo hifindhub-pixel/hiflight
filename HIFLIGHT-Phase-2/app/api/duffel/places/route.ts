@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isDuffelEngine } from "@/lib/flight-engine";
 import { duffel, withinRateLimit } from "@/lib/duffel/server";
+import { frenchCityName, matchFrenchPlaces } from "@/lib/duffel/french-places";
 
 export const dynamic = "force-dynamic";
 
@@ -12,18 +13,26 @@ export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() || "";
   if (query.length < 2 || query.length > 80) return NextResponse.json({ cities: [] });
   if (!(await withinRateLimit(request, "places"))) return NextResponse.json({ cities: [] }, { status: 429 });
+  const local = matchFrenchPlaces(query);
+  const localCities = local.map((place) => ({ id: `fr-${place.code}`, type: "city" as const, name: place.name, countryName: place.country, code: place.code }));
   try {
-    const places = await duffel<RawPlace[]>(`/places/suggestions?query=${encodeURIComponent(query)}`);
+    // « Londres » est envoyé à Duffel sous la forme « London » pour obtenir aussi ses aéroports.
+    const places = await duffel<RawPlace[]>(`/places/suggestions?query=${encodeURIComponent(local[0]?.english || query)}`);
     const countries = new Intl.DisplayNames(["fr"], { type: "region" });
-    const cities = places.filter((place) => place.iata_code).sort((a, b) => Number(b.type === "city") - Number(a.type === "city")).slice(0, 10).map((place) => ({
-      id: place.id, type: place.type,
-      name: place.type === "airport" && place.city_name && !place.name.includes(place.city_name) ? `${place.city_name} — ${place.name}` : place.name,
-      countryName: place.iata_country_code ? countries.of(place.iata_country_code) || place.iata_country_code : "",
-      code: place.iata_code!,
-    }));
-    return NextResponse.json({ cities });
+    const known = new Set(localCities.map((place) => place.code));
+    const remote = places.filter((place) => place.iata_code && !known.has(place.iata_code)).sort((a, b) => Number(b.type === "city") - Number(a.type === "city")).map((place) => {
+      const cityName = place.city_name ? frenchCityName(place.city_name) : "";
+      return {
+        id: place.id, type: place.type,
+        name: place.type === "city" ? frenchCityName(place.name) : cityName && !place.name.includes(place.city_name!) ? `${cityName} — ${place.name}` : place.name,
+        countryName: place.iata_country_code ? countries.of(place.iata_country_code) || place.iata_country_code : "",
+        code: place.iata_code!,
+      };
+    });
+    return NextResponse.json({ cities: [...localCities, ...remote].slice(0, 10) });
   } catch {
-    // Le champ bascule alors sur sa liste intégrée de grandes villes.
+    // Duffel indisponible : on garde les villes connues, sinon le champ utilise sa liste intégrée.
+    if (localCities.length) return NextResponse.json({ cities: localCities });
     return NextResponse.json({ cities: [], unavailable: true }, { status: 502 });
   }
 }
