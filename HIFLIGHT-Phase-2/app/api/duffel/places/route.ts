@@ -22,7 +22,15 @@ export async function GET(request: NextRequest) {
     const known = new Set(localCities.map((place) => place.code));
     // Quand la saisie a été traduite, on écarte les rapprochements hors sujet de Duffel (« Geneva » → « General… »).
     const expected = local[0] ? normalizePlace(local[0].english) : "";
-    const remote = places.filter((place) => place.iata_code && !known.has(place.iata_code) && normalizePlace(`${place.city_name || ""} ${place.name}`).includes(expected)).sort((a, b) => Number(b.type === "city") - Number(a.type === "city")).map((place) => {
+    // Les aéroports de la ville demandée (même ville, même pays) passent devant les homonymes.
+    const rank = (place: RawPlace) => {
+      if (place.type === "city") return 0;
+      const sameCity = local[0] && normalizePlace(place.city_name || "") === expected;
+      const sameCountry = local[0] && place.iata_country_code && countries.of(place.iata_country_code) === local[0].country;
+      return sameCity && sameCountry ? 1 : 2;
+    };
+    const remote = places.filter((place) => place.iata_code && !known.has(place.iata_code) && normalizePlace(`${place.city_name || ""} ${place.name}`).includes(expected))
+      .sort((a, b) => rank(a) - rank(b)).map((place) => {
       const cityName = place.city_name ? frenchCityName(place.city_name) : "";
       return {
         id: place.id, type: place.type,
