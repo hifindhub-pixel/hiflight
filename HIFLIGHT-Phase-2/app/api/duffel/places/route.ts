@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isDuffelEngine } from "@/lib/flight-engine";
 import { duffel, withinRateLimit } from "@/lib/duffel/server";
-import { frenchCityName, matchFrenchPlaces } from "@/lib/duffel/french-places";
+import { frenchCityName, matchFrenchPlaces, normalizePlace } from "@/lib/duffel/french-places";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,9 @@ export async function GET(request: NextRequest) {
     const places = await duffel<RawPlace[]>(`/places/suggestions?query=${encodeURIComponent(local[0]?.english || query)}`);
     const countries = new Intl.DisplayNames(["fr"], { type: "region" });
     const known = new Set(localCities.map((place) => place.code));
-    const remote = places.filter((place) => place.iata_code && !known.has(place.iata_code)).sort((a, b) => Number(b.type === "city") - Number(a.type === "city")).map((place) => {
+    // Quand la saisie a été traduite, on écarte les rapprochements hors sujet de Duffel (« Geneva » → « General… »).
+    const expected = local[0] ? normalizePlace(local[0].english) : "";
+    const remote = places.filter((place) => place.iata_code && !known.has(place.iata_code) && normalizePlace(`${place.city_name || ""} ${place.name}`).includes(expected)).sort((a, b) => Number(b.type === "city") - Number(a.type === "city")).map((place) => {
       const cityName = place.city_name ? frenchCityName(place.city_name) : "";
       return {
         id: place.id, type: place.type,
