@@ -8,7 +8,8 @@ const API_BASE = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
-const MAX_RATE_LIMIT_WAITS = 10;
+// Attente maximale par relevé : avec une dernière pause, elle reste sous le délai de génération d’une page (300 s, next.config.ts).
+const MAX_RATE_LIMIT_WAIT_MS = 170_000;
 const MAX_PAUSE_SECONDS = 60;
 let pausedUntil = 0;
 
@@ -37,7 +38,7 @@ async function fetchMonth(token: string, route: FlightRoute, key: string): Promi
   // Deux tentatives pour les erreurs passagères. Le fournisseur limite le nombre de requêtes par minute (réponse 429) :
   // dans ce cas on attend le délai qu’il indique puis on recommence, sans consommer de tentative.
   let attempt = 1;
-  let rateLimitWaits = 0;
+  const rateLimitDeadline = Date.now() + MAX_RATE_LIMIT_WAIT_MS;
   while (attempt <= 2) {
     await waitForQuota();
     try {
@@ -46,8 +47,7 @@ async function fetchMonth(token: string, route: FlightRoute, key: string): Promi
         const payload = (await response.json()) as { data?: Offer[] };
         return Array.isArray(payload.data) ? payload.data : [];
       }
-      if (response.status === 429 && rateLimitWaits < MAX_RATE_LIMIT_WAITS) {
-        rateLimitWaits += 1;
+      if (response.status === 429 && Date.now() < rateLimitDeadline) {
         pauseRequests(Number(response.headers.get("x-rate-limit-reset")));
         continue;
       }
