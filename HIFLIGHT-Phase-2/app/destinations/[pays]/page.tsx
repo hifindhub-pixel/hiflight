@@ -5,6 +5,9 @@ import JsonLd from "@/components/JsonLd";
 import { blogPosts, isExpired } from "@/lib/blog";
 import { countryPages, defaultOgImage, flightRoutes, siteUrl } from "@/lib/content";
 
+// « de le » devient « du », « de les » devient « des », y compris après « et » (« de l’Asie et du Moyen-Orient »).
+const fromCountry = (name: string) => name.split(" et ").map((part) => part.startsWith("le ") ? `du ${part.slice(3)}` : part.startsWith("les ") ? `des ${part.slice(4)}` : `de ${part}`).join(" et ");
+
 export function generateStaticParams() { return countryPages.map(({ slug }) => ({ pays: slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ pays: string }> }): Promise<Metadata> {
@@ -56,7 +59,7 @@ export default async function CountryPage({ params }: { params: Promise<{ pays: 
         <div>
           <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/vols">Vols</Link> / {country.name}</p>
           <h1>Vol {country.name} pas cher : tous les trajets</h1>
-          <p>Comparez les vols {country.toward} et au départ de {country.withArticle}, avec la durée, les compagnies et les prix par mois de chaque liaison.</p>
+          <p>Comparez les vols {country.toward} et au départ {fromCountry(country.withArticle)}, avec la durée, les compagnies et les prix par mois de chaque liaison.</p>
         </div>
       </section>
       <article className="article">

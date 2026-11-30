@@ -33,10 +33,10 @@ export const blogPosts: BlogPost[] = [
     "category": "Destinations",
     "metaTitle": "Vol Algérie en été : quand réserver ?",
     "title": "Vol pour l’Algérie en été : pourquoi c’est si cher, et comment limiter la casse",
-    "description": "Alger, Oran, Constantine en juillet-août : pourquoi les prix grimpent, quand commencer à comparer, quels aéroports tester et quels frais de bagages surveiller.",
+    "description": "Vol pour Alger ou Oran en juillet-août : pourquoi les prix grimpent, quand comparer, et quels bagages, passeport et visa vérifier avant de payer.",
     "heroImage": "https://images.unsplash.com/photo-1706002027900-a1be40d0627e?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-10-30",
-    "updated": "2026-11-03",
+    "updated": "2026-11-30",
     "readingMinutes": 4,
     "intro": "Tous ceux qui ont déjà cherché un vol pour Alger en juillet connaissent la scène : on ouvre la page, le prix a encore monté depuis la veille, et on se dit qu’on aurait dû s’y prendre plus tôt. Ce n’est pas un hasard, et on peut quand même s’en sortir mieux qu’en payant le premier tarif venu.",
     "sections": [
@@ -50,14 +50,14 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Quand s’y prendre",
         "paragraphs": [
-          "Il n’y a pas de jour miracle, on ne va pas vous mentir. Mais pour juillet-août, une règle de bon sens tient : chaque semaine d’attente réduit le choix de tarifs raisonnables. Autant commencer à regarder tôt, ne serait-ce que pour savoir à quoi ressemble un prix normal sur votre trajet.",
-          "Et si vous avez un peu de marge, jouez avec les jours. Un départ en milieu de semaine revient souvent moins cher qu’un vendredi ou un samedi."
+          "Il n’y a ni jour miracle ni délai qui garantisse le meilleur prix. Pour juillet-août, surtout avec des dates fixes ou en famille, commencez à comparer tôt : vous saurez à quoi ressemble un prix normal sur votre trajet et pourrez réagir quand une offre vous convient.",
+          "Et si vous avez un peu de marge, jouez avec les jours. Comparez aussi les départs en semaine : l’écart dépend du trajet et des dates."
         ]
       },
       {
         "heading": "Les prix du moment",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Voici les prix aller-retour les plus bas relevés par HiFlight pour des départs dans les six prochains mois. Ils ne couvrent pas l’été 2027 et ne disent rien des prix de juillet-août. La date du relevé est indiquée au-dessus du tableau. Ce ne sont pas des prix garantis et les bagages ne sont pas précisés : vérifiez le tarif final et ce qu’il comprend avant de réserver."
         ],
         "routeTable": [
           "paris-alger",
@@ -72,9 +72,21 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Paris n’est pas le seul départ possible",
         "paragraphs": [
-          "Transavia annonce desservir l’Algérie depuis huit villes françaises, dont Marseille, Lyon, Toulouse, Nice et Nantes, en plus d’Orly. Air Algérie relie aussi plusieurs de ces villes. Si vous habitez dans le Sud ou dans la vallée du Rhône, les horaires sont parfois bien plus pratiques qu’au départ de Paris.",
+          "Paris n’est pas le seul point de départ à regarder : comparez aussi depuis la grande ville la plus proche de chez vous. Les liaisons et les jours de vol changent selon la saison, vérifiez-les pour vos dates.",
           "Avant de comparer deux prix, ajoutez le train ou la voiture jusqu’à l’aéroport. Un billet moins cher de vingt euros ne fait pas gagner d’argent si vous devez d’abord monter à Paris."
         ]
+      },
+      {
+        "heading": "Passeport et visa : à régler avant le billet",
+        "paragraphs": [
+          "Avec un passeport français, l’entrée en Algérie est soumise à une obligation de visa, à demander auprès du consulat d’Algérie dont dépend votre domicile. Le passeport doit être valable au moins six mois à la date de la demande de visa.",
+          "Pour les Franco-Algériens, c’est la réglementation applicable aux Algériens qui s’applique. Dans ce cas, pour rentrer en France, il faut un passeport ou une carte nationale d’identité française en cours de validité. Les règles pouvant changer, vérifiez-les sur France Diplomatie et Service-Public avant de partir."
+        ],
+        "callout": {
+          "kind": "piege",
+          "title": "Le billet avant le visa",
+          "text": "Vérifiez vos délais avant d’acheter un billet non remboursable : le visa ne s’obtient pas à la dernière minute à coup sûr."
+        }
       },
       {
         "heading": "Ce qu’on vérifie avant de payer",
@@ -86,7 +98,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Direct ou escale ?",
         "paragraphs": [
-          "Sur une liaison d’environ deux heures, l’escale vous coûte une demi-journée pour économiser peu. Si le vol direct est à un prix correct, prenez-le sans hésiter."
+          "Une escale rallonge le voyage. Comparez la durée totale, le prix avec bagages et le temps de correspondance. Si le vol direct reste dans votre budget, c’est souvent le choix le plus simple."
         ]
       }
     ],
@@ -102,15 +114,19 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "À quelle période les vols pour l’Algérie sont-ils les moins chers ?",
-        "answer": "Hors vacances scolaires et hors fêtes, surtout en semaine. L’été et les périodes de fêtes sont les plus chères."
+        "answer": "Les prix sont souvent plus élevés pendant les vacances scolaires et autour des fêtes. Comparez plusieurs dates : l’écart dépend de votre trajet."
       },
       {
         "question": "Faut-il réserver très tôt pour juillet-août ?",
-        "answer": "Oui, mieux vaut comparer tôt. Chaque semaine d’attente réduit le choix de tarifs raisonnables."
+        "answer": "Mieux vaut commencer à comparer tôt, surtout si vos dates sont fixes. Aucun délai ne garantit le meilleur prix."
       },
       {
-        "question": "Quelles villes ont des vols directs vers l’Algérie ?",
-        "answer": "Paris, Marseille, Lyon et Toulouse, entre autres. Les jours de desserte varient selon la saison, vérifiez-les avant de réserver."
+        "question": "Faut-il un visa pour aller en Algérie avec un passeport français ?",
+        "answer": "Oui, l’entrée en Algérie est soumise à une obligation de visa pour les Français. Le passeport doit être valable au moins six mois à la date de la demande. Les Franco-Algériens relèvent de la réglementation applicable aux Algériens."
+      },
+      {
+        "question": "Que vérifier sur les bagages avant de payer ?",
+        "answer": "Le poids inclus en soute, le nombre de valises autorisées et le prix d’une valise en plus. Ces règles dépendent du tarif choisi : comparez le total, bagages compris."
       }
     ]
   },
@@ -211,17 +227,47 @@ export const blogPosts: BlogPost[] = [
     "category": "Conseils",
     "metaTitle": "Orly, Roissy ou Beauvais : quel aéroport choisir ?",
     "title": "Orly, Roissy ou Beauvais : le billet le moins cher n’est pas toujours le bon",
-    "description": "Orly, Roissy-Charles de Gaulle ou Beauvais : accès, temps de transfert et prix total pour choisir l’aéroport parisien qui vous convient vraiment.",
+    "description": "Orly, Roissy-Charles de Gaulle ou Beauvais : accès, navette de Beauvais et coût total pour choisir l’aéroport parisien qui vous convient.",
     "heroImage": "https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-10-30",
-    "updated": "2026-11-03",
+    "updated": "2026-11-30",
     "readingMinutes": 4,
-    "intro": "On repère un vol à 29 €, on clique, et ce n’est qu’au moment de payer qu’on lit « Beauvais ». Choisir son aéroport, c’est choisir son trajet, son budget transfert et parfois sa compagnie. Mieux vaut le faire les yeux ouverts.",
+    "intro": "On repère un billet très bas, on clique, et l’on découvre au moment de payer qu’il part de Beauvais. Choisir son aéroport, c’est aussi choisir son trajet, son budget de transfert et ses horaires. Mieux vaut comparer le coût total avant de réserver.",
     "sections": [
+      {
+        "heading": "Les trois aéroports en un coup d’œil",
+        "paragraphs": [
+          "Aucun n’est le meilleur pour tout le monde. Partez de votre adresse, de vos bagages et de vos horaires."
+        ],
+        "table": {
+          "headers": [
+            "Aéroport",
+            "Accès à connaître",
+            "À regarder si"
+          ],
+          "rows": [
+            [
+              "Roissy-Charles de Gaulle",
+              "RER B",
+              "vous cherchez un long-courrier ou une correspondance"
+            ],
+            [
+              "Orly",
+              "Tramway T7 et métro ligne 14",
+              "vous habitez au sud de Paris"
+            ],
+            [
+              "Beauvais",
+              "Navette, à partir de 1 h 15 depuis Porte Maillot",
+              "l’écart de prix couvre le transfert et le temps perdu"
+            ]
+          ]
+        }
+      },
       {
         "heading": "Roissy-Charles de Gaulle, le géant",
         "paragraphs": [
-          "Au nord-est de Paris, c’est le plus grand aéroport de la région et celui qui propose le plus de vols long-courriers. Le RER B le relie au centre. Prévoyez de la marge, surtout en cas de perturbations, parce que le RER B a ses jours.",
+          "Au nord-est de Paris, c’est le plus grand aéroport de la région et celui qui propose le plus de vols long-courriers. Le RER B le relie au centre. Prévoyez de la marge et, en cas de perturbation de la ligne, une solution de secours.",
           "Pour un long-courrier ou un vol avec correspondance, CDG est souvent le choix évident."
         ]
       },
@@ -234,14 +280,20 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Beauvais, le pari du bas prix",
         "paragraphs": [
-          "Beauvais accueille surtout des compagnies low cost. Il est à plus d’une heure de Paris en navette : le billet peut être nettement moins cher, mais le transfert coûte du temps et de l’argent, et les navettes suivent les horaires des vols.",
-          "Ça vaut le coup quand l’écart de prix est net et que vos horaires collent. Sinon, c’est souvent un faux bon plan."
-        ]
+          "Beauvais accueille surtout des compagnies low cost. Depuis Paris Porte Maillot, la navette de l’aéroport met à partir de 1 h 15, selon la circulation. Au 30 novembre 2026, le billet adulte acheté en ligne était affiché à 17,90 € l’aller simple et 29,90 € l’aller-retour ; sur place, à 18 € et 35 €.",
+          "Au départ de Porte Maillot, l’aéroport conseille de prévoir une navette programmée 3 h 30 avant l’heure du vol. D’autres arrêts existent, avec leurs propres conditions. Le détour vaut le coup quand l’écart de prix est net et que vos horaires collent."
+        ],
+        "callout": {
+          "kind": "piege",
+          "title": "Un billet de navette qui ne se rattrape pas",
+          "text": "Selon l’aéroport, les billets de navette ne sont ni modifiables, ni échangeables, ni remboursables. Vérifiez la date et le trajet avant de payer."
+        }
       },
       {
         "heading": "Faire le vrai calcul",
         "paragraphs": [
-          "Pour chaque offre, additionnez le billet avec les bagages dont vous avez besoin, le coût du trajet jusqu’à l’aéroport (transports, taxi ou parking), et le temps perdu en route. Regardez aussi l’horaire de retour : atterrir tard le soir change la facture du taxi."
+          "Pour chaque offre, additionnez le billet avec les bagages dont vous avez besoin, le coût du trajet jusqu’à l’aéroport (transports, taxi ou parking), et le temps perdu en route. Regardez aussi l’horaire de retour : atterrir tard le soir change la facture du taxi.",
+          "Exemple pour deux adultes au départ de Porte Maillot : au tarif en ligne relevé le 30 novembre 2026, deux allers-retours avec la navette de Beauvais coûtent 59,80 €. Calculez de la même façon votre trajet vers Orly ou Roissy. Beauvais n’est avantageux que si l’économie sur les billets, bagages compris, dépasse le surcoût du transfert."
         ]
       }
     ],
@@ -258,6 +310,10 @@ export const blogPosts: BlogPost[] = [
       {
         "question": "Beauvais est-il vraiment moins cher ?",
         "answer": "Le billet est souvent moins cher, mais la navette s’ajoute au prix et au temps de trajet. Faites le total avant de choisir."
+      },
+      {
+        "question": "Comment aller de Paris à l’aéroport de Beauvais ?",
+        "answer": "Une navette part notamment de Paris Porte Maillot. Comptez à partir de 1 h 15 selon la circulation. Au 30 novembre 2026, le billet adulte en ligne était affiché à 17,90 € l’aller simple et 29,90 € l’aller-retour."
       }
     ]
   },
@@ -1227,57 +1283,43 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vol-marrakech-depuis-la-province",
     "category": "Destinations",
-    "metaTitle": "Vol pour Marrakech depuis la province",
-    "title": "Marrakech sans passer par Paris : qui vole depuis chez vous",
-    "description": "Marrakech depuis Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille ou Bâle-Mulhouse : compagnies, durées et conseils pour comparer.",
+    "metaTitle": "Vol Marrakech depuis la province : qui vole ?",
+    "title": "Marrakech depuis la province : qui vole depuis Lyon, Toulouse, Bordeaux ou Nice ?",
+    "description": "Marrakech sans passer par Paris : compagnies citées à Lyon, Toulouse, Bordeaux et Nice, passeport exigé et conseils pour comparer le coût total.",
     "heroImage": "https://images.unsplash.com/photo-1570135460237-510ca82c6781?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-03",
+    "updated": "2026-11-30",
     "readingMinutes": 4,
-    "intro": "Marrakech n’est pas réservée aux Parisiens. De Bordeaux à Lille, de nombreuses villes de province ont des vols, et partir de chez soi évite un train, parfois une nuit d’hôtel, et toujours du stress.",
+    "intro": "Marrakech n’est pas réservée aux Parisiens : on peut aussi comparer des vols au départ de plusieurs villes de province. Partir près de chez soi évite parfois un train ou une nuit d’hôtel, et simplifie souvent le trajet.",
     "sections": [
       {
         "heading": "Qui vole depuis où",
         "paragraphs": [
-          "Le tableau ci-dessous reprend les compagnies relevées au départ des principales villes, d’après des relevés publics d’offres. L’offre varie selon la saison, donc vérifiez toujours les jours de desserte."
+          "Voici les compagnies citées, au 30 novembre 2026, par la page Marrakech de quatre aéroports. Certaines lignes sont saisonnières ou peuvent s’interrompre quelques semaines : vérifiez les jours de vol à vos dates, et que le vol proposé est bien direct.",
+          "Au 30 novembre 2026, Volotea ne vole pas sur Lyon – Marrakech ni sur Bordeaux – Marrakech : ses vols depuis Lyon sont annulés du 25 octobre au 16 décembre, et sa reprise à Bordeaux est reportée au 19 décembre. Vérifiez avant de réserver.",
+          "Pour Marseille, Nantes, Lille ou Bâle-Mulhouse, nous n’avons pas confirmé de liste à jour sur la page de l’aéroport : lancez une recherche avec vos dates."
         ],
         "table": {
           "headers": [
             "Départ",
-            "Compagnies relevées vers le Maroc"
+            "Compagnies citées vers Marrakech"
           ],
           "rows": [
             [
               "Lyon",
-              "Air Arabia Maroc, easyJet, Transavia, Royal Air Maroc, Volotea"
-            ],
-            [
-              "Marseille",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, Transavia"
+              "easyJet, Royal Air Maroc, Transavia, TUI fly, Volotea"
             ],
             [
               "Toulouse",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, easyJet"
+              "easyJet, Ryanair"
             ],
             [
               "Bordeaux",
-              "Air Arabia Maroc, easyJet, Royal Air Maroc, Volotea"
-            ],
-            [
-              "Nantes",
-              "easyJet, Ryanair, Royal Air Maroc, Transavia, Volotea"
+              "easyJet, Royal Air Maroc, Volotea"
             ],
             [
               "Nice",
-              "easyJet, Royal Air Maroc"
-            ],
-            [
-              "Lille",
-              "TUI fly, Ryanair, Transavia, easyJet, Royal Air Maroc, Volotea"
-            ],
-            [
-              "Bâle-Mulhouse",
-              "Air Arabia Maroc, easyJet"
+              "easyJet"
             ]
           ]
         }
@@ -1291,7 +1333,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les prix du moment, ville par ville",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Voici les prix aller-retour les plus bas relevés par HiFlight pour des départs dans les six prochains mois. La date du relevé est indiquée au-dessus du tableau. Ce ne sont pas des prix garantis et les bagages ne sont pas précisés : vérifiez le tarif final et ce qu’il comprend avant de réserver."
         ],
         "routeTable": [
           "lyon-marrakech",
@@ -1307,28 +1349,38 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Quand partir",
         "paragraphs": [
-          "Le printemps et l’automne sont les saisons les plus agréables. L’été est très chaud, avec des prix souvent plus bas. Les vacances scolaires font monter les tarifs."
+          "Le printemps et l’automne offrent en général des températures plus douces pour visiter. L’été peut être très chaud. Les prix changent selon la ville et les dates : comparez plusieurs mois avant de choisir, en particulier si vous dépendez des vacances scolaires."
         ]
       },
       {
-        "heading": "Avant de réserver",
+        "heading": "Passeport et derniers contrôles",
         "paragraphs": [
-          "Certaines liaisons ne sont pas quotidiennes : vérifiez les jours de vol. Regardez aussi les bagages inclus, et les formalités d’entrée selon votre nationalité."
-        ]
+          "Pour un voyageur français, il faut un passeport en cours de validité couvrant tout le séjour : la seule carte nationale d’identité ne permet plus l’entrée. Les voyageurs qui ne résident pas au Maroc doivent aussi pouvoir présenter un billet retour et justifier de ressources suffisantes. Vérifiez les règles à jour sur France Diplomatie avant de partir.",
+          "Certaines liaisons ne sont pas quotidiennes : vérifiez les jours de vol et les bagages inclus."
+        ],
+        "callout": {
+          "kind": "piege",
+          "title": "La carte d’identité ne suffit pas",
+          "text": "Contrôlez le passeport de chaque voyageur, enfants compris, avant d’acheter les billets."
+        }
       }
     ],
     "faq": [
       {
-        "question": "Quelles villes de province ont des vols vers Marrakech ?",
-        "answer": "Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille et Bâle-Mulhouse, entre autres. L’offre varie selon la saison."
+        "question": "Quelles compagnies sont citées vers Marrakech à Lyon, Toulouse, Bordeaux et Nice ?",
+        "answer": "Au 30 novembre 2026, les pages des aéroports citaient easyJet à Lyon, Toulouse, Bordeaux et Nice ; Royal Air Maroc et Volotea à Lyon et Bordeaux ; Ryanair à Toulouse ; Transavia et TUI fly à Lyon. L’offre varie selon la saison. Toutes ne volent pas en ce moment : Volotea a annulé Lyon jusqu’au 16 décembre et reporté sa reprise à Bordeaux au 19 décembre."
       },
       {
         "question": "Combien de temps dure le vol ?",
-        "answer": "Environ 2 h 30 à 3 h 20 selon la ville de départ."
+        "answer": "Les aéroports de Nice et de Lyon indiquent respectivement environ 3 h 05 et 3 h 10. La durée change selon la ville de départ : vérifiez les horaires de votre vol."
       },
       {
         "question": "Est-ce moins cher de partir de Paris ?",
         "answer": "Pas toujours. Comparez le prix total, transport jusqu’à l’aéroport compris, avec un vol direct depuis votre région."
+      },
+      {
+        "question": "Faut-il un passeport pour aller à Marrakech ?",
+        "answer": "Oui, pour un voyageur français : un passeport en cours de validité pour toute la durée du séjour. La seule carte nationale d’identité ne permet plus l’entrée."
       }
     ],
     "relatedRoutes": [
@@ -1431,20 +1483,21 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "barometre-prix-vols-marrakech-barcelone",
     "category": "Destinations",
-    "metaTitle": "Prix vols Marrakech et Barcelone depuis 9 villes",
-    "title": "Marrakech et Barcelone depuis 9 villes : combien coûte vraiment le vol, relevé du 2 novembre 2026",
-    "description": "Prix aller-retour les plus bas relevés vers Marrakech et Barcelone depuis Paris, Lyon, Marseille, Nice, Bordeaux et d’autres villes, avec méthode et limites.",
+    "metaTitle": "Prix vols Marrakech et Barcelone : relevé du 2/11",
+    "title": "Marrakech et Barcelone : les prix relevés le 2 novembre 2026 depuis la France",
+    "description": "Relevé du 2 novembre 2026 : les prix aller-retour les plus bas vers Marrakech et Barcelone depuis Paris, Lyon, Marseille, Nice et d’autres villes.",
     "heroImage": "https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-03",
+    "updated": "2026-11-30",
     "readingMinutes": 4,
-    "intro": "Combien coûte vraiment un vol pour Marrakech ou Barcelone selon la ville d’où l’on part ? On a regardé les prix aller-retour les plus bas relevés le 2 novembre 2026 pour neuf villes françaises. Les chiffres sont là, avec le nombre de dates analysées pour que vous jugiez de leur solidité.",
+    "intro": "À quel prix a-t-on vu des vols pour Marrakech ou Barcelone selon la ville de départ ? Voici les prix aller-retour les plus bas relevés le 2 novembre 2026 pour neuf villes françaises, avec le nombre de dates analysées pour juger de leur solidité. C’est une photographie à cette date, pas le prix d’aujourd’hui.",
     "sections": [
       {
         "heading": "Comment lire ces chiffres",
         "paragraphs": [
-          "Ces tableaux reprennent les prix aller-retour les plus bas relevés le 2 novembre 2026 par le réseau de partenaires HiFlight, pour des départs dans les six prochains mois. Ce ne sont pas des moyennes : ce sont des minimums constatés, qui peuvent ne plus être disponibles quand vous lisez ces lignes.",
-          "La colonne « dates analysées » dit pour combien de dates de départ un prix a été relevé. Plus le chiffre est grand, plus le relevé est solide. En dessous de 6 dates, prenez-le comme une indication."
+          "Ces tableaux reprennent les prix aller-retour les plus bas relevés par HiFlight le 2 novembre 2026, pour des départs dans les six mois suivants. Ce ne sont pas des moyennes : ce sont des minimums constatés, qui peuvent ne plus être disponibles.",
+          "La colonne « dates analysées » dit pour combien de dates de départ un prix a été relevé. Plus le chiffre est grand, plus le relevé est solide. En dessous de 6 dates, prenez-le comme une indication.",
+          "Le relevé ne précise ni les bagages inclus ni les horaires. Les prix sont indiqués par ville : vérifiez l’aéroport exact, notamment à Paris."
         ]
       },
       {
@@ -1530,7 +1583,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Barcelone depuis 9 villes",
         "paragraphs": [
-          "Vers Barcelone, les prix les plus bas vont de 43 € (Paris, 43 dates analysées) à 58 € (Nice et Marseille). Toulouse et Lille n’avaient pas de relevé récent le jour de la mesure."
+          "Vers Barcelone, les prix les plus bas vont de 43 € (Paris, 43 dates analysées) à 58 € (Nice et Marseille). Toulouse et Lille n’avaient pas de relevé récent le jour de la mesure. Le prix de Marseille, relevé sur 3 dates seulement, n’est qu’une indication."
         ],
         "table": {
           "headers": [
@@ -1608,31 +1661,35 @@ export const blogPosts: BlogPost[] = [
         }
       },
       {
-        "heading": "Ce qu’on en retient",
+        "heading": "Les écarts de prix entre les villes",
         "paragraphs": [
-          "Les prix les plus bas tombent surtout pour des départs en décembre et en janvier, hors vacances de fin d’année. Pour Marrakech, les écarts entre Lyon, Toulouse, Marseille et Nantes sont de quelques euros seulement : le trajet jusqu’à l’aéroport peut peser plus lourd que la différence de prix.",
+          "Dans ce relevé, les prix les plus bas correspondent le plus souvent à des départs en décembre ou en janvier ; les tableaux ne donnent que le mois, pas le jour. Pour Marrakech, il y avait au plus 10 € d’écart entre Lyon, Toulouse, Marseille et Nantes : le trajet jusqu’à l’aéroport peut peser davantage.",
           "À l’inverse, Bordeaux – Marrakech sort du lot avec un plancher à 89 €, nettement plus haut que les autres villes comparables."
         ]
       },
       {
         "heading": "Les limites de ce relevé",
         "paragraphs": [
-          "Un seul relevé daté du 2 novembre ne permet pas de dégager une tendance. Les pages de vols de HiFlight sont recalculées chaque jour : pour votre trajet, ouvrez la page correspondante et lisez le relevé à jour."
+          "Un seul relevé, daté du 2 novembre 2026, ne permet pas de dégager une tendance. Les tableaux ne sont pas actualisés, les départs du début novembre sont passés et les prix ont pu changer. Pour votre trajet, ouvrez la page correspondante en vérifiant la date du relevé affiché, ou lancez une recherche."
         ]
       }
     ],
     "faq": [
       {
-        "question": "Quel est le vol le moins cher vers Marrakech depuis la France ?",
-        "answer": "Au relevé du 2 novembre 2026, le prix aller-retour le plus bas était de 43 € depuis Paris, pour un départ en décembre 2026. Ce prix change chaque jour et n’est pas garanti."
+        "question": "Quel était le prix le plus bas vers Marrakech parmi les villes suivies ?",
+        "answer": "Au relevé du 2 novembre 2026, c’était 43 € aller-retour depuis Paris, pour un départ en décembre 2026. Huit des neuf villes avaient un relevé. Ce prix n’est pas garanti et les bagages ne sont pas précisés."
       },
       {
-        "question": "Peut-on partir de province pour moins cher ?",
-        "answer": "Parfois : depuis Lyon, le plancher était de 55 € vers Marrakech et de 53 € vers Barcelone. Comparez le coût total, trajet jusqu’à l’aéroport compris."
+        "question": "Et vers Barcelone ?",
+        "answer": "Au relevé du 2 novembre 2026, le minimum était aussi de 43 € aller-retour depuis Paris, pour un départ en novembre 2026. Toulouse et Lille n’avaient pas de relevé."
       },
       {
-        "question": "D’où viennent ces prix ?",
-        "answer": "Du réseau de partenaires de HiFlight, qui relève les prix aller-retour les plus bas pour les six prochains mois. Les pages de vols sont mises à jour chaque jour."
+        "question": "Pouvait-on partir de province pour moins cher ?",
+        "answer": "Pas dans ce relevé : aucune des villes de province suivies n’affichait un prix inférieur à celui de Paris, à 43 € vers les deux destinations. Depuis Lyon, le minimum était de 55 € vers Marrakech et de 53 € vers Barcelone. Ajoutez le trajet jusqu’à l’aéroport avant de comparer."
+      },
+      {
+        "question": "De quand datent ces prix ?",
+        "answer": "Du 2 novembre 2026. Ce sont les prix aller-retour les plus bas relevés par HiFlight pour des départs dans les six mois suivants. Ils ne sont pas actualisés dans ces tableaux et peuvent ne plus être disponibles."
       }
     ],
     "relatedRoutes": [
@@ -1651,21 +1708,21 @@ export const blogPosts: BlogPost[] = [
     "category": "Bons plans",
     "metaTitle": "Travel Tuesday 2026 : date, offres vols, bons plans",
     "title": "Travel Tuesday 2026 (1er décembre) : dates, offres et comment ne pas se faire avoir",
-    "description": "Travel Tuesday 2026, le mardi 1er décembre : calendrier des offres, bon jour pour réserver, prix de référence HiFlight et pièges à éviter.",
+    "description": "Travel Tuesday 2026, mardi 1er décembre : les ventes de vols à vérifier, le calendrier, nos prix de référence et les pièges à éviter avant de payer.",
     "heroImage": "https://images.unsplash.com/photo-1631080801009-5b4741cf3f12?auto=format&fit=crop&w=1600&q=75",
     "countdown": {
       "to": "2026-12-01T00:00:00+01:00"
     },
     "published": "2026-11-03",
-    "updated": "2026-11-26",
-    "readingMinutes": 7,
+    "updated": "2026-11-30",
+    "readingMinutes": 6,
     "intro": "Le Travel Tuesday, c’est le Black Friday des voyageurs : le jour où compagnies, hôtels et plateformes sortent leurs promotions de fin d’année. En 2026, c’est le mardi 1er décembre. La question utile n’est pas « y aura-t-il des promos ? », il y en aura, mais « comment savoir si une promo est vraiment une bonne affaire ? ».",
     "sections": [
       {
         "heading": "C’est quoi, au juste ?",
         "paragraphs": [
           "Une journée de promotions entièrement consacrée au voyage : vols, hôtels, locations de voiture, séjours. Elle tombe le mardi qui suit Thanksgiving, donc juste après le Black Friday et le Cyber Monday.",
-          "Le terme est apparu en 2017, après une observation du site d’analyse de prix, et il a pris de l’ampleur depuis. McKinsey relève que les recherches sur le sujet ont progressé de plus de 500 % entre 2021 et 2023, et rappelle que novembre et décembre sont des mois creux pour les réservations : les promotions servent à remplir les départs des mois suivants. Longtemps cantonné à l’Amérique du Nord, le phénomène gagne l’Europe, comme le Black Friday avant lui."
+          "Hopper indique avoir créé ce rendez-vous en 2017. McKinsey relève que les recherches sur le sujet ont été multipliées par plus de cinq en deux ans, et présente la période de fin novembre à début décembre comme un creux pour les réservations. Longtemps cantonné à l’Amérique du Nord, le phénomène gagne l’Europe, comme le Black Friday avant lui."
         ]
       },
       {
@@ -1680,12 +1737,16 @@ export const blogPosts: BlogPost[] = [
           ],
           "rows": [
             [
-              "17 novembre 2026",
-              "Fin annoncée de la campagne L’Instant Air France citée précédemment ; cette campagne est terminée."
+              "23 novembre 2026",
+              "Ouverture de la vente Air Transat vers le Canada."
+            ],
+            [
+              "25 novembre 2026",
+              "Ouverture de la vente TAP Air Portugal."
             ],
             [
               "27 novembre 2026",
-              "Black Friday."
+              "Black Friday ; ouverture de la vente Air Europa."
             ],
             [
               "30 novembre 2026",
@@ -1693,7 +1754,7 @@ export const blogPosts: BlogPost[] = [
             ],
             [
               "1er décembre 2026",
-              "Travel Tuesday ; chaque vendeur conserve ses propres échéances."
+              "Travel Tuesday ; dernier jour de réservation annoncé pour Air Transat, TAP Air Portugal et Air Europa."
             ],
             [
               "3 décembre 2026",
@@ -1730,47 +1791,9 @@ export const blogPosts: BlogPost[] = [
         }
       },
       {
-        "heading": "Ce que montrent les chiffres de 2025",
-        "paragraphs": [
-          "Skyscanner a publié les plus fortes baisses de prix relevées pendant le Travel Tuesday 2025. Elles concernent surtout des destinations moyen-courrier où de nombreuses compagnies se font concurrence."
-        ],
-        "table": {
-          "headers": [
-            "Destination",
-            "Baisse de prix constatée en 2025"
-          ],
-          "rows": [
-            [
-              "Alger",
-              "−16,5 %"
-            ],
-            [
-              "Porto",
-              "−16,0 %"
-            ],
-            [
-              "Lisbonne",
-              "−15,2 %"
-            ],
-            [
-              "Barcelone",
-              "−10,8 %"
-            ],
-            [
-              "Marrakech",
-              "−7,2 %"
-            ]
-          ]
-        },
-        "list": [
-          "Par pays, la même analyse cite la Turquie (−18,1 %), l’Algérie (−16,9 %), le Portugal (−14,5 %), l’Allemagne (−13,9 %) et l’Espagne (−9,7 %).",
-          "Ces baisses sont des moyennes : un trajet précis, à une date précise, peut évoluer autrement. Prenez-les comme un repère, pas comme une promesse."
-        ]
-      },
-      {
         "heading": "Les prix de référence HiFlight, à noter avant le 1er décembre",
         "paragraphs": [
-          "Pour savoir si une offre est vraiment intéressante, il faut un point de comparaison. Pour 12 trajets très demandés depuis Paris, le tableau ci-dessous donne le prix aller-retour le plus bas relevé récemment, le mois le moins cher et le jour de départ le moins cher. Gardez ces chiffres sous la main : si une offre du Travel Tuesday ne passe pas sous ce plancher, ce n’est pas forcément une bonne affaire."
+          "Pour savoir si une offre est vraiment intéressante, il faut un point de comparaison. Pour des trajets très demandés depuis Paris, le tableau ci-dessous donne le prix aller-retour le plus bas relevé récemment, le mois le moins cher et le jour de départ le moins cher. Gardez ces repères sous la main, en vérifiant que les dates et les bagages sont comparables : une remise ne suffit pas à faire un bon prix."
         ],
         "routeTable": [
           "paris-marrakech",
@@ -1788,23 +1811,47 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Qui participe en France",
+        "heading": "Quelles ventes de vols vérifier ce Travel Tuesday ?",
         "paragraphs": [
-          "La campagne L’Instant Air France citée dans la première version annonçait une fin le 17 novembre 2026. Elle ne constitue donc plus une offre active dans ce guide. Au 24 novembre, une plateforme de réservation affichait une campagne sur une sélection d’hébergements à réserver jusqu’au 3 décembre, pour des séjours du 17 novembre 2026 au 30 décembre 2027. Les prix membres sont soumis aux conditions d’accès, aux disponibilités et aux restrictions de dates. Cette fenêtre concerne les hébergements éligibles : elle ne garantit aucune promotion sur votre vol. Comparez le coût total du voyage avant de réserver.",
-          "Côté compagnies, le calendrier s’est précisé : au 26 novembre, des ventes sont ouvertes chez Air Transat vers le Canada, Vueling, French bee et easyJet, chacune avec sa propre échéance. Côté hôtels, plusieurs grands groupes avaient lancé des promotions au Black Friday l’an dernier, parfois avec une remise plus forte pour les membres de leur programme de fidélité."
-        ]
+          "Voici où en étaient les ventes au 30 novembre 2026. Elles ne couvrent qu’une sélection de vols, selon les places disponibles. HiFlight compare les prix de ses partenaires au moment de la recherche, qui peuvent différer de ces promotions.",
+          "Pour les hébergements, une plateforme de réservation affichait au 24 novembre une campagne à réserver jusqu’au 3 décembre, pour des séjours du 17 novembre 2026 au 30 décembre 2027. Les prix membres sont soumis aux conditions d’accès, aux disponibilités et aux restrictions de dates. Cela ne garantit aucune promotion sur votre vol."
+        ],
+        "table": {
+          "headers": [
+            "Vente",
+            "Dernier jour pour réserver",
+            "Le point à vérifier"
+          ],
+          "rows": [
+            [
+              "Air Transat, France – Canada",
+              "1er décembre inclus",
+              "Certaines dates seulement, jusqu’au 9 juin 2027 ; des frais de bagages peuvent s’ajouter"
+            ],
+            [
+              "TAP Air Portugal",
+              "1er décembre, 23 h 59, heure locale",
+              "Allers simples, pour voyager du 1er janvier au 31 mai 2027"
+            ],
+            [
+              "Air Europa",
+              "1er décembre",
+              "Remise sur le tarif hors taxes ; voyage jusqu’au 17 juin 2027, avec des exclusions"
+            ]
+          ]
+        }
       },
       {
         "heading": "Les pièges, ceux dont on ne vous parle pas assez",
         "paragraphs": [
-          "Le premier, c’est le tarif non remboursable ou non modifiable, qui se cache derrière un joli prix. Des experts rappellent que certaines promotions ne se cumulent pas non plus avec d’autres avantages. Le second, c’est le bagage : un billet « promo » sans valise peut revenir plus cher qu’un billet normal avec. Le troisième, c’est la pression : le nombre de places à prix cassé est limité, mais une offre qui disparaît en dix minutes n’est pas pour autant la meilleure du marché.",
-          "Notre conseil : notez le prix de votre trajet une à deux semaines avant, comparez l’aller-retour avec deux allers simples, testez les aéroports voisins (Orly, Roissy et Beauvais ne donnent pas le même total), et essayez plusieurs jours de départ."
+          "Le premier, c’est le tarif non remboursable ou non modifiable, qui se cache derrière un joli prix. Certaines promotions peuvent aussi ne pas se cumuler avec d’autres avantages. Le second, c’est le bagage : un billet « promo » sans valise peut revenir plus cher qu’un billet normal avec. Le troisième, c’est la pression : le nombre de places à prix cassé est limité, mais une offre qui disparaît en dix minutes n’est pas pour autant la meilleure du marché.",
+          "Notre conseil : notez le prix de votre trajet avant de regarder les promotions, comparez l’aller-retour avec deux allers simples, testez les aéroports voisins (Orly, Roissy et Beauvais ne donnent pas le même total) et essayez plusieurs jours de départ."
         ]
       },
       {
-        "heading": "Un plan simple, de maintenant au 1er décembre",
+        "heading": "Un plan simple pour le 30 novembre et le 1er décembre",
         "paragraphs": [
-          "Dès maintenant, choisissez votre destination et vos dates (ou une période flexible), lancez une recherche sur HiFlight et notez le prix de votre trajet. Consultez le tableau ci-dessus pour les échéances propres à chaque vendeur, puis comparez les offres au prix de votre voyage. Du 27 au 30 novembre, surveillez le Black Friday et le Cyber Monday, qui peuvent déjà offrir les meilleures affaires de la période. Le mardi 1er décembre, comparez une dernière fois sur HiFlight, puis décidez.",
+          "Commencez par choisir votre destination et vos dates (ou une période flexible), lancez une recherche sur HiFlight et notez le prix de votre trajet. Lisez ensuite les échéances et les conditions de l’offre qui vous intéresse. Le mardi 1er décembre, comparez une dernière fois sur HiFlight avant de décider. Après cette date, ne comptez sur une promotion qu’après avoir vérifié qu’elle est toujours ouverte.",
           "Et avant de payer, relisez trois choses : les bagages inclus, les conditions de modification et le prix total."
         ]
       },
@@ -1827,6 +1874,10 @@ export const blogPosts: BlogPost[] = [
         "answer": "Le mardi 1er décembre 2026, après le Black Friday (27 novembre) et le Cyber Monday (30 novembre). Chaque vendeur fixe ses propres dates : consultez le calendrier ci-dessus et les conditions de l’offre."
       },
       {
+        "question": "Quelles ventes de vols sont ouvertes pour le Travel Tuesday 2026 ?",
+        "answer": "Au 30 novembre 2026, nous avons vérifié des ventes annoncées jusqu’au 1er décembre chez Air Transat (France – Canada), TAP Air Portugal (allers simples) et Air Europa."
+      },
+      {
         "question": "C’est quoi le Travel Tuesday ?",
         "answer": "Une journée de promotions consacrée au voyage (vols, hôtels, voitures, séjours), qui suit le Black Friday et le Cyber Monday. Né aux États-Unis en 2017, il s’étend peu à peu en Europe."
       },
@@ -1839,16 +1890,12 @@ export const blogPosts: BlogPost[] = [
         "answer": "Pas toujours. Les promotions existent, mais elles ne concernent pas toutes les routes ni toutes les dates. Notez le prix de votre trajet avant le jour J et comparez le prix total, bagages compris."
       },
       {
-        "question": "Sur quelles destinations les prix baissent-ils le plus ?",
-        "answer": "En 2025, Skyscanner a relevé les plus fortes baisses vers Alger (−16,5 %), Porto (−16,0 %), Lisbonne (−15,2 %), Barcelone (−10,8 %) et Marrakech (−7,2 %). Ce sont des moyennes, pas une garantie pour votre trajet."
-      },
-      {
         "question": "Faut-il attendre le Travel Tuesday pour réserver ?",
         "answer": "Si votre date est fixe et proche, attendre est risqué : les prix peuvent monter. Si vous êtes flexible et que vous partez de janvier à mai, c’est un bon moment pour comparer."
       },
       {
         "question": "Pour quelles dates de voyage sont valables les offres ?",
-        "answer": "Elles visent le plus souvent des départs de janvier à mai de l’année suivante. Vérifiez toujours les dates exactes de chaque offre."
+        "answer": "Chaque offre fixe sa période. Parmi les ventes vérifiées au 30 novembre 2026, TAP Air Portugal vise des allers simples du 1er janvier au 31 mai 2027, Air Transat va jusqu’au 9 juin 2027 à certaines dates et Air Europa jusqu’au 17 juin 2027, avec des exclusions."
       },
       {
         "question": "Les billets en promo sont-ils remboursables ?",
@@ -2017,17 +2064,17 @@ export const blogPosts: BlogPost[] = [
     "category": "Bons plans",
     "metaTitle": "Black Friday voyages 2026 : dates et conseils",
     "title": "Black Friday voyages 2026 : les dates à noter et comment ne pas se faire avoir",
-    "description": "Black Friday, Cyber Monday et Travel Tuesday 2026 : calendrier des ventes voyage, réflexes pour juger une offre et prix de référence depuis Paris.",
+    "description": "Black Friday voyages 2026 : les ventes de vols à vérifier avant le 1er décembre, le calendrier jusqu’au Travel Tuesday et les pièges à éviter.",
     "heroImage": "https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-04",
-    "updated": "2026-11-26",
+    "updated": "2026-11-30",
     "readingMinutes": 5,
-    "intro": "Cette année, le Black Friday des voyageurs ne tient pas en une journée : les premières ventes démarrent le 10 novembre et tout converge vers le Travel Tuesday du 1er décembre. Voici les dates à retenir, et les deux ou trois réflexes qui évitent de payer cher une « bonne affaire ».",
+    "intro": "Le Black Friday est passé, mais la période des ventes n’est pas finie : au 30 novembre, plusieurs compagnies laissent leurs réservations ouvertes jusqu’au mardi 1er décembre, jour du Travel Tuesday. Voici les dates, les ventes de vols vérifiées et les réflexes qui évitent de payer cher une « bonne affaire ».",
     "sections": [
       {
         "heading": "Les dates à noter",
         "paragraphs": [
-          "Tout s’étale sur trois semaines. Le plus utile, c’est de savoir quand regarder."
+          "La période court sur trois semaines. Voici le calendrier, des premières ventes au Travel Tuesday."
         ],
         "table": {
           "headers": [
@@ -2063,9 +2110,9 @@ export const blogPosts: BlogPost[] = [
         }
       },
       {
-        "heading": "Côté vols : les ventes relevées le 26 novembre",
+        "heading": "Côté vols : les ventes au 30 novembre",
         "paragraphs": [
-          "Cette fois, des compagnies ont donné des dates. Les remises portent sur des sélections de vols et chaque vente a sa propre échéance. HiFlight compare les prix de ses partenaires au moment de la recherche, qui peuvent différer de ces promotions : lancez une recherche sur HiFlight pour voir le prix du jour sur votre trajet."
+          "Chaque vente porte sur une sélection de vols et fixe sa propre échéance. La vente French bee, annoncée jusqu’au 29 novembre, a passé sa date. HiFlight compare les prix de ses partenaires au moment de la recherche, qui peuvent différer de ces promotions : lancez une recherche sur HiFlight pour voir le prix du jour sur votre trajet."
         ],
         "table": {
           "headers": [
@@ -2075,48 +2122,42 @@ export const blogPosts: BlogPost[] = [
           ],
           "rows": [
             [
-              "Air Transat, Canada : Paris-Montréal dès 369 € l’aller-retour",
-              "Jusqu’au 1er décembre",
-              "Jusqu’au 9 juin 2027, certaines dates"
+              "Air Transat : allers-retours entre la France et le Canada",
+              "Jusqu’au 1er décembre inclus",
+              "Du 23 novembre 2026 au 9 juin 2027, à certaines dates"
             ],
             [
-              "Vueling : jusqu’à -30 % sur une sélection",
-              "Jusqu’au 29 novembre ou au 1er décembre selon les sources",
-              "14 décembre 2026 au 30 septembre 2027"
+              "TAP Air Portugal : allers simples",
+              "Jusqu’au 1er décembre à 23 h 59, heure locale",
+              "Du 1er janvier au 31 mai 2027"
             ],
             [
-              "French bee, Paris-Orly : allers simples affichés dès 256 €",
-              "Du 23 novembre à 16 h au 29 novembre",
-              "Période non précisée"
-            ],
-            [
-              "easyJet : jusqu’à -20 % sur une sélection",
-              "30 novembre ou 1er décembre au matin selon les sources",
-              "Les périodes publiées divergent"
+              "Air Europa : sélection de vols",
+              "Du 27 novembre au 1er décembre",
+              "Jusqu’au 17 juin 2027, avec des exclusions"
             ]
           ]
         },
         "callout": {
           "kind": "info",
-          "title": "Ce qu’il reste à vérifier",
-          "text": "Pour French bee, nous n’avons pas pu rattacher avec certitude le prix de 256 € à une destination. Il s’agit d’un tarif non remboursable et non modifiable, sans bagage en soute ni repas. Pour easyJet, le communiqué que nous avons lu est destiné au marché britannique et ne détaille aucun départ de France."
+          "title": "À lire avant de comparer",
+          "text": "Les places au tarif réduit sont limitées. Chez TAP Air Portugal, il s’agit d’allers simples : ajoutez le retour. Pour Air Europa, la page consultée n’indique pas la ville de départ de ses prix d’appel : vérifiez que votre vol au départ de France est concerné."
         }
       },
       {
-        "heading": "Ce que les ventes annoncent",
+        "heading": "Hôtels et séjours : lire le prix en entier",
         "paragraphs": [
-          "Les ventes privées proposent des séjours, week-ends et croisières négociés à l’avance, vendus pendant une durée limitée. Au 3 novembre, certaines affichaient des séjours à partir de 49 € par personne, pour une nuit dans un hôtel en Andorre, avec des remises annoncées jusqu’à -70 %. Chaque vente affiche un prix sans vol et, quand c’est possible, un prix avec vol.",
-          "Du côté des plateformes de voyage, des remises allant jusqu’à -40 % sur les hôtels et jusqu’à -20 % sur les locations de voiture ont été annoncées. Les offres sur les vols existent aussi, mais les prix n’étaient pas détaillés à ce stade : à vérifier le jour J."
+          "Les ventes privées proposent des séjours, des week-ends ou des croisières pendant une durée limitée. Le prix mis en avant ne comprend pas toujours le vol et peut être donné par personne et par nuit."
         ]
       },
       {
         "heading": "Comment ne pas se faire avoir",
         "paragraphs": [
-          "Ces offres sont réelles, mais le prix affiché n’est pas toujours le prix payé."
+          "Même sur une vraie promotion, le prix affiché n’est pas toujours le prix payé."
         ],
         "list": [
           "Comparez ce qui est comparable : un prix « par personne et par nuit » n’est pas un prix de séjour.",
-          "Ajoutez le vol. Une nuit à 49 € ne dit rien de ce que coûte l’avion pour y aller.",
+          "Ajoutez le vol. Le prix d’une nuit ne dit rien de ce que coûte l’avion pour y aller.",
           "Regardez les conditions d’annulation : une vente privée est parfois peu ou pas remboursable."
         ],
         "callout": {
@@ -2128,7 +2169,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Le vol, côté HiFlight",
         "paragraphs": [
-          "Si une vente vous tente, regardez d’abord ce que coûte le vol. Voici le prix le plus bas relevé aujourd’hui sur HiFlight pour quelques destinations populaires au départ de Paris : de quoi juger le prix total d’un séjour avec vol."
+          "Si une vente vous tente, regardez d’abord ce que coûte le vol. Voici des prix aller-retour les plus bas relevés récemment par HiFlight au départ de Paris, pour des départs dans les six prochains mois. La date du relevé est indiquée au-dessus du tableau et les bagages ne sont pas précisés."
         ],
         "routeTable": [
           "paris-barcelone",
@@ -2147,7 +2188,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         "question": "Quelles compagnies ont une vente Black Friday en cours ?",
-        "answer": "Au 26 novembre 2026, nous avons relevé des ventes chez Air Transat vers le Canada, Vueling, French bee et easyJet. Les conditions et les échéances diffèrent, et les départs de France ne sont pas détaillés pour easyJet."
+        "answer": "Au 30 novembre 2026, nous avons vérifié des ventes annoncées jusqu’au 1er décembre chez Air Transat vers le Canada, TAP Air Portugal et Air Europa. Les conditions diffèrent d’une vente à l’autre."
       },
       {
         "question": "Un prix de séjour comprend-il le vol ?",
@@ -2831,15 +2872,15 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vueling-black-friday-2026-vols-2027",
     "category": "Bons plans",
-    "metaTitle": "Black Friday Vueling 2026 : -30 % sur des vols 2027",
-    "title": "Black Friday Vueling : jusqu’à -30 % pour voyager jusqu’en septembre 2027",
-    "description": "Black Friday Vueling 2026 : jusqu’à -30 % sur une sélection de vols du 14 décembre 2026 au 30 septembre 2027. Trajets, date limite et bagages.",
+    "metaTitle": "Vueling Black Friday 2026 : vente encore ouverte ?",
+    "title": "Black Friday Vueling : jusqu’à -30 % annoncés, une vente à vérifier",
+    "description": "Black Friday Vueling 2026 : jusqu’à -30 % annoncés. La vente est-elle encore ouverte ? Ce qu’il faut savoir et vérifier avant de réserver vos vols.",
     "heroImage": "https://images.unsplash.com/photo-1617093888347-f73de2649f94?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-26",
-    "updated": "2026-11-26",
+    "updated": "2026-11-30",
     "expires": "2026-12-01",
     "readingMinutes": 4,
-    "intro": "Vous pensez déjà à Majorque ou à Séville pour 2027 ? Vueling affiche jusqu’à -30 % sur une sélection de vols, avec des départs jusqu’au 30 septembre. Mais la date limite de réservation varie selon les sources : visez ce dimanche 29 novembre et vous serez tranquille.",
+    "intro": "Vous pensez déjà à Majorque ou à Séville pour 2027 ? Vueling a annoncé jusqu’à -30 % sur une sélection de vols, avec des départs jusqu’au 30 septembre. Au 30 novembre, nous ne pouvons pas confirmer que cette vente soit encore ouverte : plusieurs sources l’arrêtaient au dimanche 29. Ne comptez pas sur la remise et comparez le prix du jour.",
     "sections": [
       {
         "heading": "L’offre, en clair",
@@ -2858,7 +2899,7 @@ export const blogPosts: BlogPost[] = [
             ],
             [
               "Fin de réservation",
-              "29 novembre ou 1er décembre selon les sources"
+              "Non confirmée : ne comptez pas sur la remise"
             ],
             [
               "Voyage",
@@ -2876,8 +2917,8 @@ export const blogPosts: BlogPost[] = [
         },
         "callout": {
           "kind": "info",
-          "title": "29 novembre ou 1er décembre ?",
-          "text": "Les informations publiées entre le 23 et le 25 novembre se contredisent : certaines arrêtent la vente le dimanche 29, d’autres le mardi 1er décembre. Par prudence, tenez le 29 pour votre dernier jour."
+          "title": "La vente est-elle encore ouverte ?",
+          "text": "Les informations consultées le 30 novembre se contredisent, et plusieurs sources arrêtaient la vente le dimanche 29. Nous ne pouvons pas confirmer qu’elle soit encore ouverte : ne comptez pas sur la remise."
         }
       },
       {
@@ -2959,7 +3000,7 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Jusqu’à quand réserver pendant le Black Friday Vueling 2026 ?",
-        "answer": "Les sources divergent entre le 29 novembre et le 1er décembre 2026. Visez le 29 pour ne pas risquer d’arriver trop tard."
+        "answer": "Nous ne pouvons pas confirmer la date limite. Plusieurs sources arrêtaient la vente au 29 novembre 2026 : ne comptez pas sur la remise."
       },
       {
         "question": "Pour quelles dates de voyage ?",

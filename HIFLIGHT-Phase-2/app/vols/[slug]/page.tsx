@@ -95,7 +95,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <h1>{route.title}</h1>
           <p>{route.intro}</p>
 
-          {stats ? <p className="hero-price">À partir de <strong>{stats.lowest.price} €</strong> aller-retour · relevé récent en {stats.lowest.monthLabel}</p> : null}
+          {stats ? <p className="hero-price">À partir de <strong>{stats.lowest.price} €</strong> aller-retour · départ en {stats.lowest.monthLabel}, relevé récent</p> : null}
         </div>
       </section>
       <section className="section route-search" id="comparer">

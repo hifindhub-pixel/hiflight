@@ -227,7 +227,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <aside className="mag-endcta">
             <div>
               <strong>Le prix du jour sur votre trajet</strong>
-              <p>Prix, horaires et conditions bougent vite : les chiffres de cet article datent de sa mise à jour. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires.</p>
+              <p>Prix, horaires et conditions bougent vite : vérifiez la date de chaque information avant de réserver. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires.</p>
             </div>
             <Link href="/#recherche">Lancer une recherche →</Link>
           </aside>
