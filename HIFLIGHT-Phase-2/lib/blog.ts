@@ -1722,7 +1722,7 @@ export const blogPosts: BlogPost[] = [
         "heading": "C’est quoi, au juste ?",
         "paragraphs": [
           "Une journée de promotions entièrement consacrée au voyage : vols, hôtels, locations de voiture, séjours. Elle tombe le mardi qui suit Thanksgiving, donc juste après le Black Friday et le Cyber Monday.",
-          "Hopper indique avoir créé ce rendez-vous en 2017. McKinsey relève que les recherches sur le sujet ont été multipliées par plus de cinq en deux ans, et présente la période de fin novembre à début décembre comme un creux pour les réservations : les promotions servent à remplir les départs des mois suivants. Longtemps cantonné à l’Amérique du Nord, le phénomène gagne l’Europe, comme le Black Friday avant lui."
+          "Hopper indique avoir créé ce rendez-vous en 2017. McKinsey relève que les recherches sur le sujet ont été multipliées par plus de cinq en deux ans, et présente la période de fin novembre à début décembre comme un creux pour les réservations. Longtemps cantonné à l’Amérique du Nord, le phénomène gagne l’Europe, comme le Black Friday avant lui."
         ]
       },
       {
