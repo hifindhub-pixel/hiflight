@@ -30,6 +30,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
+  // La génération d’une page peut attendre la fin d’une limite de requêtes sur les relevés de prix (voir lib/route-data.ts).
+  staticPageGenerationTimeout: 300,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
