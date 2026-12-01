@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <div className="mag-layout">
         <article className="mag-body" data-article-body>
-          {isExpired(post) ? <p className="mag-lede"><strong>Cette offre est terminée{post.expires ? ` depuis le ${dateFormat.format(new Date(`${post.expires}T12:00:00`))}` : ""}.</strong> L’article reste en ligne à titre d’information ; les prix et conditions décrits ne sont plus valables.</p> : null}
+          {isExpired(post) ? <p className="mag-lede"><strong>Cette offre est terminée{post.expires ? ` depuis le ${dateFormat.format(new Date(`${post.expires}T12:00:00`)).replace(/^1 /, "1er ")}` : ""}.</strong> L’article reste en ligne à titre d’information ; les prix et conditions décrits ne sont plus valables.</p> : null}
           <p className="mag-lede">{fr(post.intro)}</p>
 
           {sections.length >= 3 ? (
@@ -227,7 +227,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <aside className="mag-endcta">
             <div>
               <strong>Le prix du jour sur votre trajet</strong>
-              <p>Prix, horaires et conditions bougent vite : les chiffres de cet article datent de sa mise à jour. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires.</p>
+              <p>Prix, horaires et conditions bougent vite : vérifiez la date de chaque information avant de réserver. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires.</p>
             </div>
             <Link href="/#recherche">Lancer une recherche →</Link>
           </aside>

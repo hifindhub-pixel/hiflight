@@ -8,6 +8,23 @@ const API_BASE = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
+// Attente maximale par relevé : avec une dernière pause, elle reste sous le délai de génération d’une page (300 s, next.config.ts).
+const MAX_RATE_LIMIT_WAIT_MS = 170_000;
+const MAX_PAUSE_SECONDS = 60;
+let pausedUntil = 0;
+
+// La pause est partagée par toutes les requêtes du processus : inutile d’insister tant que la limite est atteinte.
+function pauseRequests(resetSeconds: number) {
+  const seconds = Number.isFinite(resetSeconds) && resetSeconds > 0 ? Math.min(resetSeconds, MAX_PAUSE_SECONDS) : MAX_PAUSE_SECONDS;
+  pausedUntil = Math.max(pausedUntil, Date.now() + (seconds + 1) * 1000);
+}
+
+async function waitForQuota() {
+  while (Date.now() < pausedUntil) {
+    await new Promise((resolve) => setTimeout(resolve, pausedUntil - Date.now()));
+  }
+}
+
 async function fetchMonth(token: string, route: FlightRoute, key: string): Promise<Offer[]> {
   const url = new URL(`${API_BASE}/v2/prices/month-matrix`);
   url.searchParams.set("currency", "eur");
@@ -18,18 +35,27 @@ async function fetchMonth(token: string, route: FlightRoute, key: string): Promi
   url.searchParams.set("one_way", "false");
   url.searchParams.set("show_to_affiliates", "true");
   url.searchParams.set("limit", "31");
-  // Deux tentatives : une erreur passagère de l’API ne doit pas faire disparaître les prix d’une page.
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  // Deux tentatives pour les erreurs passagères. Le fournisseur limite le nombre de requêtes par minute (réponse 429) :
+  // dans ce cas on attend le délai qu’il indique puis on recommence, sans consommer de tentative.
+  let attempt = 1;
+  const rateLimitDeadline = Date.now() + MAX_RATE_LIMIT_WAIT_MS;
+  while (attempt <= 2) {
+    await waitForQuota();
     try {
       const response = await fetch(url, { headers: { "X-Access-Token": token, Accept: "application/json" }, next: { revalidate: 86400 }, signal: AbortSignal.timeout(8000) });
       if (response.ok) {
         const payload = (await response.json()) as { data?: Offer[] };
         return Array.isArray(payload.data) ? payload.data : [];
       }
+      if (response.status === 429 && Date.now() < rateLimitDeadline) {
+        pauseRequests(Number(response.headers.get("x-rate-limit-reset")));
+        continue;
+      }
       console.warn(`[prix] ${route.slug} ${key} : réponse HTTP ${response.status} (tentative ${attempt}/2)`);
     } catch (error) {
       console.warn(`[prix] ${route.slug} ${key} : ${error instanceof Error ? error.message : "erreur"} (tentative ${attempt}/2)`);
     }
+    attempt += 1;
   }
   return [];
 }
