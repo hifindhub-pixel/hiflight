@@ -753,10 +753,10 @@ export const blogPosts: BlogPost[] = [
     "category": "Destinations",
     "metaTitle": "Vol Londres : quel aéroport choisir ? ETA, transfert",
     "title": "Vol pour Londres : Heathrow, Gatwick, Stansted, Luton ou City ?",
-    "description": "Heathrow, Gatwick, Stansted, Luton ou London City : lequel choisir, comment rejoindre le centre, ETA obligatoire et pièges à éviter.",
+    "description": "Heathrow, Gatwick, Stansted, Luton ou London City : lequel est le plus proche du centre, comment rejoindre Londres, ETA à 20 £.",
     "heroImage": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-09",
     "readingMinutes": 6,
     "intro": "Londres a cinq grands aéroports, et ils ne sont pas du tout interchangeables. Le billet le moins cher à l’aller l’est rarement une fois qu’on a payé le train pour rejoindre la ville.",
     "sections": [
@@ -789,7 +789,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Formalités : l’ETA est obligatoire",
         "paragraphs": [
-          "Pour entrer au Royaume-Uni, les Français ont besoin d’une autorisation de voyage électronique (ETA), à demander en ligne avant le départ. Elle est payante, et son montant a évolué : vérifiez-le sur le site officiel du gouvernement britannique (gov.uk/eta), et méfiez-vous des sites qui la vendent plus cher. Comme le passeport est exigé à la frontière, prévoyez cette démarche avant de réserver."
+          "Pour entrer au Royaume-Uni, les Français ont besoin d’une autorisation de voyage électronique (ETA), à demander en ligne avant le départ. Elle est contrôlée avant l’embarquement depuis le 25 février 2026. Son prix officiel est de 20 £ par personne, enfants compris, depuis le 8 avril 2026 d’après gov.uk : vérifiez-le avant de payer, et méfiez-vous des sites qui la vendent plus cher. Comme le passeport est exigé à la frontière, prévoyez cette démarche avant de réserver."
         ]
       },
       {
@@ -812,12 +812,16 @@ export const blogPosts: BlogPost[] = [
         "answer": "Cela dépend de l’endroit où vous logez. Comparez le prix du billet et le coût du transfert pour chaque aéroport."
       },
       {
+        "question": "Quel est l’aéroport le plus proche du centre de Londres ?",
+        "answer": "London City, à l’est, est le plus proche de la ville, mais ses vols sont plus limités. Heathrow et Gatwick sont les plus grands ; Stansted et Luton, à environ 50 à 60 km du centre, accueillent surtout des compagnies à bas prix."
+      },
+      {
         "question": "Comment aller de Heathrow au centre de Londres ?",
         "answer": "Par l’Elizabeth line (environ 30 à 35 minutes), le Heathrow Express (environ 15 minutes jusqu’à Paddington, plus cher) ou la ligne Piccadilly (50 à 60 minutes, la moins chère)."
       },
       {
         "question": "Faut-il une ETA pour aller à Londres ?",
-        "answer": "Oui, une autorisation de voyage électronique est exigée pour les Français. Demandez-la uniquement sur le site officiel gov.uk et vérifiez le tarif en vigueur."
+        "answer": "Oui, une autorisation de voyage électronique est exigée pour les Français. Son prix officiel est de 20 £ depuis le 8 avril 2026 d’après gov.uk. Demandez-la uniquement sur le site officiel et vérifiez le tarif en vigueur."
       },
       {
         "question": "Quelles compagnies volent entre Paris et Londres ?",
@@ -1151,12 +1155,12 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vol-dubai-quand-partir-conseils",
     "category": "Destinations",
-    "metaTitle": "Vol Dubaï : quand partir, durée et formalités",
+    "metaTitle": "Vol Dubaï : durée du vol, période la moins chère",
     "title": "Vol pour Dubaï depuis la France : la meilleure saison est aussi la plus chère",
-    "description": "Vol pour Dubaï depuis la France : meilleure saison, chaleur d’été, durée du vol, formalités d’entrée et comment rejoindre le centre depuis DXB.",
+    "description": "Durée du vol vers Dubaï (environ 6 h 50 depuis Paris), période la moins chère, chaleur d’été, formalités d’entrée et accès au centre depuis DXB.",
     "heroImage": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-09",
     "readingMinutes": 6,
     "intro": "Dubaï a un problème de calendrier : quand il y fait agréable, tout le monde veut y aller, et quand les billets sont bon marché, il y fait très chaud. Le tout est de savoir quel compromis vous convient.",
     "sections": [
@@ -1168,7 +1172,7 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Durée et départs",
+        "heading": "Durée du vol vers Dubaï depuis Paris et Lyon",
         "paragraphs": [
           "Le vol direct dure environ six à sept heures : un peu plus de 6 h depuis Lyon, autour de 6 h 50 depuis Paris. Emirates assure Lyon – Dubaï chaque jour, d’après Lyon Aéroports. Depuis Paris, plusieurs compagnies proposent des vols directs.",
           "Comparez la durée totale, pas seulement le prix, si vous regardez des vols avec escale."
@@ -1205,6 +1209,14 @@ export const blogPosts: BlogPost[] = [
       }
     ],
     "faq": [
+      {
+        "question": "Combien de temps dure le vol Paris – Dubaï ?",
+        "answer": "Environ 6 h 50 en vol direct depuis Paris, et un peu plus de 6 h depuis Lyon. Avec une escale, comptez davantage : comparez la durée totale et pas seulement le prix."
+      },
+      {
+        "question": "Quelle est la période la moins chère pour aller à Dubaï ?",
+        "answer": "L’été, en juillet et août, est souvent moins cher mais très chaud. De novembre à avril, la météo est agréable et les prix sont plus élevés, comme pendant les vacances scolaires et la fin d’année."
+      },
       {
         "question": "Quelle est la meilleure période pour aller à Dubaï ?",
         "answer": "De novembre à avril, quand il fait agréable. L’été est très chaud, mais souvent moins cher."
@@ -2311,9 +2323,9 @@ export const blogPosts: BlogPost[] = [
     "category": "Destinations",
     "metaTitle": "Vol ou train pour Amsterdam : comparer et payer moins",
     "title": "Aller à Amsterdam : avion ou train, et comment s’y prendre pour payer moins",
-    "description": "Eurostar en 3 h 20, Schiphol à 15 minutes du centre, TVA hôtelière à 21 %, Keukenhof au printemps 2027 : ce qui pèse sur un week-end à Amsterdam.",
+    "description": "Vol Paris–Amsterdam d’un peu plus d’une heure ou Eurostar en 3 h 20 : transfert depuis Schiphol, TVA hôtelière à 21 % et tulipes en 2027.",
     "published": "2026-11-06",
-    "updated": "2026-11-07",
+    "updated": "2026-12-09",
     "readingMinutes": 5,
     "intro": "Le billet d’avion n’est plus le plus gros poste d’un week-end à Amsterdam. Depuis le 1er janvier 2026, la TVA sur les hôtels néerlandais est passée de 9 % à 21 %, et la ville y ajoute sa propre taxe de séjour. Autant bien choisir son moyen de transport, sa date et son quartier avant de regarder les tarifs de vol.",
     "sections": [
@@ -2380,6 +2392,14 @@ export const blogPosts: BlogPost[] = [
       "bordeaux-amsterdam"
     ],
     "faq": [
+      {
+        "question": "Combien de temps dure le vol Paris – Amsterdam ?",
+        "answer": "Un peu plus d’une heure en vol. Il faut y ajouter le trajet vers l’aéroport, l’enregistrement et le train depuis Schiphol (15 à 20 minutes jusqu’au centre), alors que l’Eurostar direct prend environ 3 h 20 et arrive en plein centre."
+      },
+      {
+        "question": "Avion ou train pour aller à Amsterdam ?",
+        "answer": "Depuis Paris, l’écart est faible une fois les transferts ajoutés, et le train arrive au centre. Depuis Lyon, Marseille, Nice, Toulouse ou Bordeaux, le vol direct reste l’option raisonnable."
+      },
       {
         "question": "Combien de temps dure le train Paris–Amsterdam ?",
         "answer": "L’Eurostar direct met environ 3 h 20 de Paris-Nord à Amsterdam Centraal, avec des billets à partir de 35 € l’aller selon la compagnie."
