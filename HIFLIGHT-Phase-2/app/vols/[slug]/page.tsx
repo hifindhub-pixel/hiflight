@@ -9,7 +9,7 @@ import { airports, bookingAdvice, buildRouteDescription, countryPages, flightRou
 import { getRouteStats } from "@/lib/route-data";
 import { blogPosts, isExpired } from "@/lib/blog";
 import { departureCities } from "@/lib/cities";
-import { routeGuides, routeGuidesCheckedOn } from "@/lib/route-guides";
+import { guideCheckedOn, routeGuides } from "@/lib/route-guides";
 
 // Page entièrement préfabriquée au build : les relevés de prix sont figés jusqu’au prochain déploiement.
 
@@ -23,7 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const route = getRoute(slug);
   if (!route) return {};
   const stats = await getRouteStats(route);
-  const title = stats ? `Vol ${route.origin} ${route.destination} dès ${stats.lowest.price} € : comparateur` : route.metaTitle;
+  const searchTitle = routeGuides[slug]?.searchTitle;
+  const title = stats
+    ? (searchTitle ? searchTitle.replace("{price}", String(stats.lowest.price)).replace("{duration}", route.duration) : `Vol ${route.origin} ${route.destination} dès ${stats.lowest.price} € : comparateur`)
+    : route.metaTitle;
   const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : route.description;
   return {
     title,
@@ -44,7 +47,8 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
   const departureCity = departureCities.find((city) => city.code === route.originCode);
   const comparison = routeComparison(route);
   const guide = routeGuides[route.slug];
-  const revisedOn = guide && routeGuidesCheckedOn > route.updated ? routeGuidesCheckedOn : route.updated;
+  const guideDate = guide ? guideCheckedOn(guide) : route.updated;
+  const revisedOn = guideDate > route.updated ? guideDate : route.updated;
   const related = relatedRoutes(route);
   const reverse = route.reverseSlug ? getRoute(route.reverseSlug) : undefined;
   const country = countryPages.find((item) => item.slug === route.country);
@@ -144,7 +148,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
             <h2>{guide.arrivalHeading}</h2>
             {guide.arrival.map((text) => <p key={text}>{text}</p>)}
             {guide.documents ? <><h2>{guide.documentsHeading}</h2>{guide.documents.map((text) => <p key={text}>{text}</p>)}</> : null}
-            <p className="price-note">Repères vérifiés le {frDate.format(new Date(routeGuidesCheckedOn))}. Tarifs, horaires et règles d’entrée peuvent changer : contrôlez-les avant de partir{guide.documents ? ", selon votre nationalité" : ""}.</p>
+            <p className="price-note">Repères vérifiés le {frDate.format(new Date(guideDate))}. Tarifs, horaires et règles d’entrée peuvent changer : contrôlez-les avant de partir{guide.documents ? ", selon votre nationalité" : ""}.</p>
           </>
         ) : null}
 

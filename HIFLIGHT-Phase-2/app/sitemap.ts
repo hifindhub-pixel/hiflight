@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { airports, countryPages, flightRoutes, siteUrl } from "@/lib/content";
 import { blogPosts, isExpired } from "@/lib/blog";
 import { departureCities } from "@/lib/cities";
-import { routeGuides, routeGuidesCheckedOn } from "@/lib/route-guides";
+import { guideCheckedOn, routeGuides } from "@/lib/route-guides";
 
 export const dynamic = "force-static";
 
@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url("/blog"), lastModified: latestPost },
     ...blogPosts.filter((post) => !isExpired(post)).map((post) => ({ url: url(`/blog/${post.slug}`), lastModified: post.updated })),
     ...departureCities.map((city) => ({ url: url(`/vols/depuis/${city.slug}`), lastModified: "2026-11-02" })),
-    ...flightRoutes.map((route) => ({ url: url(`/vols/${route.slug}`), lastModified: routeGuides[route.slug] && routeGuidesCheckedOn > route.updated ? routeGuidesCheckedOn : route.updated })),
+    ...flightRoutes.map((route) => ({ url: url(`/vols/${route.slug}`), lastModified: routeGuides[route.slug] && guideCheckedOn(routeGuides[route.slug]) > route.updated ? guideCheckedOn(routeGuides[route.slug]) : route.updated })),
     ...countryPages.map(({ slug }) => ({ url: url(`/destinations/${slug}`), lastModified: "2026-10-30" })),
     ...airports.map(({ slug }) => ({ url: url(`/aeroports/${slug}`) })),
   ];

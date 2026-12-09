@@ -6,7 +6,14 @@ export type RouteGuide = {
   arrival: string[];
   documentsHeading?: string;
   documents?: string[];
+  /** Date de vérification propre à ce repère, si elle diffère de routeGuidesCheckedOn. */
+  checkedOn?: string;
+  /** Titre de page orienté vers ce que les internautes cherchent ; {price} et {duration} sont remplacés. */
+  searchTitle?: string;
 };
+
+/** Date de vérification d’un repère : la sienne, sinon la date générale. */
+export const guideCheckedOn = (guide: RouteGuide) => guide.checkedOn ?? routeGuidesCheckedOn;
 
 export const routeGuidesCheckedOn = "2026-11-26";
 
@@ -119,6 +126,47 @@ export const routeGuides: Record<string, RouteGuide> = {
     documents: [
       "Pour un séjour touristique ou d’affaires de moins de six mois, un Français n’a pas besoin de visa, mais doit obtenir une autorisation de voyage électronique (AVE) avant de prendre l’avion. Elle vaut jusqu’à cinq ans, sans dépasser la validité du passeport auquel elle est liée.",
       "Une escale dans un aéroport canadien est aussi concernée. L’AVE ne garantit pas l’entrée : la décision revient à l’agent à la frontière."
+    ]
+  },
+  "paris-washington": {
+    checkedOn: "2026-12-09",
+    searchTitle: "Vol Paris Washington dès {price} € · {duration}",
+    arrivalHeading: "De l’aéroport de Dulles au centre de Washington",
+    arrival: [
+      "Si votre vol atterrit à Dulles (IAD), la ligne Silver du métro de Washington dessert l’aéroport et traverse le centre-ville. Comptez environ une heure de trajet jusqu’à Metro Center, plus le temps de rejoindre la station depuis le terminal.",
+      "Le tarif du métro dépend de l’heure et de la distance (de 2,25 à 6,75 $ sur l’ensemble du réseau d’après le site du métro, wmata.com) : vérifiez-le avant de partir. Avec de gros bagages ou un vol tardif, comparez avec un taxi ou une voiture avec chauffeur."
+    ],
+    documentsHeading: "ESTA pour les États-Unis : à demander avant le billet",
+    documents: [
+      "Pour un séjour touristique de 90 jours au plus, un Français doit obtenir une autorisation de voyage électronique (ESTA) avant d’embarquer, avec un passeport biométrique valable pendant tout le séjour.",
+      "Faites la demande uniquement sur le site officiel (esta.cbp.dhs.gov) : des sites intermédiaires facturent la même démarche beaucoup plus cher. Le montant a évolué ces derniers mois, vérifiez-le sur la page officielle avant de payer. L’ESTA ne garantit pas l’entrée : la décision finale revient à l’agent à la frontière."
+    ]
+  },
+  "paris-la-reunion": {
+    checkedOn: "2026-12-09",
+    searchTitle: "Vol Paris La Réunion dès {price} € · {duration}",
+    arrivalHeading: "De l’aéroport Roland-Garros à Saint-Denis et au reste de l’île",
+    arrival: [
+      "L’aéroport Roland-Garros se trouve à Sainte-Marie, à quelques kilomètres de Saint-Denis. Des lignes de car Car Jaune relient l’aéroport à Saint-Denis et à d’autres villes de l’île ; le site de l’aéroport annonce 2 € le trajet sur ces lignes.",
+      "Pour rejoindre le sud ou l’ouest de l’île avec des bagages, comparez le car, le taxi (demandez le tarif avant de monter) et la voiture de location. Les loueurs sont présents à la sortie de l’aéroport : réservez-la tôt si vous arrivez pendant les vacances scolaires."
+    ],
+    documentsHeading: "Pas de visa : vérifiez simplement vos pièces d’identité",
+    documents: [
+      "La Réunion est un département français : un voyageur français n’a besoin d’aucun visa. Il présente une pièce d’identité en cours de validité à l’embarquement.",
+      "Contrôlez la date d’expiration de la pièce de chaque voyageur, enfants compris, avant de payer le billet."
+    ]
+  },
+  "paris-bamako": {
+    checkedOn: "2026-12-09",
+    arrivalHeading: "Avant de réserver : l’avis du ministère des Affaires étrangères",
+    arrival: [
+      "À la date de vérification, la fiche Mali de France Diplomatie, mise à jour le 15 septembre 2026, indique que tout déplacement au Mali est formellement déconseillé. Lisez-la en entier avant de réserver ou de modifier un billet : les recommandations peuvent changer d’un jour à l’autre.",
+      "Si vous voyagez malgré tout, choisissez un billet modifiable et pensez à vous inscrire sur le service Ariane du ministère."
+    ],
+    documentsHeading: "Visa et vaccin : à obtenir avant le départ",
+    documents: [
+      "Un visa est obligatoire pour un Français. Il est délivré par les consulats généraux du Mali à Paris ou à Lyon, pour trente jours renouvelables sur place, et uniquement sur rendez-vous. Il n’est pas possible de l’obtenir à l’arrivée à l’aéroport de Bamako : un voyageur sans visa est refoulé.",
+      "Un carnet de vaccination attestant de la fièvre jaune est aussi demandé. Les binationaux franco-maliens sans visa sur leur passeport français doivent présenter un passeport malien en cours de validité."
     ]
   }
 };
