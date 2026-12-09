@@ -1661,17 +1661,14 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "travel-tuesday-2026-bons-plans-vols",
     "category": "Bons plans",
-    "metaTitle": "Travel Tuesday 2026 : date, offres vols, bons plans",
-    "title": "Travel Tuesday 2026 (1er décembre) : dates, offres et comment ne pas se faire avoir",
-    "description": "Travel Tuesday 2026, le mardi 1er décembre : calendrier des offres, bon jour pour réserver, prix de référence HiFlight et pièges à éviter.",
+    "metaTitle": "Travel Tuesday : dates, offres vols et bons plans",
+    "title": "Travel Tuesday : dates, offres vols et comment ne pas se faire avoir",
+    "description": "Travel Tuesday, le mardi qui suit Thanksgiving : dates 2026 et 2027, meilleur jour pour réserver, prix de référence HiFlight et pièges à éviter.",
     "heroImage": "https://images.unsplash.com/photo-1631080801009-5b4741cf3f12?auto=format&fit=crop&w=1600&q=75",
-    "countdown": {
-      "to": "2026-12-01T00:00:00+01:00"
-    },
     "published": "2026-11-03",
-    "updated": "2026-11-26",
+    "updated": "2026-12-09",
     "readingMinutes": 7,
-    "intro": "Le Travel Tuesday, c’est le Black Friday des voyageurs : le jour où compagnies, hôtels et plateformes sortent leurs promotions de fin d’année. En 2026, c’est le mardi 1er décembre. La question utile n’est pas « y aura-t-il des promos ? », il y en aura, mais « comment savoir si une promo est vraiment une bonne affaire ? ».",
+    "intro": "Le Travel Tuesday, c’est le Black Friday des voyageurs : le jour où compagnies, hôtels et plateformes sortent leurs promotions de fin d’année. L’édition 2026, le mardi 1er décembre, est terminée ; la prochaine tombe le mardi 30 novembre 2027, d’après la règle du mardi qui suit Thanksgiving. La question utile n’est pas « y aura-t-il des promos ? », il y en aura, mais « comment savoir si une promo est vraiment une bonne affaire ? ».",
     "sections": [
       {
         "heading": "C’est quoi, au juste ?",
@@ -1681,9 +1678,9 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Le calendrier 2026, date par date",
+        "heading": "Le calendrier : 2026 et 2027",
         "paragraphs": [
-          "Les offres ne tiennent pas dans une seule journée. Certaines démarrent bien avant le mardi, d’autres le prolongent."
+          "Les offres ne tiennent pas dans une seule journée. Certaines démarrent bien avant le mardi, d’autres le prolongent. La date, elle, suit une règle fixe (le mardi après Thanksgiving) : on peut donc la prévoir, même si les vendeurs n’ont pas encore annoncé leurs offres 2027."
         ],
         "table": {
           "headers": [
@@ -1692,24 +1689,28 @@ export const blogPosts: BlogPost[] = [
           ],
           "rows": [
             [
-              "17 novembre 2026",
-              "Fin annoncée de la campagne L’Instant Air France citée précédemment ; cette campagne est terminée."
-            ],
-            [
               "27 novembre 2026",
-              "Black Friday."
+              "Black Friday 2026 (terminé)."
             ],
             [
               "30 novembre 2026",
-              "Cyber Monday."
+              "Cyber Monday 2026 (terminé)."
             ],
             [
               "1er décembre 2026",
-              "Travel Tuesday ; chaque vendeur conserve ses propres échéances."
+              "Travel Tuesday 2026 (terminé) ; chaque vendeur avait ses propres échéances."
             ],
             [
-              "3 décembre 2026",
-              "Échéance annoncée par une plateforme de réservation pour une sélection d’hébergements, à 23 h 59 heure locale de l’hébergement."
+              "26 novembre 2027",
+              "Black Friday 2027 (date calculée)."
+            ],
+            [
+              "29 novembre 2027",
+              "Cyber Monday 2027 (date calculée)."
+            ],
+            [
+              "30 novembre 2027",
+              "Travel Tuesday 2027 (date calculée ; les offres ne sont pas encore annoncées)."
             ]
           ]
         }
@@ -1727,15 +1728,15 @@ export const blogPosts: BlogPost[] = [
           ],
           "rows": [
             [
-              "Black Friday (27 nov.)",
+              "Black Friday",
               "Début des promotions pour de nombreuses compagnies et plateformes, parfois avec des avant-premières"
             ],
             [
-              "Cyber Monday (30 nov.)",
+              "Cyber Monday",
               "Jour le moins cher en moyenne sur les cinq jours, d’après une analyse portant sur 2025"
             ],
             [
-              "Travel Tuesday (1er déc.)",
+              "Travel Tuesday",
               "Le plus grand nombre d’offres, d’après des données surtout américaines, avec des promotions encore possibles ce jour-là"
             ]
           ]
@@ -1780,7 +1781,7 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Les prix de référence HiFlight, à noter avant le 1er décembre",
+        "heading": "Les prix de référence HiFlight, pour juger une offre",
         "paragraphs": [
           "Pour savoir si une offre est vraiment intéressante, il faut un point de comparaison. Pour 12 trajets très demandés depuis Paris, le tableau ci-dessous donne le prix aller-retour le plus bas relevé récemment, le mois le moins cher et le jour de départ le moins cher. Gardez ces chiffres sous la main : si une offre du Travel Tuesday ne passe pas sous ce plancher, ce n’est pas forcément une bonne affaire."
         ],
@@ -1800,10 +1801,10 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Qui participe en France",
+        "heading": "Ce qui s’est passé en France en 2026",
         "paragraphs": [
-          "La campagne L’Instant Air France citée dans la première version annonçait une fin le 17 novembre 2026. Elle ne constitue donc plus une offre active dans ce guide. Au 24 novembre, une plateforme de réservation affichait une campagne sur une sélection d’hébergements à réserver jusqu’au 3 décembre, pour des séjours du 17 novembre 2026 au 30 décembre 2027. Les prix membres sont soumis aux conditions d’accès, aux disponibilités et aux restrictions de dates. Cette fenêtre concerne les hébergements éligibles : elle ne garantit aucune promotion sur votre vol. Comparez le coût total du voyage avant de réserver.",
-          "Côté compagnies, le calendrier s’est précisé : au 26 novembre, des ventes sont ouvertes chez Air Transat vers le Canada, Vueling, French bee et easyJet, chacune avec sa propre échéance. Côté hôtels, plusieurs grands groupes avaient lancé des promotions au Black Friday l’an dernier, parfois avec une remise plus forte pour les membres de leur programme de fidélité."
+          "En 2026, la campagne L’Instant Air France a pris fin le 17 novembre. Une plateforme de réservation a aussi proposé une sélection d’hébergements à réserver jusqu’au 3 décembre, avec des prix membres soumis aux conditions d’accès, aux disponibilités et aux restrictions de dates. Ces fenêtres concernaient les hébergements éligibles : elles ne garantissaient aucune promotion sur le vol. Comparez toujours le coût total du voyage avant de réserver.",
+          "Côté compagnies, au 26 novembre 2026, des ventes étaient ouvertes chez Air Transat vers le Canada, Vueling, French bee et easyJet, chacune avec sa propre échéance, toutes terminées depuis. Côté hôtels, plusieurs grands groupes avaient lancé des promotions au Black Friday l’an dernier, parfois avec une remise plus forte pour les membres de leur programme de fidélité."
         ]
       },
       {
@@ -1814,9 +1815,9 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Un plan simple, de maintenant au 1er décembre",
+        "heading": "Un plan simple pour le prochain Travel Tuesday",
         "paragraphs": [
-          "Dès maintenant, choisissez votre destination et vos dates (ou une période flexible), lancez une recherche sur HiFlight et notez le prix de votre trajet. Consultez le tableau ci-dessus pour les échéances propres à chaque vendeur, puis comparez les offres au prix de votre voyage. Du 27 au 30 novembre, surveillez le Black Friday et le Cyber Monday, qui peuvent déjà offrir les meilleures affaires de la période. Le mardi 1er décembre, comparez une dernière fois sur HiFlight, puis décidez.",
+          "Quelques semaines avant, choisissez votre destination et vos dates (ou une période flexible), lancez une recherche sur HiFlight et notez le prix de votre trajet. Pendant la semaine du Black Friday, surveillez les échéances propres à chaque vendeur : le Black Friday et le Cyber Monday peuvent déjà offrir les meilleures affaires de la période. Le jour du Travel Tuesday, comparez une dernière fois sur HiFlight avec le prix que vous aviez noté, puis décidez.",
           "Et avant de payer, relisez trois choses : les bagages inclus, les conditions de modification et le prix total."
         ]
       },
@@ -1835,8 +1836,8 @@ export const blogPosts: BlogPost[] = [
     ],
     "faq": [
       {
-        "question": "Quand a lieu le Travel Tuesday 2026 ?",
-        "answer": "Le mardi 1er décembre 2026, après le Black Friday (27 novembre) et le Cyber Monday (30 novembre). Chaque vendeur fixe ses propres dates : consultez le calendrier ci-dessus et les conditions de l’offre."
+        "question": "Quand a lieu le Travel Tuesday ?",
+        "answer": "Le mardi qui suit Thanksgiving, après le Black Friday et le Cyber Monday. L’édition 2026 a eu lieu le 1er décembre ; la prochaine est attendue le 30 novembre 2027. Chaque vendeur fixe ses propres dates : consultez le calendrier ci-dessus et les conditions de l’offre."
       },
       {
         "question": "C’est quoi le Travel Tuesday ?",
@@ -2027,19 +2028,19 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "black-friday-voyage-2026-dates-conseils",
     "category": "Bons plans",
-    "metaTitle": "Black Friday voyages 2026 : dates et conseils",
-    "title": "Black Friday voyages 2026 : les dates à noter et comment ne pas se faire avoir",
-    "description": "Black Friday, Cyber Monday et Travel Tuesday 2026 : calendrier des ventes voyage, réflexes pour juger une offre et prix de référence depuis Paris.",
+    "metaTitle": "Black Friday voyages : dates, ventes et conseils",
+    "title": "Black Friday voyages : les dates à noter et comment ne pas se faire avoir",
+    "description": "Black Friday, Cyber Monday et Travel Tuesday : calendrier 2026 et 2027, ventes voyage de 2026, réflexes pour juger une offre et prix de référence depuis Paris.",
     "heroImage": "https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-04",
-    "updated": "2026-11-26",
+    "updated": "2026-12-09",
     "readingMinutes": 5,
-    "intro": "Cette année, le Black Friday des voyageurs ne tient pas en une journée : les premières ventes démarrent le 10 novembre et tout converge vers le Travel Tuesday du 1er décembre. Voici les dates à retenir, et les deux ou trois réflexes qui évitent de payer cher une « bonne affaire ».",
+    "intro": "Le Black Friday des voyageurs ne tient pas en une journée : en 2026, les premières ventes ont démarré le 10 novembre et tout a convergé vers le Travel Tuesday du 1er décembre. L’édition 2026 est terminée. Voici les dates à retenir pour la prochaine, ce qui s’est vendu en 2026, et les deux ou trois réflexes qui évitent de payer cher une « bonne affaire ».",
     "sections": [
       {
         "heading": "Les dates à noter",
         "paragraphs": [
-          "Tout s’étale sur trois semaines. Le plus utile, c’est de savoir quand regarder."
+          "Tout s’étale sur trois semaines. Le plus utile, c’est de savoir quand regarder. Les dates de 2027 sont calculées d’après la règle (Black Friday le vendredi après Thanksgiving) : les vendeurs ne les ont pas encore annoncées."
         ],
         "table": {
           "headers": [
@@ -2048,36 +2049,48 @@ export const blogPosts: BlogPost[] = [
           ],
           "rows": [
             [
-              "10 novembre",
+              "10 novembre 2026",
               "Premières ventes Black Friday voyages, chez certains spécialistes des ventes privées"
             ],
             [
-              "19 novembre",
+              "19 novembre 2026",
               "Premières offres Travel Tuesday dans les applications de certaines plateformes"
             ],
             [
-              "20 novembre",
+              "20 novembre 2026",
               "Ouverture de ces offres sur les sites"
             ],
             [
-              "27 novembre",
-              "Black Friday"
+              "27 novembre 2026",
+              "Black Friday 2026"
             ],
             [
-              "30 novembre",
-              "Cyber Monday"
+              "30 novembre 2026",
+              "Cyber Monday 2026"
             ],
             [
-              "1er décembre",
-              "Travel Tuesday : dernier jour des offres annoncées jusqu’à cette date"
+              "1er décembre 2026",
+              "Travel Tuesday 2026 : dernier jour des offres annoncées jusqu’à cette date"
+            ],
+            [
+              "26 novembre 2027",
+              "Black Friday 2027 (date calculée)"
+            ],
+            [
+              "29 novembre 2027",
+              "Cyber Monday 2027 (date calculée)"
+            ],
+            [
+              "30 novembre 2027",
+              "Travel Tuesday 2027 (date calculée)"
             ]
           ]
         }
       },
       {
-        "heading": "Côté vols : les ventes relevées le 26 novembre",
+        "heading": "Côté vols : les ventes relevées en 2026",
         "paragraphs": [
-          "Cette fois, des compagnies ont donné des dates. Les remises portent sur des sélections de vols et chaque vente a sa propre échéance. HiFlight compare les prix de ses partenaires au moment de la recherche, qui peuvent différer de ces promotions : lancez une recherche sur HiFlight pour voir le prix du jour sur votre trajet."
+          "En 2026, des compagnies ont donné des dates. Ces ventes sont terminées ; le tableau garde la trace de leurs échéances. Les remises portaient sur des sélections de vols et chaque vente avait sa propre échéance. HiFlight compare les prix de ses partenaires au moment de la recherche, qui peuvent différer de ces promotions : lancez une recherche sur HiFlight pour voir le prix du jour sur votre trajet."
         ],
         "table": {
           "headers": [
@@ -2115,7 +2128,7 @@ export const blogPosts: BlogPost[] = [
         }
       },
       {
-        "heading": "Ce que les ventes annoncent",
+        "heading": "Ce que proposaient les ventes en 2026",
         "paragraphs": [
           "Les ventes privées proposent des séjours, week-ends et croisières négociés à l’avance, vendus pendant une durée limitée. Au 3 novembre, certaines affichaient des séjours à partir de 49 € par personne, pour une nuit dans un hôtel en Andorre, avec des remises annoncées jusqu’à -70 %. Chaque vente affiche un prix sans vol et, quand c’est possible, un prix avec vol.",
           "Du côté des plateformes de voyage, des remises allant jusqu’à -40 % sur les hôtels et jusqu’à -20 % sur les locations de voiture ont été annoncées. Les offres sur les vols existent aussi, mais les prix n’étaient pas détaillés à ce stade : à vérifier le jour J."
@@ -2134,7 +2147,7 @@ export const blogPosts: BlogPost[] = [
         "callout": {
           "kind": "astuce",
           "title": "Le réflexe à prendre",
-          "text": "Notez un prix de référence avant le 1er décembre. Sans repère, impossible de juger une remise."
+          "text": "Notez un prix de référence avant le Travel Tuesday. Sans repère, impossible de juger une remise."
         }
       },
       {
@@ -2154,12 +2167,12 @@ export const blogPosts: BlogPost[] = [
     ],
     "faq": [
       {
-        "question": "Quand commence le Black Friday des voyages en 2026 ?",
-        "answer": "Les premières ventes démarrent le 10 novembre. Le Black Friday est le 27 novembre, le Cyber Monday le 30 et le Travel Tuesday le 1er décembre 2026."
+        "question": "Quand a lieu le Black Friday des voyages ?",
+        "answer": "Le vendredi qui suit Thanksgiving : le 27 novembre en 2026, le 26 novembre 2027 (date calculée). Les premières ventes voyage démarrent souvent plus tôt : le 10 novembre en 2026. Le Cyber Monday et le Travel Tuesday suivent, les 30 novembre et 1er décembre en 2026."
       },
       {
-        "question": "Quelles compagnies ont une vente Black Friday en cours ?",
-        "answer": "Au 26 novembre 2026, nous avons relevé des ventes chez Air Transat vers le Canada, Vueling, French bee et easyJet. Les conditions et les échéances diffèrent, et les départs de France ne sont pas détaillés pour easyJet."
+        "question": "Quelles compagnies avaient une vente Black Friday en 2026 ?",
+        "answer": "Au 26 novembre 2026, nous avions relevé des ventes chez Air Transat vers le Canada, Vueling, French bee et easyJet. Elles sont toutes terminées. Les conditions et les échéances différaient, et les départs de France n’étaient pas détaillés pour easyJet."
       },
       {
         "question": "Un prix de séjour comprend-il le vol ?",
@@ -2167,7 +2180,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         "question": "Comment savoir si une remise est réelle ?",
-        "answer": "Notez le prix de votre trajet avant le 1er décembre : sans repère, impossible de juger. Une recherche sur HiFlight vous donne ce point de comparaison pour vos dates."
+        "answer": "Notez le prix de votre trajet avant le Travel Tuesday : sans repère, impossible de juger. Une recherche sur HiFlight vous donne ce point de comparaison pour vos dates."
       },
       {
         "question": "Les ventes privées sont-elles remboursables ?",
@@ -2186,19 +2199,19 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "flying-blue-promo-rewards-novembre-2026",
     "category": "Bons plans",
-    "metaTitle": "Promo Flying Blue novembre 2026 : miles ou euros ?",
-    "title": "Promo Flying Blue de novembre : vos miles valent-ils mieux que les euros ?",
-    "description": "Promo Rewards Flying Blue de novembre 2026 : 25 % de miles en moins sur une sélection, Los Angeles dès 18 750 miles. Taxes, conditions et comparaison.",
+    "metaTitle": "Promo Rewards Flying Blue : miles ou euros ?",
+    "title": "Promo Rewards Flying Blue : vos miles valent-ils mieux que les euros ?",
+    "description": "Promo Rewards Flying Blue : 25 % de miles en moins sur une sélection chaque mois. Comment comparer avec le prix en euros, exemples de novembre 2026.",
     "heroImage": "https://images.unsplash.com/photo-1594386245199-289c2fe0bd0a?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-04",
-    "updated": "2026-11-24",
+    "updated": "2026-12-09",
     "readingMinutes": 4,
-    "intro": "Chaque début de mois, Air France et KLM ouvrent une promotion sur leurs billets en miles. Celle de novembre retire 25 % des miles demandés sur une sélection de destinations. Avant de dépenser vos miles, une question simple : le même billet en euros ne coûte-t-il pas moins cher ? Voici comment le calculer.",
+    "intro": "Chaque début de mois, Air France et KLM ouvrent une promotion sur leurs billets en miles. Celle de novembre 2026, terminée le 30 novembre, retirait 25 % des miles demandés sur une sélection de destinations ; une nouvelle liste est publiée en décembre. Le principe ne change pas. Avant de dépenser vos miles, une question simple : le même billet en euros ne coûte-t-il pas moins cher ? Voici comment le calculer.",
     "sections": [
       {
-        "heading": "Les conditions",
+        "heading": "Les conditions : l’exemple de novembre 2026",
         "paragraphs": [
-          "La Promo Rewards s’adresse aux membres du programme Flying Blue. Elle porte sur des billets payés en miles, avec une réduction de 25 % sur les miles demandés pour une sélection de vols."
+          "La Promo Rewards s’adresse aux membres du programme Flying Blue. Elle porte sur des billets payés en miles, avec une réduction de 25 % sur les miles demandés pour une sélection de vols. L’édition de novembre décrite ci-dessous est terminée ; les destinations et les dates changent chaque mois, vérifiez celles du mois en cours sur le site Flying Blue."
         ],
         "table": {
           "headers": [
@@ -2232,7 +2245,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Quelques exemples",
         "paragraphs": [
-          "Les prix ci-dessous sont des « à partir de », par personne et en aller simple. Les places à ce tarif sont limitées et ne couvrent pas toutes les dates."
+          "Exemples de l’édition de novembre 2026 (terminée). Les prix ci-dessous sont des « à partir de », par personne et en aller simple. Les places à ce tarif sont limitées et ne couvrent pas toutes les dates."
         ],
         "table": {
           "headers": [
@@ -2294,8 +2307,12 @@ export const blogPosts: BlogPost[] = [
     ],
     "faq": [
       {
-        "question": "Jusqu’à quand réserver avec la promo Flying Blue de novembre ?",
-        "answer": "Jusqu’au 30 novembre 2026, pour voyager jusqu’au 30 avril 2027."
+        "question": "Jusqu’à quand réserver avec la Promo Rewards Flying Blue ?",
+        "answer": "Chaque édition se réserve pendant le mois en cours. Celle de novembre 2026 s’est terminée le 30 novembre, pour voyager jusqu’au 30 avril 2027. Celle de décembre se réserve jusqu’au 31 décembre 2026 d’après la presse spécialisée : vérifiez les conditions sur le site Flying Blue."
+      },
+      {
+        "question": "Une nouvelle promo est-elle publiée chaque mois ?",
+        "answer": "Oui : Air France et KLM publient une nouvelle liste de Promo Rewards en début de mois, avec des destinations, des cabines et des dates de voyage qui changent."
       },
       {
         "question": "Les taxes sont-elles comprises ?",
