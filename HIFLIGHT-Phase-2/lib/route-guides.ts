@@ -158,15 +158,15 @@ export const routeGuides: Record<string, RouteGuide> = {
   },
   "paris-bamako": {
     checkedOn: "2026-12-09",
-    arrivalHeading: "Avant de réserver : l’avis du ministère des Affaires étrangères",
+    arrivalHeading: "Visa : à obtenir avant le départ",
     arrival: [
-      "À la date de vérification, la fiche Mali de France Diplomatie, mise à jour le 15 septembre 2026, indique que tout déplacement au Mali est formellement déconseillé. Lisez-la en entier avant de réserver ou de modifier un billet : les recommandations peuvent changer d’un jour à l’autre.",
-      "Si vous voyagez malgré tout, choisissez un billet modifiable et pensez à vous inscrire sur le service Ariane du ministère."
+      "Un visa est obligatoire pour un Français. Il est délivré par les consulats généraux du Mali à Paris ou à Lyon, pour trente jours renouvelables sur place, et uniquement sur rendez-vous.",
+      "Il n’est pas possible de l’obtenir à l’arrivée à l’aéroport de Bamako : un voyageur sans visa est refoulé. Attendez de l’avoir en main avant d’acheter un billet ni modifiable ni remboursable."
     ],
-    documentsHeading: "Visa et vaccin : à obtenir avant le départ",
+    documentsHeading: "Vaccin et passeport",
     documents: [
-      "Un visa est obligatoire pour un Français. Il est délivré par les consulats généraux du Mali à Paris ou à Lyon, pour trente jours renouvelables sur place, et uniquement sur rendez-vous. Il n’est pas possible de l’obtenir à l’arrivée à l’aéroport de Bamako : un voyageur sans visa est refoulé.",
-      "Un carnet de vaccination attestant de la fièvre jaune est aussi demandé. Les binationaux franco-maliens sans visa sur leur passeport français doivent présenter un passeport malien en cours de validité."
+      "Un carnet de vaccination attestant de la fièvre jaune est demandé.",
+      "Les binationaux franco-maliens sans visa sur leur passeport français doivent présenter un passeport malien en cours de validité."
     ]
   }
 };
