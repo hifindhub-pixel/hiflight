@@ -8,7 +8,7 @@ import BlogIndex from "@/components/BlogIndex";
 export const metadata: Metadata = {
   title: "Conseils voyage : vols, aéroports, bagages",
   description: "Guides HiFlight pour réserver un vol au meilleur prix : quand réserver, quel aéroport choisir, bagages et pièges à éviter.",
-  alternates: { canonical: "/blog" },
+  alternates: { canonical: "/blog/" },
   openGraph: { type: "website", url: `${siteUrl}/blog/`, images: [defaultOgImage], title: "Conseils voyage | HiFlight", description: "Guides HiFlight pour réserver un vol au meilleur prix." },
 };
 
@@ -33,7 +33,7 @@ export default function BlogPage() {
       </header>
       <section className="idx-wrap">
         <BlogIndex posts={posts.map((post) => ({ slug: post.slug, title: post.title, description: post.description, heroImage: post.heroImage, category: post.category ?? "Conseils", date: dateFormat.format(new Date(post.published)), minutes: post.readingMinutes }))} />
-        <p className="idx-more"><Link className="text-link" href="/guides/bagage-cabine">Guide : bagage cabine, les vérifications avant le vol →</Link><Link className="text-link" href="/vols">Voir tous les itinéraires →</Link></p>
+        <p className="idx-more"><Link className="text-link" href="/guides/bagage-cabine/">Guide : bagage cabine, les vérifications avant le vol →</Link><Link className="text-link" href="/vols/">Voir tous les itinéraires →</Link></p>
       </section>
     </main>
   );
