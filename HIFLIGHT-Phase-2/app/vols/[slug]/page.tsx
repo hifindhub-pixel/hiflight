@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const route = getRoute(slug);
   if (!route) return {};
   const stats = await getRouteStats(route);
-  // Google recommends stable flight titles without fluctuating fares.
-  const title = `Vol ${route.origin} ${route.destination} : comparez les billets d’avion`;
+  // Titres stables, distincts par trajet et sans prix susceptible de changer.
+  const title = `Vol ${route.origin} ${route.destination} : billets pas chers`;
   const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : route.description;
   return {
     title,
