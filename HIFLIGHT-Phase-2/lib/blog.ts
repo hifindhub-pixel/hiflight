@@ -2439,7 +2439,7 @@ export const blogPosts: BlogPost[] = [
     "slug": "soleil-hiver-vol-pas-cher",
     "heroImage": "https://images.unsplash.com/photo-1694631887845-ac4ae3eb2bb1?auto=format&fit=crop&w=1600&h=900&q=75",
     "category": "Conseils",
-    "metaTitle": "Soleil en hiver : Canaries, Égypte, Maroc, Tunisie",
+    "metaTitle": "Soleil en hiver : Canaries, Maroc, Égypte, Tunisie",
     "title": "Du soleil en hiver sans aller au bout du monde : Canaries, Égypte, Maroc, Tunisie",
     "description": "Canaries, Égypte, Djerba ou Maroc cet hiver : température de la mer, durées de vol, formalités et périodes les plus chères pour partir au soleil.",
     "published": "2026-11-06",
