@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: post.metaTitle,
     description: post.description,
-    alternates: { canonical: `/blog/${slug}` },
+    alternates: { canonical: `/blog/${slug}/` },
     ...(isExpired(post) ? { robots: { index: false, follow: true } } : {}),
     openGraph: { type: "article", url: `${siteUrl}/blog/${slug}/`, images: [post.heroImage ? absUrl(post.heroImage) : `${siteUrl}/hiflight-hero.jpg`], title: `${post.metaTitle} | HiFlight`, description: post.description, publishedTime: post.published, modifiedTime: post.updated },
   };
@@ -106,7 +106,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </div>
           </section>
           <div className="mag-strip">
-            <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/blog">Conseils voyage</Link></p>
+            <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/blog/">Conseils voyage</Link></p>
             {meta}
           </div>
         </>
@@ -114,7 +114,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <header className="mag-hero">
           {post.heroImage ? <img src={post.heroImage} alt="" width={1600} height={900} fetchPriority="high" /> : null}
           <div className="mag-hero-in">
-            <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/blog">Conseils voyage</Link></p>
+            <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/blog/">Conseils voyage</Link></p>
             <div className="mag-hero-copy">
               <span className="mag-cat">{post.category ?? "Conseils"}</span>
               <h1>{fr(post.title)}</h1>
@@ -165,7 +165,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         <thead><tr><th>Trajet</th><th>Prix le plus bas</th><th>Mois le moins cher</th><th>Jour le moins cher</th><th>Vols directs</th></tr></thead>
                         <tbody>{rows.map((row) => row && row.stats ? (
                           <tr key={row.route.slug}>
-                            <td><Link href={`/vols/${row.route.slug}`}>{row.route.origin} – {row.route.destination}</Link></td>
+                            <td><Link href={`/vols/${row.route.slug}/`}>{row.route.origin} – {row.route.destination}</Link></td>
                             <td><strong>{row.stats.lowest.price} €</strong>{rows.length > 1 && row.stats.lowest.price === best && rows.filter((r) => r?.stats?.lowest.price === best).length === 1 ? <em className="mag-best">le plus bas</em> : null}</td>
                             <td>{row.stats.lowest.monthLabel}</td>
                             <td>{row.stats.cheapestWeekday ? row.stats.cheapestWeekday.label : "—"}</td>
@@ -211,7 +211,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <h2>Comparer les vols</h2>
               <div className="mag-routes">
                 {cards.map(({ route, stats }) => (
-                  <Link key={route.slug} className="mag-route" href={`/vols/${route.slug}`}>
+                  <Link key={route.slug} className="mag-route" href={`/vols/${route.slug}/`}>
                     <span className="mag-route-codes"><b>{route.originCode}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16m-5-5 5 5-5 5" /></svg><b>{route.destinationCode}</b></span>
                     <strong>{route.origin} – {route.destination}</strong>
                     <small>{route.duration}</small>
@@ -245,10 +245,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {otherPosts.length ? (
         <section className="mag-more">
-          <div className="home-head"><h2>À lire aussi</h2><Link className="text-link" href="/blog">Tous les guides →</Link></div>
+          <div className="home-head"><h2>À lire aussi</h2><Link className="text-link" href="/blog/">Tous les guides →</Link></div>
           <div className="mag-more-grid">
             {otherPosts.map((other) => (
-              <Link key={other.slug} href={`/blog/${other.slug}`} className="mag-more-card">
+              <Link key={other.slug} href={`/blog/${other.slug}/`} className="mag-more-card">
                 <span className="mag-more-photo"><img src={other.heroImage} alt="" loading="lazy" width="480" height="300" /><em>{other.category ?? "Conseils"}</em></span>
                 <strong>{fr(other.title)}</strong>
                 <small>{other.readingMinutes} min de lecture</small>
