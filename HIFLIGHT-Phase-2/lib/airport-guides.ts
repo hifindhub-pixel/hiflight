@@ -19,7 +19,7 @@ export type AirportGuide = {
 // Les vérifier sur le site de l’aéroport ou de la compagnie avant de partir.
 export const airportGuides: Record<string, AirportGuide> = {
   "paris-charles-de-gaulle": {
-    metaTitle: "Aéroport Paris-CDG (Roissy) : accès et terminaux",
+    metaTitle: "Aéroport Charles de Gaulle (CDG) : accès, terminaux",
     description: "Roissy-CDG : accès en RER B et en bus, terminaux 1, 2 et 3, temps de transfert et conseils pour comparer vos vols au départ de l’aéroport parisien.",
     geo: { latitude: 49.0097, longitude: 2.5479 },
     distance: "environ 25 km au nord-est de Paris",
@@ -54,8 +54,8 @@ export const airportGuides: Record<string, AirportGuide> = {
     ]
   },
   "paris-orly": {
-    metaTitle: "Aéroport Paris-Orly (ORY) : métro, terminaux et vols",
-    description: "Aéroport Paris-Orly (ORY) : métro ligne 14, tramway T7, terminaux, temps de transfert et conseils pour comparer vos vols.",
+    metaTitle: "Aéroport Paris-Orly (ORY) : accès, terminaux",
+    description: "Orly : accès par la ligne 14 du métro, le tramway T7 et les bus, bâtiments Orly 1-2 et Orly 3-4, temps de transfert et conseils pour comparer vos vols.",
     geo: { latitude: 48.7233, longitude: 2.3794 },
     distance: "environ 13 km au sud de Paris",
     toCentre: "25 à 45 min",

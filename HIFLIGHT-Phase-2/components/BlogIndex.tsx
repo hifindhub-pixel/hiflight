@@ -8,27 +8,10 @@ export type IndexPost = { slug: string; title: string; description: string; hero
 
 const filters = ["Tous", "Bons plans", "Destinations", "Conseils"] as const;
 
-// Unsplash sert une image adaptée à la largeur réelle, sans changer le cadrage.
-function responsiveImage(src: string, widths: number[]): string | undefined {
-  try {
-    const url = new URL(src);
-    if (url.hostname !== "images.unsplash.com") return undefined;
-    const originalWidth = Number(url.searchParams.get("w"));
-    const originalHeight = Number(url.searchParams.get("h"));
-    return widths.map((width) => {
-      url.searchParams.set("w", String(width));
-      if (originalWidth > 0 && originalHeight > 0) {
-        url.searchParams.set("h", String(Math.round(width * originalHeight / originalWidth)));
-      }
-      return `${url.toString()} ${width}w`;
-    }).join(", ");
-  } catch { return undefined; }
-}
-
-function Card({ post }: { post: IndexPost }) {
+function Card({ post, priority }: { post: IndexPost; priority: boolean }) {
   return (
     <Link href={`/blog/${post.slug}/`} className="idx-card">
-      <span className="idx-photo">{post.heroImage ? <img src={post.heroImage} srcSet={responsiveImage(post.heroImage, [320, 480, 640, 800])} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw" alt="" loading="lazy" decoding="async" width="800" height="520" /> : null}<em>{post.category}</em></span>
+      <span className="idx-photo">{post.heroImage ? <img src={post.heroImage} alt="" loading={priority ? "eager" : "lazy"} width="800" height="520" /> : null}<em>{post.category}</em></span>
       <span className="idx-text">
         <small>{post.date} · {post.minutes} min de lecture</small>
         <strong>{fr(post.title)}</strong>
@@ -55,7 +38,7 @@ export default function BlogIndex({ posts }: { posts: IndexPost[] }) {
       </div>
       {lead ? (
         <Link href={`/blog/${lead.slug}/`} className="idx-lead">
-          {lead.heroImage ? <img src={lead.heroImage} srcSet={responsiveImage(lead.heroImage, [480, 768, 1024, 1400, 1600])} sizes="(max-width: 768px) 100vw, 1200px" alt="" width="1400" height="700" fetchPriority="high" /> : null}
+          {lead.heroImage ? <img src={lead.heroImage} alt="" width="1400" height="700" fetchPriority="high" /> : null}
           <span className="idx-lead-text">
             <em>{lead.category}</em>
             <strong>{fr(lead.title)}</strong>
@@ -65,7 +48,7 @@ export default function BlogIndex({ posts }: { posts: IndexPost[] }) {
         </Link>
       ) : null}
       <div className="idx-grid">
-        {rest.map((post) => <Card key={post.slug} post={post} />)}
+        {rest.map((post, index) => <Card key={post.slug} post={post} priority={index < 3} />)}
       </div>
     </>
   );

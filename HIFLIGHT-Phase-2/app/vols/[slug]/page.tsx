@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const route = getRoute(slug);
   if (!route) return {};
   const stats = await getRouteStats(route);
-  // Titres stables, distincts par trajet et sans prix susceptible de changer.
-  const title = `Vol ${route.origin} ${route.destination} : billets pas chers`;
+  // Titre stable défini dans la fiche du trajet, sans prix susceptible de changer.
+  const title = route.metaTitle;
   const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : route.description;
   return {
     title,
