@@ -15,6 +15,8 @@ export type BlogPost = {
   intro: string;
   sections: BlogSection[];
   relatedRoutes: string[];
+  /** Articles complémentaires à afficher en priorité dans « À lire aussi ». */
+  relatedPosts?: string[];
   /** Image d’en-tête : chemin public (ex. /blog/mon-article.webp). Sans image, un visuel de repli est affiché. */
   heroImage?: string;
   /** Rubrique affichée en tête d’article et utilisée par les filtres de la page Conseils voyage. */
@@ -38,26 +40,26 @@ export const blogPosts: BlogPost[] = [
     "published": "2026-10-30",
     "updated": "2026-12-15",
     "readingMinutes": 5,
-    "intro": "Pour l’été 2027, le bon moment n’est pas un nombre de mois valable pour tout le monde. Il dépend surtout de vos dates, de la ville d’arrivée, du bagage nécessaire et du trajet jusqu’à l’aéroport. La méthode ci-dessous permet de comparer ces éléments sans prendre un prix d’appel pour le coût final.",
+    "intro": "Si vos dates de juillet ou août 2027 sont fixes, commencez à comparer maintenant pour établir un premier repère. Il n’existe toutefois pas de délai universel garantissant le meilleur prix. Réservez lorsqu’une combinaison vérifiée — dates, bagages, aéroports et conditions — entre dans votre budget plutôt que d’attendre une baisse incertaine.",
     "sections": [
       {
         "heading": "Le repère à inscrire dans votre calendrier",
         "paragraphs": [
           "En métropole, les cours se terminent le samedi 3 juillet 2027 dans les zones A, B et C. Si votre calendrier le permet, comparez les mêmes trajets avant et après ce week-end au lieu de choisir immédiatement le premier samedi des vacances.",
-          "Testez plusieurs durées de séjour séparément. Décaler l’aller sans vérifier le retour peut déplacer le surcoût au second trajet et fausser la comparaison."
+          "Testez plusieurs durées de séjour séparément. Décaler l’aller sans vérifier le retour peut reporter le surcoût sur le retour et fausser la comparaison."
         ]
       },
       {
         "heading": "Comparer tôt, sans prétendre deviner le prix futur",
         "paragraphs": [
-          "Commencez par relever trois combinaisons de dates réellement possibles, avec le même nombre de voyageurs et le même bagage. Vous obtenez ainsi une base comparable ; un seul prix aperçu un jour donné ne dit pas si le billet suivant sera plus cher ou moins cher.",
+          "Commencez par relever plusieurs combinaisons de dates réellement possibles, avec le même nombre de voyageurs et le même bagage. Vous obtenez ainsi une base comparable ; un seul prix aperçu un jour donné ne dit pas si le billet suivant sera plus cher ou moins cher.",
           "Quand une combinaison entre dans votre budget, relisez ses conditions avant de décider : modification, remboursement, aéroport exact et durée totale. Attendre une baisse reste un pari, pas une règle de réservation."
         ]
       },
       {
-        "heading": "Les prix du moment",
+        "heading": "Les prix observés avant le cœur de l’été",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Le tableau ci-dessous porte sur les six prochains mois : au 15 décembre 2026, il ne couvre donc pas juillet et août 2027. Utilisez-le pour comparer les trajets disponibles avant l’été, pas comme une promesse de tarif estival. Les planchers aller-retour sont issus des relevés HiFlight et le tarif final se confirme au moment de la recherche."
         ],
         "routeTable": [
           "paris-alger",
@@ -72,7 +74,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Élargir le départ sans allonger tout le voyage",
         "paragraphs": [
-          "Paris n’est pas le seul point de départ. L’aéroport de Marseille affiche notamment des liaisons directes vers Alger, Oran, Constantine, Annaba et Béjaïa. Lille publie aussi une liaison directe vers Oran sur une partie de l’année 2027. Les programmes pouvant évoluer, vérifiez toujours vos dates exactes.",
+          "Paris n’est pas le seul point de départ. L’aéroport de Marseille affiche notamment des liaisons directes vers Alger, Oran, Constantine, Annaba et Béjaïa. L’aéroport de Lille affiche aussi des vols directs vers Oran sur une partie de l’année 2027. Les programmes pouvant évoluer, vérifiez toujours vos dates exactes.",
           "Comparez ensuite le coût porte à porte : transport jusqu’à l’aéroport, stationnement éventuel, nuit d’hôtel et trajet entre l’aéroport d’arrivée et votre destination finale. Un billet moins cher peut coûter davantage une fois ces postes ajoutés."
         ]
       },
@@ -100,14 +102,19 @@ export const blogPosts: BlogPost[] = [
       "lyon-alger",
       "toulouse-alger"
     ],
+    "relatedPosts": [
+      "quand-reserver-vol-pas-cher",
+      "compagnies-low-cost-frais-caches",
+      "vol-pas-cher-depuis-province"
+    ],
     "faq": [
       {
         "question": "Quand commencent les vacances d’été 2027 en métropole ?",
         "answer": "Les cours se terminent le samedi 3 juillet 2027 dans les zones A, B et C. Les élèves qui n’ont pas cours le samedi partent après les cours du vendredi."
       },
       {
-        "question": "Combien de dates faut-il comparer ?",
-        "answer": "Comparez au moins trois combinaisons réellement possibles, avec les mêmes voyageurs, le même bagage et la même durée de séjour. Cela évite de tirer une conclusion d’un seul prix."
+        "question": "Quand réserver un vol pour l’Algérie à l’été 2027 ?",
+        "answer": "Si vos dates sont fixes, commencez à comparer maintenant. Il n’existe pas de délai garantissant le meilleur prix : réservez lorsqu’une combinaison vérifiée entre dans votre budget, plutôt que d’attendre une baisse incertaine."
       },
       {
         "question": "Faut-il toujours partir de Paris pour aller en Algérie ?",
