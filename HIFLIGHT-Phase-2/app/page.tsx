@@ -12,10 +12,10 @@ import { getRouteStats } from "@/lib/route-data";
 const homeDescription = "Comparez les vols de centaines de compagnies et agences, repérez les dates les moins chères et réservez chez le partenaire de votre choix. Gratuit.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Comparateur de vols pas chers | HiFlight" },
+  title: { absolute: "Comparateur de vols | HiFlight" },
   description: homeDescription,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: `${siteUrl}/`, images: [defaultOgImage], title: "Comparateur de vols pas chers | HiFlight", description: homeDescription },
+  openGraph: { type: "website", url: `${siteUrl}/`, images: [defaultOgImage], title: "Comparateur de vols | HiFlight", description: homeDescription },
 };
 
 const destinations = [
