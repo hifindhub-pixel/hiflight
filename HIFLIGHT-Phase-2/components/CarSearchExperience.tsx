@@ -214,9 +214,11 @@ export default function CarSearchExperience() {
               </button>
             </div>
 
-            <p className={error ? "form-note error" : "form-note"} role={error ? "alert" : undefined}>
-              {error || (differentDropoff ? "Les deux lieux seront transmis à Expedia dans un nouvel onglet." : "La recherche Expedia s’ouvrira dans un nouvel onglet.")}
-            </p>
+            {error ? (
+              <p className="form-note error" role="alert">{error}</p>
+            ) : differentDropoff ? (
+              <p className="form-note">Les deux lieux seront transmis à Expedia dans un nouvel onglet.</p>
+            ) : null}
           </form>
         </div>
       </section>

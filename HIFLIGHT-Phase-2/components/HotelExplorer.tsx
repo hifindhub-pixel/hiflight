@@ -49,9 +49,6 @@ export default function HotelExplorer({ search }: { search: HotelSearch }) {
         </div>
       </div>
       <div style={{ padding: "16px", display: "grid", gap: "12px" }}>
-        <p style={{ margin: 0, color: "#475569", fontSize: 14 }}>
-          Explorez la carte et les hébergements proposés par Stay22. Les prix affichés restent à confirmer lors de la réservation.
-        </p>
         {!frameLoaded && <p role="status" style={{ margin: 0, fontSize: 14 }}>Chargement de la carte…</p>}
         <iframe
           key={`${mapUrl}-${reload}`}
