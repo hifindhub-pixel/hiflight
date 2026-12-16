@@ -5,10 +5,10 @@ import ServiceFaq from "@/components/ServiceFaq";
 import "./esim.css";
 
 export const metadata: Metadata = {
-  title: "Comparer les eSIM de voyage",
+  title: "eSIM de voyage : comparer les forfaits data",
   description: "Comparez les forfaits eSIM Airalo, Saily, Yesim et d’autres offres pour rester connecté à l’étranger : destinations, volumes de données et prix avant de partir.",
   alternates: { canonical: "/esim" },
-  openGraph: { type: "website", url: `${siteUrl}/esim/`, images: [defaultOgImage], title: "Comparer les eSIM de voyage | HiFlight", description: "Comparez les forfaits eSIM Airalo, Saily, Yesim et d’autres offres pour rester connecté à l’étranger : destinations, volumes de données et prix avant de partir." },
+  openGraph: { type: "website", url: `${siteUrl}/esim/`, images: [defaultOgImage], title: "eSIM de voyage : comparer les forfaits data | HiFlight", description: "Comparez les forfaits eSIM Airalo, Saily, Yesim et d’autres offres pour rester connecté à l’étranger : destinations, volumes de données et prix avant de partir." },
 };
 
 export default function EsimPage() {
