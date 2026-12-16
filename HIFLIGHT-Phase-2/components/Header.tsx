@@ -22,7 +22,7 @@ export default function Header() {
       <header className="site-header">
         <div className="nav-wrap">
           <a className="brand brand-logo" href="/" aria-label="Accueil HiFlight">
-            <img src="/hiflight-logo.png" alt="HiFlight" width="1027" height="328" />
+            <img src="/hiflight-logo.png" srcSet="/hiflight-logo-optimise.webp 483w, /hiflight-logo.png 1027w" sizes="(max-width: 370px) 94px, (max-width: 650px) 108px, 161px" alt="HiFlight" width="1027" height="328" />
           </a>
           <nav aria-label="Navigation principale">
             <Link className="nav-cta nav-worldmap" href="/world-map">World Map</Link>
