@@ -15,6 +15,8 @@ export type BlogPost = {
   intro: string;
   sections: BlogSection[];
   relatedRoutes: string[];
+  /** Afficher des liens de comparaison sans durée ni tarif lorsque le guide ne peut pas documenter ces estimations. */
+  hideRelatedRouteEstimates?: boolean;
   /** Image d’en-tête : chemin public (ex. /blog/mon-article.webp). Sans image, un visuel de repli est affiché. */
   heroImage?: string;
   /** Rubrique affichée en tête d’article et utilisée par les filtres de la page Conseils voyage. */
@@ -1443,8 +1445,8 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "barometre-prix-vols-marrakech-barcelone",
     "category": "Destinations",
-    "metaTitle": "Vols Marrakech ou Barcelone : comparer les prix",
-    "title": "Marrakech ou Barcelone : quel vol choisir selon votre budget ?",
+    "metaTitle": "Marrakech ou Barcelone : vols depuis la France",
+    "title": "Marrakech ou Barcelone depuis la France : quel vol choisir selon votre budget ?",
     "description": "Comparez le coût réel d’un vol vers Marrakech ou Barcelone selon votre ville de départ, vos dates, les bagages et les transferts jusqu’au logement.",
     "heroImage": "https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
@@ -1481,7 +1483,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Calculer le vrai prix du voyage",
         "paragraphs": [
-          "Notez les dépenses pour les mêmes voyageurs, plutôt que de comparer un tarif par personne avec un coût pour tout le groupe. Remplissez le tableau pour chaque destination avec les montants réellement proposés au moment de votre recherche."
+          "Notez les dépenses pour les mêmes voyageurs, plutôt que de comparer un tarif par personne avec un coût pour tout le groupe. Remplissez le tableau pour chaque destination avec les montants réellement proposés au moment de votre recherche et votre budget prévu sur place."
         ],
         "table": {
           "headers": [
@@ -1511,9 +1513,14 @@ export const blogPosts: BlogPost[] = [
               "Total pour le même nombre de nuits"
             ],
             [
-              "Total du séjour",
-              "Addition des dépenses",
-              "Addition des dépenses"
+              "Dépenses sur place",
+              "Repas, déplacements, visites",
+              "Repas, déplacements, visites"
+            ],
+            [
+              "Budget estimé du séjour",
+              "Addition des dépenses prévues",
+              "Addition des dépenses prévues"
             ]
           ]
         }
@@ -1529,7 +1536,7 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Marrakech ou Barcelone : quelle destination revient le moins cher ?",
-        "answer": "Cela dépend du départ, des dates et du coût complet du séjour. Faites deux recherches pour les mêmes voyageurs et additionnez les bagages, les transports au sol et le logement avant de décider."
+        "answer": "Cela dépend du départ, des dates et du coût complet du séjour. Faites deux recherches pour les mêmes voyageurs et additionnez les bagages, les transports au sol, le logement et les dépenses prévues sur place avant de décider."
       },
       {
         "question": "Faut-il partir de Paris pour payer moins cher ?",
@@ -1553,7 +1560,8 @@ export const blogPosts: BlogPost[] = [
       "toulouse-barcelone",
       "nice-marrakech",
       "nice-barcelone"
-    ]
+    ],
+    "hideRelatedRouteEstimates": true
   },
   {
     "slug": "travel-tuesday-2026-bons-plans-vols",
