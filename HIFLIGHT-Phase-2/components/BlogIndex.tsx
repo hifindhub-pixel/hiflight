@@ -10,7 +10,7 @@ const filters = ["Tous", "Bons plans", "Destinations", "Conseils"] as const;
 
 function Card({ post, priority }: { post: IndexPost; priority: boolean }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="idx-card">
+    <Link href={`/blog/${post.slug}/`} className="idx-card">
       <span className="idx-photo">{post.heroImage ? <img src={post.heroImage} alt="" loading={priority ? "eager" : "lazy"} width="800" height="520" /> : null}<em>{post.category}</em></span>
       <span className="idx-text">
         <small>{post.date} · {post.minutes} min de lecture</small>
@@ -37,7 +37,7 @@ export default function BlogIndex({ posts }: { posts: IndexPost[] }) {
         ))}
       </div>
       {lead ? (
-        <Link href={`/blog/${lead.slug}`} className="idx-lead">
+        <Link href={`/blog/${lead.slug}/`} className="idx-lead">
           {lead.heroImage ? <img src={lead.heroImage} alt="" width="1400" height="700" fetchPriority="high" /> : null}
           <span className="idx-lead-text">
             <em>{lead.category}</em>

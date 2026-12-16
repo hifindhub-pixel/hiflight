@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: guide.metaTitle,
     description: guide.description,
-    alternates: { canonical: `/aeroports/${slug}` },
+    alternates: { canonical: `/aeroports/${slug}/` },
     openGraph: { type: "website", url: `${siteUrl}/aeroports/${slug}/`, images: [defaultOgImage], title: `${guide.metaTitle} | HiFlight`, description: guide.description }
   };
 }
@@ -86,7 +86,7 @@ export default async function AirportPage({ params }: { params: Promise<{ slug: 
               const g = airportGuides[item.slug];
               return (
                 <tr key={item.slug} className={item.slug === slug ? "is-low" : undefined}>
-                  <td><Link href={`/aeroports/${item.slug}`}>{item.name} ({item.code})</Link></td>
+                  <td><Link href={`/aeroports/${item.slug}/`}>{item.name} ({item.code})</Link></td>
                   <td>{g.distance}</td>
                   <td>{g.toCentre}</td>
                   <td>{g.bestFor}</td>
@@ -103,11 +103,11 @@ export default async function AirportPage({ params }: { params: Promise<{ slug: 
         </dl>
 
         <h2>Vols au départ de Paris</h2>
-        <ul className="chips">{parisRoutes.map((route) => <li key={route.slug}><Link href={`/vols/${route.slug}`}>{route.origin} – {route.destination}</Link></li>)}</ul>
+        <ul className="chips">{parisRoutes.map((route) => <li key={route.slug}><Link href={`/vols/${route.slug}/`}>{route.origin} – {route.destination}</Link></li>)}</ul>
 
         <h2>Autres aéroports parisiens</h2>
-        <ul className="chips">{others.map((item) => <li key={item.slug}><Link href={`/aeroports/${item.slug}`}>{item.name} ({item.code})</Link></li>)}</ul>
-        <p>Pour choisir entre les trois, lisez notre guide : <Link href="/blog/orly-roissy-beauvais-quel-aeroport">Orly, Roissy-CDG ou Beauvais, lequel choisir ?</Link></p>
+        <ul className="chips">{others.map((item) => <li key={item.slug}><Link href={`/aeroports/${item.slug}/`}>{item.name} ({item.code})</Link></li>)}</ul>
+        <p>Pour choisir entre les trois, lisez notre guide : <Link href="/blog/orly-roissy-beauvais-quel-aeroport/">Orly, Roissy-CDG ou Beauvais, lequel choisir ?</Link></p>
 
         <section lang="en" aria-label="Summary in English">
           <h2>{airport.name} Airport at a glance</h2>

@@ -23,15 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const route = getRoute(slug);
   if (!route) return {};
   const stats = await getRouteStats(route);
-  const searchTitle = routeGuides[slug]?.searchTitle;
-  const title = stats
-    ? (searchTitle ? searchTitle.replace("{price}", String(stats.lowest.price)).replace("{duration}", route.duration) : `Vol ${route.origin} ${route.destination} dès ${stats.lowest.price} € : comparateur`)
-    : route.metaTitle;
+  // Titre stable défini dans la fiche du trajet, sans prix susceptible de changer.
+  const title = route.metaTitle;
   const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : route.description;
   return {
     title,
     description,
-    alternates: { canonical: `/vols/${slug}` },
+    alternates: { canonical: `/vols/${slug}/` },
     // L’image Open Graph est générée par opengraph-image.tsx dans ce dossier.
     openGraph: { type: "website", url: `${siteUrl}/vols/${slug}/`, title: `${title} | HiFlight`, description },
   };
@@ -95,7 +93,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
       }} />
       <section className="page-hero">
         <div>
-          <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/vols">Vols</Link> / {departureCity ? <><Link href={`/vols/depuis/${departureCity.slug}`}>Vols {departureCity.from}</Link> / </> : null}{pair}</p>
+          <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/vols/">Vols</Link> / {departureCity ? <><Link href={`/vols/depuis/${departureCity.slug}/`}>Vols {departureCity.from}</Link> / </> : null}{pair}</p>
           <h1>{route.title}</h1>
           <p>{route.intro}</p>
 
@@ -168,12 +166,12 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
 
         {reverse ? (
           <p className="reverse-link">
-            <Link href={`/vols/${reverse.slug}`}>Vous voyagez dans l’autre sens ? Comparer {reverse.origin} – {reverse.destination} →</Link>
+            <Link href={`/vols/${reverse.slug}/`}>Vous voyagez dans l’autre sens ? Comparer {reverse.origin} – {reverse.destination} →</Link>
           </p>
         ) : null}
         {country ? (
           <p className="reverse-link">
-            <Link href={`/destinations/${country.slug}`}>Tous les vols {country.toward} : villes, compagnies et conseils →</Link>
+            <Link href={`/destinations/${country.slug}/`}>Tous les vols {country.toward} : villes, compagnies et conseils →</Link>
           </p>
         ) : null}
 
@@ -181,7 +179,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <>
             <h2>Choisir son aéroport à Paris</h2>
             <ul className="chips">
-              {airports.map((airport) => <li key={airport.slug}><Link href={`/aeroports/${airport.slug}`}>{airport.name} ({airport.code})</Link></li>)}
+              {airports.map((airport) => <li key={airport.slug}><Link href={`/aeroports/${airport.slug}/`}>{airport.name} ({airport.code})</Link></li>)}
             </ul>
           </>
         ) : null}
@@ -189,7 +187,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
         {posts.length ? (
           <>
             <h2>Nos conseils</h2>
-            <ul>{posts.map((post) => <li key={post.slug}><Link href={`/blog/${post.slug}`}>{post.title}</Link></li>)}</ul>
+            <ul>{posts.map((post) => <li key={post.slug}><Link href={`/blog/${post.slug}/`}>{post.title}</Link></li>)}</ul>
           </>
         ) : null}
 
@@ -197,8 +195,8 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <>
             <h2>Autres vols à comparer</h2>
             <ul className="chips">
-              {related.map((item) => <li key={item.slug}><Link href={`/vols/${item.slug}`}>{item.origin} – {item.destination}</Link></li>)}
-              <li><Link href="/vols">Tous les itinéraires</Link></li>
+              {related.map((item) => <li key={item.slug}><Link href={`/vols/${item.slug}/`}>{item.origin} – {item.destination}</Link></li>)}
+              <li><Link href="/vols/">Tous les itinéraires</Link></li>
             </ul>
           </>
         ) : null}
