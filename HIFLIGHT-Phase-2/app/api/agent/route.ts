@@ -11,6 +11,13 @@ export async function GET(request: NextRequest) {
       month: q.get("month") || undefined,
       direct: q.get("direct") === "true",
       one_way: q.get("oneWay") === "true",
+      max_stops: q.get("stops") === "0" || q.get("stops") === "1" ? Number(q.get("stops")) : undefined,
+      max_price: Math.min(Number(q.get("maxPrice")) || 0, 10000) || undefined,
+      min_nights: Math.min(Number(q.get("minNights")) || 0, 90) || undefined,
+      max_nights: Math.min(Number(q.get("maxNights")) || 0, 90) || undefined,
+      max_hours: Math.min(Number(q.get("maxHours")) || 0, 48) || undefined,
+      weekend: q.get("weekend") === "true",
+      sort: q.get("sort") === "duration" ? "duration" : "price",
     }, q.get("source") === "app" ? "app" : "site");
     return NextResponse.json(result);
   } catch {
