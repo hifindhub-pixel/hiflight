@@ -15,5 +15,7 @@
   // Conserve les variables et secrets saisis dans le tableau de bord Cloudflare lors d’un déploiement.
   "keep_vars": true,
   "previews": {},
+  // Workers AI (quota gratuit) : sert uniquement à comprendre la phrase du client dans le widget de test.
+  "ai": { "binding": "AI" },
   "workers_dev": true
 }

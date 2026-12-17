@@ -1,0 +1,37 @@
+.fab { position: fixed; z-index: 45; right: 16px; bottom: 16px; display: flex; align-items: flex-end; gap: 10px; }
+.bubble { max-width: 210px; padding: 10px 14px; border-radius: 14px 14px 4px 14px; color: var(--navy); background: #fff; box-shadow: 0 10px 30px rgba(3,12,29,.28); font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer; }
+.button { flex: none; display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--navy); box-shadow: 0 12px 30px rgba(3,12,29,.4); cursor: pointer; transition: transform .15s; }
+.button:hover { transform: translateY(-2px) scale(1.04); }
+.panel { position: fixed; z-index: 46; right: 16px; bottom: 16px; display: flex; flex-direction: column; width: min(400px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); overflow: hidden; border-radius: 18px; color: var(--ink); background: #fff; box-shadow: 0 24px 80px rgba(3,12,29,.45); }
+.head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: #fff; background: var(--navy); }
+.head strong { flex: 1; font-size: 16px; }
+.head small { display: block; color: rgba(255,255,255,.75); font-weight: 500; font-size: 12px; }
+.close { width: 34px; height: 34px; border: 0; border-radius: 50%; color: #fff; background: rgba(255,255,255,.14); font-size: 20px; line-height: 1; cursor: pointer; }
+.body { display: grid; gap: 12px; padding: 14px; overflow-y: auto; }
+.say { margin: 0; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: var(--soft); font-size: 15px; }
+.ask { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.ask input, .field input, .field select { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--navy); background: #fff; font: inherit; font-weight: 600; }
+.ask input:focus, .field input:focus, .field select:focus { outline: 2px solid var(--coral); outline-offset: 0; }
+.send, .go { height: 44px; padding: 0 16px; border: 0; border-radius: 10px; color: var(--navy); background: var(--coral); font: inherit; font-weight: 800; cursor: pointer; }
+.go { width: 100%; color: #fff; background: var(--navy); }
+.send:disabled, .go:disabled { opacity: .65; cursor: wait; }
+.or { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { position: relative; display: grid; gap: 3px; }
+.field > span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.wide { grid-column: 1 / -1; }
+.field ul { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; margin: 2px 0 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 12px 30px rgba(3,12,29,.2); }
+.field li button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; color: var(--navy); background: none; text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
+.field li button:hover { background: var(--soft); }
+.field li small { color: var(--muted); font-weight: 600; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.pills { display: flex; gap: 6px; }
+.pills button { flex: 1; height: 38px; border: 1px solid var(--line); border-radius: 999px; color: var(--navy); background: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pills button[aria-pressed=true] { border-color: var(--coral); background: var(--coral); }
+.note { margin: 0; padding: 10px 12px; border-radius: 10px; color: var(--navy); background: var(--soft); font-size: 14px; }
+.offer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.offer div { display: grid; }
+.offer strong { color: var(--navy); }
+.offer span { color: var(--muted); font-size: 13px; }
+.offer a { flex: none; padding: 8px 12px; border-radius: 10px; color: var(--navy); background: var(--coral); font-weight: 800; font-size: 14px; text-align: center; }
+@media (max-width: 520px) { .panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-height: calc(100dvh - 16px); } .bubble { display: none; } }
