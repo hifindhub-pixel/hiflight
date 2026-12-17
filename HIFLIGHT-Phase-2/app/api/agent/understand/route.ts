@@ -4,9 +4,10 @@ import { allowed } from "@/lib/flight-agent";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
 
-type AI = { run: (model: string, input: unknown) => Promise<{ response?: unknown }> };
+type AIResult = { response?: unknown; choices?: { message?: { content?: string | null } }[] };
+type AI = { run: (model: string, input: unknown) => Promise<AIResult> };
 
 const clean = (value: unknown, max = 60) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -24,11 +25,10 @@ export async function POST(request: NextRequest) {
         { role: "system", content: `Tu extrais des critères de recherche de vol d'une phrase en français. Nous sommes le ${today}. Réponds uniquement par un objet JSON avec ces clés : "origin" (ville de départ, texte ou null), "destination" (ville ou pays d'arrivée, texte ou null), "anywhere" (true si le client veut partir n'importe où ou n'a pas de destination), "month" (AAAA-MM du prochain mois cité, ou null), "stops" (0 si vol direct demandé, 1 si une escale maximum, sinon null), "max_price" (budget maximum en euros, nombre ou null), "stay" ("1-3" pour un week-end, "4-7" pour une semaine, "8-15" pour deux semaines, sinon null), "weekend" (true si départ le week-end demandé). Ne rien inventer.` },
         { role: "user", content: text },
       ],
-      response_format: { type: "json_object" },
-      max_tokens: 200,
+      max_tokens: 600,
       temperature: 0,
     });
-    const raw = result.response;
+    const raw = result.response ?? result.choices?.[0]?.message?.content;
     const parsed = (typeof raw === "string" ? JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) : raw) as Record<string, unknown>;
     let month = typeof parsed.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(parsed.month) ? parsed.month : "";
     if (month && month < today.slice(0, 7)) month = `${Number(month.slice(0, 4)) + 1}${month.slice(4)}`;
