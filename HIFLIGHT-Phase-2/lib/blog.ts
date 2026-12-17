@@ -15,6 +15,8 @@ export type BlogPost = {
   intro: string;
   sections: BlogSection[];
   relatedRoutes: string[];
+  /** Afficher des liens de comparaison sans durée ni tarif lorsque le guide ne peut pas documenter ces estimations. */
+  hideRelatedRouteEstimates?: boolean;
   /** Image d’en-tête : chemin public (ex. /blog/mon-article.webp). Sans image, un visuel de repli est affiché. */
   heroImage?: string;
   /** Rubrique affichée en tête d’article et utilisée par les filtres de la page Conseils voyage. */
@@ -1443,220 +1445,123 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "barometre-prix-vols-marrakech-barcelone",
     "category": "Destinations",
-    "metaTitle": "Prix vols Marrakech et Barcelone depuis 9 villes",
-    "title": "Marrakech et Barcelone depuis 9 villes : combien coûte vraiment le vol, relevé du 2 novembre 2026",
-    "description": "Prix aller-retour les plus bas relevés vers Marrakech et Barcelone depuis Paris, Lyon, Marseille, Nice, Bordeaux et d’autres villes, avec méthode et limites.",
+    "metaTitle": "Marrakech ou Barcelone : vols depuis la France",
+    "title": "Marrakech ou Barcelone depuis la France : quel vol choisir selon votre budget ?",
+    "description": "Comparez le coût réel d’un vol vers Marrakech ou Barcelone selon votre ville de départ, vos dates, les bagages et les transferts jusqu’au logement.",
     "heroImage": "https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-03",
+    "updated": "2026-12-16",
     "readingMinutes": 4,
-    "intro": "Combien coûte vraiment un vol pour Marrakech ou Barcelone selon la ville d’où l’on part ? On a regardé les prix aller-retour les plus bas relevés le 2 novembre 2026 pour neuf villes françaises. Les chiffres sont là, avec le nombre de dates analysées pour que vous jugiez de leur solidité.",
+    "intro": "Vous hésitez entre Marrakech et Barcelone pour une même période de vacances ? Le billet le moins cher ne suffit pas pour trancher. Comparez les deux destinations depuis votre ville, aux mêmes dates et avec les mêmes bagages, puis ajoutez le trajet jusqu’à l’aéroport et le transfert jusqu’au logement.",
     "sections": [
       {
-        "heading": "Comment lire ces chiffres",
+        "heading": "Comparer deux séjours sur la même base",
         "paragraphs": [
-          "Ces tableaux reprennent les prix aller-retour les plus bas relevés le 2 novembre 2026 par le réseau de partenaires HiFlight, pour des départs dans les six prochains mois. Ce ne sont pas des moyennes : ce sont des minimums constatés, qui peuvent ne plus être disponibles quand vous lisez ces lignes.",
-          "La colonne « dates analysées » dit pour combien de dates de départ un prix a été relevé. Plus le chiffre est grand, plus le relevé est solide. En dessous de 6 dates, prenez-le comme une indication."
+          "Commencez par rechercher un aller-retour vers chacune des destinations depuis votre aéroport habituel. Gardez les mêmes dates, le même nombre de voyageurs et les mêmes besoins en bagages. Si vous êtes flexible, testez aussi un autre départ en conservant la même durée de séjour.",
+          "Le relevé historique du 2 novembre 2026 ne permet pas de confirmer aujourd’hui les dates exactes et le bagage compris dans chaque tarif. Les anciens montants ne sont donc pas repris ici. Utilisez les recherches de vols pour obtenir des offres correspondant à votre propre voyage."
+        ],
+        "callout": {
+          "kind": "info",
+          "title": "Comparer à conditions identiques",
+          "text": "Un tarif sans valise ne doit pas être comparé directement à un tarif avec bagage en cabine ou en soute. Ajoutez les options nécessaires avant de décider."
+        }
+      },
+      {
+        "heading": "Marrakech : le coût du départ et de l’arrivée",
+        "paragraphs": [
+          "Si vous envisagez Marrakech depuis la province, comparez d’abord votre aéroport le plus proche avec un autre que vous pouvez réellement rejoindre. Un tarif affiché depuis Paris ne justifie pas à lui seul un déplacement supplémentaire.",
+          "Au moment de la recherche, vérifiez l’aéroport indiqué pour chaque trajet, les horaires à l’aller et au retour, la durée totale et le prix du transfert jusqu’à votre hébergement. Un retour tardif peut imposer un transport différent à votre arrivée en France."
         ]
       },
       {
-        "heading": "Marrakech depuis 9 villes",
+        "heading": "Barcelone : préserver le temps sur place",
         "paragraphs": [
-          "Paris est le relevé le plus solide, avec 37 dates analysées et un prix plancher à 43 €. Parmi les villes de province qui ont au moins 8 dates, les prix les plus bas vont de 55 € (Lyon) à 89 € (Bordeaux)."
+          "Pour un week-end à Barcelone, recherchez des horaires qui vous permettent de profiter de la première et de la dernière journée. Le même prix peut correspondre à un séjour bien différent si votre vol retour part très tôt.",
+          "Comparez le trajet complet, en tenant compte du transport entre l’aéroport indiqué et le logement. Si vous hésitez entre deux aéroports de départ, vérifiez les horaires du premier et du dernier transport terrestre avant de retenir un billet."
+        ]
+      },
+      {
+        "heading": "Calculer le vrai prix du voyage",
+        "paragraphs": [
+          "Notez les dépenses pour les mêmes voyageurs, plutôt que de comparer un tarif par personne avec un coût pour tout le groupe. Remplissez le tableau pour chaque destination avec les montants réellement proposés au moment de votre recherche et votre budget prévu sur place."
         ],
         "table": {
           "headers": [
-            "Départ",
-            "Prix le plus bas relevé (aller-retour)",
-            "Mois du prix le plus bas",
-            "Offres en vol direct",
-            "Dates analysées"
+            "Dépense",
+            "Marrakech",
+            "Barcelone"
           ],
           "rows": [
             [
-              "Paris",
-              "43 €",
-              "décembre 2026",
-              "84 %",
-              "37"
+              "Vol aller-retour",
+              "Prix avec les bagages nécessaires",
+              "Prix avec les mêmes bagages"
             ],
             [
-              "Lyon",
-              "55 €",
-              "janvier 2027",
-              "27 %",
-              "10"
+              "Accès à l’aéroport de départ",
+              "Train, voiture, parking ou taxi",
+              "Même calcul"
             ],
             [
-              "Marseille",
-              "61 €",
-              "décembre 2026",
-              "63 %",
-              "8"
+              "Transferts à destination",
+              "Aller et retour",
+              "Aller et retour"
             ],
             [
-              "Nice",
-              "67 €",
-              "décembre 2026",
-              "33 %",
-              "6"
+              "Logement",
+              "Total pour les nuits choisies",
+              "Total pour le même nombre de nuits"
             ],
             [
-              "Toulouse",
-              "60 €",
-              "décembre 2026",
-              "85 %",
-              "8"
+              "Dépenses sur place",
+              "Repas, déplacements, visites",
+              "Repas, déplacements, visites"
             ],
             [
-              "Bordeaux",
-              "89 €",
-              "février 2027",
-              "36 %",
-              "11"
-            ],
-            [
-              "Nantes",
-              "65 €",
-              "janvier 2027",
-              "38 %",
-              "10"
-            ],
-            [
-              "Lille",
-              "156 €",
-              "décembre 2026",
-              "0 %",
-              "3 (peu de relevés)"
-            ],
-            [
-              "Bâle-Mulhouse",
-              "pas de relevé récent",
-              "–",
-              "–",
-              "0"
+              "Budget estimé du séjour",
+              "Addition des dépenses prévues",
+              "Addition des dépenses prévues"
             ]
           ]
         }
       },
       {
-        "heading": "Barcelone depuis 9 villes",
+        "heading": "Choisir votre itinéraire avant de réserver",
         "paragraphs": [
-          "Vers Barcelone, les prix les plus bas vont de 43 € (Paris, 43 dates analysées) à 58 € (Nice et Marseille). Toulouse et Lille n’avaient pas de relevé récent le jour de la mesure."
-        ],
-        "table": {
-          "headers": [
-            "Départ",
-            "Prix le plus bas relevé (aller-retour)",
-            "Mois du prix le plus bas",
-            "Offres en vol direct",
-            "Dates analysées"
-          ],
-          "rows": [
-            [
-              "Paris",
-              "43 €",
-              "novembre 2026",
-              "95 %",
-              "43"
-            ],
-            [
-              "Lyon",
-              "53 €",
-              "janvier 2027",
-              "67 %",
-              "12"
-            ],
-            [
-              "Marseille",
-              "58 €",
-              "décembre 2026",
-              "67 %",
-              "3 (peu de relevés)"
-            ],
-            [
-              "Nice",
-              "58 €",
-              "décembre 2026",
-              "91 %",
-              "29"
-            ],
-            [
-              "Bordeaux",
-              "49 €",
-              "mars 2027",
-              "40 %",
-              "10"
-            ],
-            [
-              "Nantes",
-              "57 €",
-              "novembre 2026",
-              "78 %",
-              "8"
-            ],
-            [
-              "Bâle-Mulhouse",
-              "47 €",
-              "janvier 2027",
-              "70 %",
-              "21"
-            ],
-            [
-              "Toulouse",
-              "pas de relevé récent",
-              "–",
-              "–",
-              "0"
-            ],
-            [
-              "Lille",
-              "pas de relevé récent",
-              "–",
-              "–",
-              "0"
-            ]
-          ]
-        }
-      },
-      {
-        "heading": "Ce qu’on en retient",
-        "paragraphs": [
-          "Les prix les plus bas tombent surtout pour des départs en décembre et en janvier, hors vacances de fin d’année. Pour Marrakech, les écarts entre Lyon, Toulouse, Marseille et Nantes sont de quelques euros seulement : le trajet jusqu’à l’aéroport peut peser plus lourd que la différence de prix.",
-          "À l’inverse, Bordeaux – Marrakech sort du lot avec un plancher à 89 €, nettement plus haut que les autres villes comparables."
-        ]
-      },
-      {
-        "heading": "Les limites de ce relevé",
-        "paragraphs": [
-          "Un seul relevé daté du 2 novembre ne permet pas de dégager une tendance. Les pages de vols de HiFlight sont recalculées chaque jour : pour votre trajet, ouvrez la page correspondante et lisez le relevé à jour."
+          "Ouvrez les itinéraires de HiFlight ci-dessous, puis saisissez vos dates pour voir les offres de ses partenaires. Comparez à nouveau le prix final du billet et les conditions de modification avant de réserver. Aucun tarif futur ni vol sans escale n’est garanti par ce guide.",
+          "Si votre départ n’apparaît pas dans les itinéraires proposés, utilisez la recherche avec votre ville ou votre aéroport. Un prix de référence absent ne signifie pas nécessairement qu’aucun vol n’est disponible."
         ]
       }
     ],
     "faq": [
       {
-        "question": "Quel est le vol le moins cher vers Marrakech depuis la France ?",
-        "answer": "Au relevé du 2 novembre 2026, le prix aller-retour le plus bas était de 43 € depuis Paris, pour un départ en décembre 2026. Ce prix change chaque jour et n’est pas garanti."
+        "question": "Marrakech ou Barcelone : quelle destination revient le moins cher ?",
+        "answer": "Cela dépend du départ, des dates et du coût complet du séjour. Faites deux recherches pour les mêmes voyageurs et additionnez les bagages, les transports au sol, le logement et les dépenses prévues sur place avant de décider."
       },
       {
-        "question": "Peut-on partir de province pour moins cher ?",
-        "answer": "Parfois : depuis Lyon, le plancher était de 55 € vers Marrakech et de 53 € vers Barcelone. Comparez le coût total, trajet jusqu’à l’aéroport compris."
+        "question": "Faut-il partir de Paris pour payer moins cher ?",
+        "answer": "Pas nécessairement. Comparez le total depuis votre ville et depuis Paris, y compris le trajet jusqu’à l’aéroport, un éventuel parking ou hébergement et les horaires de retour."
       },
       {
-        "question": "D’où viennent ces prix ?",
-        "answer": "Du réseau de partenaires de HiFlight, qui relève les prix aller-retour les plus bas pour les six prochains mois. Les pages de vols sont mises à jour chaque jour."
+        "question": "Pourquoi les prix du relevé de novembre 2026 ne sont-ils plus affichés ?",
+        "answer": "Les dates précises et les bagages inclus ne peuvent pas être confirmés pour chaque ancien montant. Recherchez votre trajet avec vos propres dates pour comparer les offres disponibles."
       }
     ],
     "relatedRoutes": [
       "paris-marrakech",
-      "lyon-marrakech",
-      "marseille-marrakech",
-      "toulouse-marrakech",
       "paris-barcelone",
+      "lyon-marrakech",
       "lyon-barcelone",
-      "nice-barcelone",
-      "bale-mulhouse-barcelone"
-    ]
+      "marseille-marrakech",
+      "marseille-barcelone",
+      "bordeaux-marrakech",
+      "bordeaux-barcelone",
+      "toulouse-marrakech",
+      "toulouse-barcelone",
+      "nice-marrakech",
+      "nice-barcelone"
+    ],
+    "hideRelatedRouteEstimates": true
   },
   {
     "slug": "travel-tuesday-2026-bons-plans-vols",

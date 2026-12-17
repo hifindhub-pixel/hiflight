@@ -41,7 +41,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const otherPosts = [...candidates.filter((p) => p.category === post.category), ...candidates.filter((p) => p.category !== post.category)]
     .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category) || b.published.localeCompare(a.published))
     .slice(0, 3);
-  const cards = await Promise.all(related.map(async (route) => ({ route, stats: await getRouteStats(route) })));
+  const cards = await Promise.all(related.map(async (route) => ({ route, stats: post.hideRelatedRouteEstimates ? null : await getRouteStats(route) })));
   const tableSlugs = post.sections.flatMap((section) => section.routeTable ?? []);
   const tableData = new Map(await Promise.all(tableSlugs.map(async (slug) => {
     const route = flightRoutes.find((r) => r.slug === slug);
@@ -214,7 +214,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <Link key={route.slug} className="mag-route" href={`/vols/${route.slug}`}>
                     <span className="mag-route-codes"><b>{route.originCode}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16m-5-5 5 5-5 5" /></svg><b>{route.destinationCode}</b></span>
                     <strong>{route.origin} – {route.destination}</strong>
-                    <small>{route.duration}</small>
+                    {post.hideRelatedRouteEstimates ? null : <small>{route.duration}</small>}
                     {stats ? <span className="mag-route-price">dès <b>{stats.lowest.price} €</b> <i>A/R</i></span> : <span className="mag-route-price">Voir les prix</span>}
                     <em>Comparer ce vol →</em>
                   </Link>
@@ -227,7 +227,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <aside className="mag-endcta">
             <div>
               <strong>Le prix du jour sur votre trajet</strong>
-              <p>Prix, horaires et conditions bougent vite : les chiffres de cet article datent de sa mise à jour. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires.</p>
+              <p>{post.hideRelatedRouteEstimates ? "Une recherche HiFlight compare les offres de ses partenaires au moment où vous la lancez. Vérifiez le prix final, les bagages et les conditions du tarif choisi." : "Prix, horaires et conditions bougent vite : les chiffres de cet article datent de sa mise à jour. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires."}</p>
             </div>
             <Link href="/#recherche">Lancer une recherche →</Link>
           </aside>

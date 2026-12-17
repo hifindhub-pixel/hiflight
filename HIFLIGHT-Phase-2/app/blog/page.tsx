@@ -29,7 +29,7 @@ export default function BlogPage() {
       <header className="idx-head">
         <p className="breadcrumb"><Link href="/">Accueil</Link> / Conseils voyage</p>
         <h1>Conseils voyage</h1>
-        <p>Réserver au bon moment, choisir le bon aéroport, éviter les frais imprévus. Des guides écrits à la main, et les bons plans du moment vérifiés avant d’être publiés.</p>
+        <p>Réserver au bon moment, choisir le bon aéroport, éviter les frais imprévus. Des guides pour comparer les offres et préparer votre réservation.</p>
       </header>
       <section className="idx-wrap">
         <BlogIndex posts={posts.map((post) => ({ slug: post.slug, title: post.title, description: post.description, heroImage: post.heroImage, category: post.category ?? "Conseils", date: dateFormat.format(new Date(post.published)), minutes: post.readingMinutes }))} />
