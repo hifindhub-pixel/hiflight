@@ -4,7 +4,7 @@ import { allowed } from "@/lib/flight-agent";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
 
 type AI = { run: (model: string, input: unknown) => Promise<{ response?: unknown }> };
 
