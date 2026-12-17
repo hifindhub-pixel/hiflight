@@ -45,7 +45,8 @@ export async function POST(request: NextRequest) {
       stay,
       weekend: parsed.weekend === true,
     });
-  } catch {
-    return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  } catch (error) {
+    // Détail visible seulement pour la mise au point de la version de test.
+    return NextResponse.json({ error: "unavailable", detail: String(error).slice(0, 200) }, { status: 503 });
   }
 }
