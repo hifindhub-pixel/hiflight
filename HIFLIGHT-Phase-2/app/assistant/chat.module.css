@@ -1,0 +1,19 @@
+.page { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; color: var(--ink); }
+.page h1 { color: var(--navy); margin-bottom: 8px; }
+.form { display: grid; gap: 14px; margin: 20px 0; }
+.form label { display: grid; gap: 6px; font-weight: 700; color: var(--navy); }
+.form input:not([type=checkbox]), .form select { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; background: #fff; }
+.field ul { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+.field li button { width: 100%; text-align: left; padding: 10px; border: 0; background: none; cursor: pointer; }
+.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.toggle button { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+.toggle button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.form .check { display: flex; align-items: center; gap: 10px; }
+.go { padding: 16px; border: 0; border-radius: 12px; background: var(--coral); color: var(--navy); font-weight: 800; font-size: 16px; cursor: pointer; }
+.message { padding: 14px; border-radius: 12px; background: var(--soft); }
+.offer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.offer div { display: grid; gap: 2px; }
+.offer strong { color: var(--navy); font-size: 18px; }
+.offer span { color: var(--muted); font-size: 14px; }
+.offer a { flex: none; display: grid; text-align: center; padding: 10px 14px; border-radius: 12px; background: var(--coral); color: var(--navy); font-weight: 800; }
+.band { height: 92px; background: var(--navy); }
