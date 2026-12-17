@@ -127,7 +127,7 @@ export default function OtterWidget() {
     return (
       <div className={styles.fab}>
         <div className={styles.bubble} onClick={() => setOpen(true)}>Je cherche ton vol le moins cher ?</div>
-        <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><OtterIcon size={46} /></button>
+        <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><OtterIcon size={58} /></button>
       </div>
     );
   }
