@@ -1,26 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { cityPhotos } from "@/lib/city-photos";
-import { cityPhotoFallback } from "@/lib/city-photo-fallback";
+import { cityPhotoStyle, useCityPhoto } from "@/components/CityPhoto";
 import { useAuth } from "@/components/AuthProvider";
 import { loadFavs, saveFavs, setEmailAlerts, syncFromServer, type TestFav } from "@/lib/test-favorites";
 import styles from "./favoris.module.css";
 
 type Fav = TestFav;
 
-// Photo de la ville : celle choisie à la main si elle existe, sinon la photo Wikipédia, sinon un dégradé.
 function CityImage({ code, name }: { code: string; name: string }) {
-  const curated = cityPhotos[code];
-  const [fallback, setFallback] = useState<string | null>(null);
-  useEffect(() => {
-    if (curated) return;
-    let alive = true;
-    void cityPhotoFallback(code, name).then((url) => { if (alive) setFallback(url); });
-    return () => { alive = false; };
-  }, [code, name, curated]);
-  const photo = curated || fallback;
-  return <div className={styles.img} style={photo ? { backgroundImage: `url(${photo}), linear-gradient(135deg, #1f4f9c, #07162f)` } : undefined} />;
+  const photo = useCityPhoto(code, name);
+  return <div className={styles.img} style={cityPhotoStyle(photo)} />;
 }
 
 // Données d'exemple : cette page est un prototype de design, sans base de données ni envoi d'e-mails.

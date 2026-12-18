@@ -98,3 +98,7 @@
 .fav:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 
 .offerWrap .offer { padding-right: 64px; }
+
+.thumb { flex: none; width: 72px; height: 72px; border-radius: 12px; background: linear-gradient(135deg, #1f4f9c, #07162f) center / cover; box-shadow: inset 0 0 0 1px rgba(3,12,29,.08); }
+.offerWrap .offer { justify-content: flex-start; }
+.offerWrap .offer .route { min-width: 0; flex: 1; }

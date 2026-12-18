@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import OtterIcon from "./OtterIcon";
+import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
 import styles from "./otter.module.css";
 
@@ -11,6 +12,10 @@ type Offer = { destination: string; ville: string; prix_eur: number; aller: stri
 type Filters = { origin: string; destination: string; anywhere: boolean; month: string; stops: string; maxPrice: string; stay: string; weekend: boolean };
 
 const day = (iso: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
+function Thumb({ code, name, className }: { code: string; name: string; className: string }) {
+  const photo = useCityPhoto(code, name);
+  return <span className={className} style={cityPhotoStyle(photo)} aria-hidden="true" />;
+}
 const favId = (origin: string, o: Offer) => `${origin}-${o.destination}-${o.aller}`;
 const hours = (h?: number) => (h ? `${Math.floor(h)} h${Math.round((h % 1) * 60) ? ` ${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""}` : "");
 const shortDay = (iso: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
@@ -243,6 +248,7 @@ export default function OtterWidget() {
           {!busy && offers.map((o) => (
             <div key={o.lien} className={styles.offerWrap}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
+              <Thumb code={o.destination} name={o.ville} className={styles.thumb} />
               <div className={styles.route}>
                 {o.prix_eur === cheapest && <em>Le moins cher</em>}
                 <strong>{o.ville}</strong>
