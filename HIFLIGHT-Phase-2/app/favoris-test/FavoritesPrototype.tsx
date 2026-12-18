@@ -2,11 +2,26 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cityPhotos } from "@/lib/city-photos";
+import { cityPhotoFallback } from "@/lib/city-photo-fallback";
 import { useAuth } from "@/components/AuthProvider";
 import { loadFavs, saveFavs, setEmailAlerts, syncFromServer, type TestFav } from "@/lib/test-favorites";
 import styles from "./favoris.module.css";
 
 type Fav = TestFav;
+
+// Photo de la ville : celle choisie à la main si elle existe, sinon la photo Wikipédia, sinon un dégradé.
+function CityImage({ code, name }: { code: string; name: string }) {
+  const curated = cityPhotos[code];
+  const [fallback, setFallback] = useState<string | null>(null);
+  useEffect(() => {
+    if (curated) return;
+    let alive = true;
+    void cityPhotoFallback(code, name).then((url) => { if (alive) setFallback(url); });
+    return () => { alive = false; };
+  }, [code, name, curated]);
+  const photo = curated || fallback;
+  return <div className={styles.img} style={photo ? { backgroundImage: `url(${photo}), linear-gradient(135deg, #1f4f9c, #07162f)` } : undefined} />;
+}
 
 // Données d'exemple : cette page est un prototype de design, sans base de données ni envoi d'e-mails.
 const SAMPLE: Fav[] = [
@@ -167,13 +182,12 @@ export default function FavoritesPrototype() {
               <ul className={styles.grid}>
                 {items.map((f) => {
                   const diff = f.now - f.saved, down = diff < 0;
-                  const photo = cityPhotos[f.toCode];
                   const gap = f.now - f.threshold, reached = gap <= 0;
                   const pct = Math.min(100, Math.round((f.threshold / f.now) * 100));
                   return (
                     <li key={f.id} className={`${styles.card} ${leaving === f.id ? styles.leaving : ""}`} style={{ ["--i" as string]: n++ }}>
                       <div className={styles.photo}>
-                        <div className={styles.img} style={photo ? { backgroundImage: `url(${photo}), linear-gradient(135deg, #1f4f9c, #07162f)` } : undefined} />
+                        <CityImage code={f.toCode} name={f.to} />
                         <span className={styles.shade} />
                         <span className={styles.chip}><Icon d={P.plane} size={14} /> Vol · {f.dateLabel}</span>
                         <button className={styles.heart} aria-label={`Retirer ${f.to} des favoris`} onClick={() => remove(f)}>
