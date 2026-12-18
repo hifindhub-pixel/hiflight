@@ -5,9 +5,13 @@ import { usePathname } from "next/navigation";
 import OtterIcon from "./OtterIcon";
 import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
+import { Choice, CityPick, type Option } from "./OtterFields";
 import styles from "./otter.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const STOPS: Option[] = [{ value: "", label: "Peu importe" }, { value: "0", label: "Direct", detail: "Sans escale" }, { value: "1", label: "1 escale max" }];
+const STAY: Option[] = [{ value: "", label: "Peu importe" }, { value: "1-3", label: "Week-end", detail: "1 à 3 nuits" }, { value: "4-7", label: "1 semaine", detail: "4 à 7 nuits" }, { value: "8-15", label: "2 semaines", detail: "8 à 15 nuits" }];
 type Offer = { destination: string; ville: string; prix_eur: number; aller: string; retour?: string; escales: number; duree_h?: number; lien: string };
 type Filters = { origin: string; destination: string; anywhere: boolean; month: string; stops: string; maxPrice: string; stay: string; weekend: boolean };
 
@@ -27,28 +31,6 @@ async function findCity(query: string): Promise<Place | null> {
     const data = (await (await fetch(`/api/cities/?mode=flight&q=${encodeURIComponent(query)}`)).json()) as { cities?: Place[] };
     return (data.cities || []).find((c) => c.code) || null;
   } catch { return null; }
-}
-
-function Pick({ label, text, setText, onPick }: { label: string; text: string; setText: (v: string) => void; onPick: (code: string) => void }) {
-  const [places, setPlaces] = useState<Place[]>([]);
-  useEffect(() => {
-    if (text.length < 2 || /\([A-Z]{3}\)$/.test(text)) { setPlaces([]); return; }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/cities/?mode=flight&q=${encodeURIComponent(text)}`, { signal: controller.signal })
-        .then((r) => r.json())
-        .then((d: { cities?: Place[] }) => setPlaces((d.cities || []).filter((c) => c.code).slice(0, 5)))
-        .catch(() => {});
-    }, 250);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [text]);
-  return (
-    <label className={`${styles.field} ${styles.wide}`}>
-      <span>{label}</span>
-      <input value={text} autoComplete="off" placeholder="Ville ou aéroport" onChange={(e) => { setText(e.target.value); onPick(""); }} />
-      {places.length > 0 && <ul>{places.map((p) => <li key={p.code}><button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(p.code); setText(`${p.name} (${p.code})`); setPlaces([]); }}>{p.name} <small>{p.countryName} · {p.code}</small></button></li>)}</ul>}
-    </label>
-  );
 }
 
 export default function OtterWidget() {
@@ -106,6 +88,11 @@ export default function OtterWidget() {
 
   if (!allowedHere || pathname?.startsWith("/assistant")) return null;
 
+  const monthOptions: Option[] = [
+    { value: "", label: "Peu importe", detail: "Tous les mois", group: "Flexible" },
+    ...(f.month && !months.some((m) => m.value === f.month) ? [{ value: f.month, label: cap(monthLabel(f.month)), group: "Autre" }] : []),
+    ...months.map((m) => ({ value: m.value, label: cap(new Date(`${m.value}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "long" })), group: m.value.slice(0, 4) })),
+  ];
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
   async function run(x: Filters) {
@@ -202,34 +189,15 @@ export default function OtterWidget() {
           </>
         ) : (
           <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); run(f); }}>
-            <Pick label="Départ" text={originText} setText={setOriginText} onPick={(code) => set({ origin: code })} />
+            <CityPick label="Départ" text={originText} setText={setOriginText} code={f.origin} onPick={(code) => set({ origin: code })} />
             <div className={`${styles.seg} ${styles.wide}`} role="group" aria-label="Destination">
               <button type="button" aria-pressed={f.anywhere} onClick={() => set({ anywhere: true })}>N&apos;importe où</button>
               <button type="button" aria-pressed={!f.anywhere} onClick={() => set({ anywhere: false })}>Une destination</button>
             </div>
-            {!f.anywhere && <Pick label="Destination" text={destText} setText={setDestText} onPick={(code) => set({ destination: code })} />}
-            <label className={styles.field}><span>Mois</span>
-              <select value={f.month} onChange={(e) => set({ month: e.target.value })}>
-                <option value="">Peu importe</option>
-                {f.month && !months.some((m) => m.value === f.month) && <option value={f.month}>{monthLabel(f.month)}</option>}
-                {months.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-              </select>
-            </label>
-            <label className={styles.field}><span>Escales</span>
-              <select value={f.stops} onChange={(e) => set({ stops: e.target.value })}>
-                <option value="">Peu importe</option>
-                <option value="0">Direct</option>
-                <option value="1">1 max</option>
-              </select>
-            </label>
-            <label className={styles.field}><span>Séjour</span>
-              <select value={f.stay} onChange={(e) => set({ stay: e.target.value })}>
-                <option value="">Peu importe</option>
-                <option value="1-3">Week-end</option>
-                <option value="4-7">1 semaine</option>
-                <option value="8-15">2 semaines</option>
-              </select>
-            </label>
+            {!f.anywhere && <CityPick label="Destination" text={destText} setText={setDestText} code={f.destination} onPick={(code) => set({ destination: code })} />}
+            <Choice label="Mois" grid value={f.month} onChange={(v) => set({ month: v })} options={monthOptions} />
+            <Choice label="Escales" value={f.stops} onChange={(v) => set({ stops: v })} options={STOPS} />
+            <Choice label="Séjour" value={f.stay} onChange={(v) => set({ stay: v })} options={STAY} />
             <label className={styles.field}><span>Budget max (€)</span>
               <input type="number" inputMode="numeric" min="1" max="10000" placeholder="Peu importe" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} />
             </label>
