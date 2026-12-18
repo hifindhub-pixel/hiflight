@@ -47,6 +47,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     // Détail visible seulement pour la mise au point de la version de test.
-    return NextResponse.json({ error: "unavailable", detail: String(error).slice(0, 200) }, { status: 503 });
+    return NextResponse.json({ error: "unavailable" }, { status: 503 });
   }
 }
