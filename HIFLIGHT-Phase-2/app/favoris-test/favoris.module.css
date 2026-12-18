@@ -130,22 +130,45 @@
 .mailNote:empty { display: none; }
 
 /* Fenêtre de confirmation des alertes e-mail */
-.dialog { width: min(420px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 22px; color: var(--navy); background: #fff; box-shadow: 0 30px 80px -20px rgba(3,12,29,.55); text-align: center; }
-.dialog::backdrop { background: rgba(3,12,29,.55); backdrop-filter: blur(4px); }
-.dialog[open] { animation: dlgIn .28s var(--ease, cubic-bezier(.2,.8,.2,1)); }
-.dialog[open]::backdrop { animation: dlgFade .28s ease; }
-@keyframes dlgIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; border: 0; border-radius: 26px; color: var(--navy); background: #fff; box-shadow: 0 40px 100px -20px rgba(3,12,29,.6), 0 0 0 1px rgba(255,255,255,.06); }
+.dialog::backdrop { background: radial-gradient(60% 50% at 50% 40%, rgba(20,48,95,.55), rgba(3,12,29,.7)); backdrop-filter: blur(5px); }
+.dialog[open] { animation: dlgIn .4s cubic-bezier(.2, .9, .25, 1.1); }
+.dialog[open]::backdrop { animation: dlgFade .3s ease; }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } }
 @keyframes dlgFade { from { opacity: 0; } to { opacity: 1; } }
-.dialog h2 { margin: 14px 0 8px; font-size: 20px; letter-spacing: -.01em; }
-.dialog p { margin: 0; color: #5b6472; font-size: 15px; line-height: 1.5; }
-.dlgIcon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #22a45d, #0b7a3f); }
-.dlgIconOff { color: var(--navy); background: linear-gradient(135deg, #ff8d8d, var(--coral)); }
-.dlgActions { display: flex; gap: 10px; margin-top: 22px; }
-.dlgActions button { flex: 1; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, opacity .2s; }
+.dlgHero { position: relative; display: grid; place-items: center; height: 148px; overflow: hidden; background: radial-gradient(80% 120% at 85% 0%, rgba(255,107,107,.38), transparent 60%), radial-gradient(90% 140% at 10% 100%, #1f4f9c 0%, transparent 65%), #07162f; }
+.dlgHeroOff { background: radial-gradient(80% 120% at 85% 0%, rgba(255,107,107,.18), transparent 60%), radial-gradient(90% 140% at 10% 100%, #3a4a66 0%, transparent 65%), #101a2d; }
+.dlgRing { position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 50%; animation: dlgRing 2.6s ease-out infinite; }
+.dlgRing2 { animation-delay: 1.3s; }
+.dlgHeroOff .dlgRing { animation: none; opacity: 0; }
+@keyframes dlgRing { from { transform: scale(1); opacity: .8; } to { transform: scale(2.3); opacity: 0; } }
+.dlgBadge { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; color: #fff; background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.06)); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3); backdrop-filter: blur(6px); animation: dlgPop .6s .1s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes dlgPop { from { opacity: 0; transform: scale(.5) rotate(-12deg); } to { opacity: 1; transform: none; } }
+.dlgBadge > svg { transform-origin: 50% 8%; animation: dlgRingBell 1.1s .55s ease-in-out; }
+.dlgHeroOff .dlgBadge > svg { animation: none; }
+@keyframes dlgRingBell { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-4deg); } }
+.dlgDot { position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #0e2347; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #2bbd6e, #0b7a3f); animation: dlgPop .5s .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.dlgClose { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; color: #fff; background: rgba(255,255,255,.14); cursor: pointer; transition: background .2s, transform .15s; }
+.dlgClose:hover { background: rgba(255,255,255,.26); }
+.dlgClose:active { transform: scale(.92); }
+.dlgClose:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.dlgBody { padding: 24px 24px 20px; text-align: center; overflow-y: auto; }
+.dlgBody h2 { margin: 0 0 8px; text-wrap: balance; font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
+.dlgBody > p { margin: 0; color: #5b6472; font-size: 15px; line-height: 1.5; }
+.dlgList { display: grid; gap: 10px; margin: 20px 0 0; padding: 16px; list-style: none; border-radius: 16px; background: #f5f8fc; text-align: left; }
+.dlgList li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; animation: dlgUp .45s both cubic-bezier(.2, .8, .2, 1); }
+.dlgList li > span { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #2bbd6e, #0b7a3f); }
+@keyframes dlgUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dlgBody > .dlgTo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; color: #5b6472; font-size: 13.5px; overflow-wrap: anywhere; }
+.dlgTo b { color: var(--navy); }
+.dlgActions { display: grid; gap: 8px; margin-top: 20px; }
+.dlgActions button { min-height: 52px; padding: 0 16px; border: 0; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s, opacity .2s; }
 .dlgActions button:active { transform: scale(.98); }
 .dlgActions button:disabled { opacity: .6; cursor: default; }
-.dlgActions button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
-.dlgCancel { color: var(--navy); background: #eef1f6; }
-.dlgOk { color: #fff; background: var(--navy); }
-.dlgDanger { color: #fff; background: #c0392b; }
-@media (prefers-reduced-motion: reduce) { .dialog[open], .dialog[open]::backdrop { animation: none; } }
+.dlgActions button:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+.dlgOk { color: #fff; background: linear-gradient(180deg, #12305f, var(--navy)); box-shadow: 0 10px 24px -8px rgba(7,22,47,.6); }
+.dlgOk:hover:not(:disabled) { box-shadow: 0 14px 30px -8px rgba(7,22,47,.7); transform: translateY(-1px); }
+.dlgDanger { color: #fff; background: linear-gradient(180deg, #d24a3b, #b23326); box-shadow: 0 10px 24px -8px rgba(178,51,38,.55); }
+.dlgCancel { min-height: 44px !important; color: #5b6472; background: transparent; font-size: 15px !important; font-weight: 600 !important; }
+.dlgCancel:hover:not(:disabled) { color: var(--navy); background: #f0f3f8; }
+@media (prefers-reduced-motion: reduce) { .dialog[open], .dialog[open]::backdrop, .dlgBadge, .dlgBadge > svg, .dlgDot, .dlgRing, .dlgList li { animation: none !important; } }

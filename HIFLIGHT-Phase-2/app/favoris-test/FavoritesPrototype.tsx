@@ -166,14 +166,30 @@ export default function FavoritesPrototype() {
           <i className={styles.toggle} aria-hidden="true" />
         </label>
         <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="mail-dlg-title" aria-describedby="mail-dlg-text" onClose={() => setConfirm(null)} onClick={(e) => { if (e.target === e.currentTarget && !busy) setConfirm(null); }}>
-          <div className={`${styles.dlgIcon} ${confirm === false ? styles.dlgIconOff : ""}`}><Icon d={confirm === false ? P.mail : P.check} size={24} /></div>
-          <h2 id="mail-dlg-title">{confirm === false ? "Désactiver les alertes par e-mail ?" : "Activer les alertes par e-mail ?"}</h2>
-          <p id="mail-dlg-text">{confirm === false
-            ? "Tu ne recevras plus d'e-mail quand un de tes vols baisse de prix. Tes favoris et leurs alertes restent visibles ici."
-            : "Tu recevras un e-mail quand un de tes vols favoris passe sous ton prix d'alerte. Tu peux te désinscrire en un clic, à tout moment."}</p>
-          <div className={styles.dlgActions}>
-            <button type="button" className={styles.dlgCancel} onClick={() => setConfirm(null)} disabled={busy}>Annuler</button>
-            <button type="button" className={confirm === false ? styles.dlgDanger : styles.dlgOk} onClick={() => void confirmMail()} disabled={busy}>{busy ? "Enregistrement…" : confirm === false ? "Oui, désactiver" : "Oui, activer"}</button>
+          <div className={`${styles.dlgHero} ${confirm === false ? styles.dlgHeroOff : ""}`}>
+            <button type="button" className={styles.dlgClose} aria-label="Fermer" onClick={() => setConfirm(null)} disabled={busy}><Icon d="M6 6l12 12M18 6L6 18" size={18} /></button>
+            <span className={styles.dlgRing} aria-hidden="true" /><span className={`${styles.dlgRing} ${styles.dlgRing2}`} aria-hidden="true" />
+            <div className={styles.dlgBadge}>
+              <Icon d={confirm === false ? `${P.bell}M3 3l18 18` : P.bell} size={30} w={1.8} />
+              {confirm !== false && <i className={styles.dlgDot}><Icon d={P.check} size={11} w={3.2} /></i>}
+            </div>
+          </div>
+          <div className={styles.dlgBody}>
+            <h2 id="mail-dlg-title">{confirm === false ? "Désactiver les alertes par e‑mail ?" : "Activer les alertes par e‑mail ?"}</h2>
+            <p id="mail-dlg-text">{confirm === false
+              ? "Tu ne recevras plus d'e-mail quand un de tes vols baisse de prix."
+              : "Ne rate plus la bonne affaire : on te prévient dès qu'un de tes vols favoris baisse."}</p>
+            <ul className={styles.dlgList}>
+              {(confirm === false
+                ? ["Tes vols favoris restent enregistrés", "Les baisses de prix restent visibles ici", "Tu peux réactiver quand tu veux"]
+                : ["Un e-mail seulement quand le prix passe sous ton seuil d'alerte", "Prix vérifiés une fois par jour", "Désinscription en un clic dans chaque e-mail"]
+              ).map((t, i) => <li key={t} style={{ animationDelay: `${120 + i * 70}ms` }}><span><Icon d={P.check} size={12} w={3.2} /></span>{t}</li>)}
+            </ul>
+            {confirm !== false && user?.email && <p className={styles.dlgTo}><Icon d={P.mail} size={16} /><span>Envoyées à <b>{user.email}</b></span></p>}
+            <div className={styles.dlgActions}>
+              <button type="button" className={confirm === false ? styles.dlgDanger : styles.dlgOk} onClick={() => void confirmMail()} disabled={busy}>{busy ? "Enregistrement…" : confirm === false ? "Oui, désactiver" : "Oui, activer"}</button>
+              <button type="button" className={styles.dlgCancel} onClick={() => setConfirm(null)} disabled={busy}>Annuler</button>
+            </div>
           </div>
         </dialog>
         <p id="mail-note" role="status" className={styles.mailNote}>{mailNote}</p>
