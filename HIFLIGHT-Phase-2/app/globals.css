@@ -1864,3 +1864,15 @@ linear-gradient(135deg,#06152f,#0d2c53);box-shadow:0 30px 80px rgba(7,22,47,.16)
   .search-form .route-fields { grid-template-columns:minmax(0,1fr); }
   .search-form .city-field, .search-form .date-field-wrap { min-width:0; }
 }
+
+/* Utilisateur connecté : cœur des favoris + rond avec l'initiale */
+.nav-user { display:flex; align-items:center; gap:10px; }
+.nav-heart, .nav-avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; transition:transform .2s, background .2s, color .2s; }
+.nav-heart { color:#fff; border:1px solid rgba(255,255,255,.5); background:rgba(7,22,47,.3); backdrop-filter:blur(8px); }
+.nav-heart:hover { color:var(--coral); background:#fff; transform:translateY(-1px); }
+.nav-heart:hover svg { fill:var(--coral); }
+.nav-avatar { color:var(--navy); background:#fff; font:800 18px/1 Inter,Arial,sans-serif; box-shadow:0 0 0 3px rgba(255,255,255,.22); }
+.nav-avatar:hover { transform:translateY(-1px); box-shadow:0 0 0 3px var(--coral); }
+.nav-heart:focus-visible, .nav-avatar:focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
+@media (max-width:650px) { .nav-user { gap:6px; } .nav-heart, .nav-avatar { width:42px; height:42px; } }
+@media (prefers-reduced-motion:reduce) { .nav-heart, .nav-avatar { transition:none; } }
