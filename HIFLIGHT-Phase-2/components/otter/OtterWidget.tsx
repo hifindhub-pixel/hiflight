@@ -136,7 +136,7 @@ export default function OtterWidget() {
   if (!open) {
     return (
       <div className={styles.fab}>
-        <div className={styles.bubble} onClick={() => setOpen(true)}>Je cherche ton vol le moins cher ?<span className={styles.dot} /></div>
+        <div className={styles.bubble} onClick={() => setOpen(true)}>Je suis Altaïr, je peux t&apos;aider à trouver le meilleur vol<span className={styles.dot} /></div>
         <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><OtterIcon size={58} /></button>
       </div>
     );
@@ -163,7 +163,7 @@ export default function OtterWidget() {
           <>
             <div className={styles.msg}>
               <span className={styles.mini}><OtterIcon size={30} /></span>
-              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol</p>
+              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
             </div>
             <div className={styles.chips}>
               {examples.map((x) => <button key={x} type="button" disabled={busy} onClick={() => ask(x)}>{x}</button>)}
