@@ -128,3 +128,24 @@
 
 .mailNote { margin: 8px 4px 0; color: #a8201a; font-size: 14px; font-weight: 600; }
 .mailNote:empty { display: none; }
+
+/* Fenêtre de confirmation des alertes e-mail */
+.dialog { width: min(420px, calc(100vw - 32px)); padding: 28px 24px 22px; border: 0; border-radius: 22px; color: var(--navy); background: #fff; box-shadow: 0 30px 80px -20px rgba(3,12,29,.55); text-align: center; }
+.dialog::backdrop { background: rgba(3,12,29,.55); backdrop-filter: blur(4px); }
+.dialog[open] { animation: dlgIn .28s var(--ease, cubic-bezier(.2,.8,.2,1)); }
+.dialog[open]::backdrop { animation: dlgFade .28s ease; }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes dlgFade { from { opacity: 0; } to { opacity: 1; } }
+.dialog h2 { margin: 14px 0 8px; font-size: 20px; letter-spacing: -.01em; }
+.dialog p { margin: 0; color: #5b6472; font-size: 15px; line-height: 1.5; }
+.dlgIcon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #22a45d, #0b7a3f); }
+.dlgIconOff { color: var(--navy); background: linear-gradient(135deg, #ff8d8d, var(--coral)); }
+.dlgActions { display: flex; gap: 10px; margin-top: 22px; }
+.dlgActions button { flex: 1; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, opacity .2s; }
+.dlgActions button:active { transform: scale(.98); }
+.dlgActions button:disabled { opacity: .6; cursor: default; }
+.dlgActions button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.dlgCancel { color: var(--navy); background: #eef1f6; }
+.dlgOk { color: #fff; background: var(--navy); }
+.dlgDanger { color: #fff; background: #c0392b; }
+@media (prefers-reduced-motion: reduce) { .dialog[open], .dialog[open]::backdrop { animation: none; } }

@@ -56,6 +56,9 @@ export default function FavoritesPrototype() {
   const { user } = useAuth();
   const [mail, setMail] = useState(false);
   const [mailNote, setMailNote] = useState("");
+  const [confirm, setConfirm] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [stored, setStored] = useState(false);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ fav: Fav; index: number } | null>(null);
@@ -81,6 +84,26 @@ export default function FavoritesPrototype() {
   }, [user?.id]);
 
   useEffect(() => { if (stored) saveFavs(favs); }, [favs, stored]);
+
+  // Demande confirmation avant d'activer ou de désactiver les alertes e-mail.
+  function askMail(value: boolean) {
+    setMailNote("");
+    if (!user) return setMailNote("Connecte-toi pour recevoir des alertes par e-mail.");
+    setConfirm(value);
+  }
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (confirm !== null && !d.open) d.showModal();
+    if (confirm === null && d.open) d.close();
+  }, [confirm]);
+  async function confirmMail() {
+    if (confirm === null || busy) return;
+    setBusy(true);
+    await toggleMail(confirm);
+    setBusy(false);
+    setConfirm(null);
+  }
 
   async function toggleMail(value: boolean) {
     setMailNote("");
@@ -139,9 +162,20 @@ export default function FavoritesPrototype() {
             <strong>{mail ? "Alertes par e-mail activées" : "Recevoir mes alertes par e-mail"}</strong>
             <small>{mail ? "Tu recevras un e-mail dès qu'un de tes vols passe sous ton prix." : "Un e-mail quand un de tes vols passe sous ton prix. Désinscription en un clic, à tout moment."}</small>
           </span>
-          <input type="checkbox" aria-describedby="mail-note" checked={mail} onChange={(e) => void toggleMail(e.target.checked)} />
+          <input type="checkbox" aria-describedby="mail-note" checked={mail} onChange={(e) => askMail(e.target.checked)} />
           <i className={styles.toggle} aria-hidden="true" />
         </label>
+        <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="mail-dlg-title" aria-describedby="mail-dlg-text" onClose={() => setConfirm(null)} onClick={(e) => { if (e.target === e.currentTarget && !busy) setConfirm(null); }}>
+          <div className={`${styles.dlgIcon} ${confirm === false ? styles.dlgIconOff : ""}`}><Icon d={confirm === false ? P.mail : P.check} size={24} /></div>
+          <h2 id="mail-dlg-title">{confirm === false ? "Désactiver les alertes par e-mail ?" : "Activer les alertes par e-mail ?"}</h2>
+          <p id="mail-dlg-text">{confirm === false
+            ? "Tu ne recevras plus d'e-mail quand un de tes vols baisse de prix. Tes favoris et leurs alertes restent visibles ici."
+            : "Tu recevras un e-mail quand un de tes vols favoris passe sous ton prix d'alerte. Tu peux te désinscrire en un clic, à tout moment."}</p>
+          <div className={styles.dlgActions}>
+            <button type="button" className={styles.dlgCancel} onClick={() => setConfirm(null)} disabled={busy}>Annuler</button>
+            <button type="button" className={confirm === false ? styles.dlgDanger : styles.dlgOk} onClick={() => void confirmMail()} disabled={busy}>{busy ? "Enregistrement…" : confirm === false ? "Oui, désactiver" : "Oui, activer"}</button>
+          </div>
+        </dialog>
         <p id="mail-note" role="status" className={styles.mailNote}>{mailNote}</p>
 
         <div className={styles.tabs} role="tablist" aria-label="Filtrer les favoris">
