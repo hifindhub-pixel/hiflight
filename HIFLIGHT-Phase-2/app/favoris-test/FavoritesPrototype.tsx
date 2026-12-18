@@ -45,18 +45,11 @@ export default function FavoritesPrototype() {
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.wrap}>
-          <p className={styles.badge}>Prototype de design · données d&apos;exemple</p>
-          <h1>Mes favoris</h1>
-          <p className={styles.sub}>Tes vols suivis, leur prix du jour et tes alertes, au même endroit.</p>
-          <div className={styles.stats}>
-            <div><strong>{favs.length}</strong><span>vols suivis</span></div>
-            <div><strong>{drops}</strong><span>en baisse</span></div>
-            <div><strong>{alerts}</strong><span>alertes actives</span></div>
-          </div>
-        </div>
-      </section>
+      <div className={styles.band} aria-hidden="true" />
+      <div className={styles.wrap}>
+        <h1 className={styles.title}>Vos favoris</h1>
+        <p className={styles.proto}>Prototype de design · données d&apos;exemple</p>
+      </div>
 
       <div className={styles.wrap}>
         <label className={`${styles.mail} ${mail ? styles.mailOn : ""}`}>
@@ -79,10 +72,17 @@ export default function FavoritesPrototype() {
 
         {shown.length === 0 ? (
           <div className={styles.empty}>
-            <img src="/hiflight-mascotte-tete.webp" width={72} height={72} alt="" />
-            <h2>Rien ici pour l&apos;instant</h2>
-            <p>Touche le cœur sur un vol pour le suivre. Je surveille son prix pour toi.</p>
-            <a href="/" className={styles.cta}>Chercher un vol</a>
+            <div className={styles.emptyText}>
+              <h2>Tout ce que tu enregistres sera sauvegardé ici</h2>
+              <p>Touche le cœur pour suivre un vol. Je surveille son prix et je te préviens quand il baisse.</p>
+              <a href="/" className={styles.go}>Commencer la recherche</a>
+            </div>
+            <svg className={styles.art} viewBox="0 0 320 240" role="img" aria-label="Vols enregistrés">
+              <circle cx="160" cy="120" r="108" fill="#ffe3e0" />
+              <g><rect x="22" y="80" width="82" height="112" rx="8" fill="#fff" /><rect x="22" y="80" width="82" height="52" rx="8" fill="#07162f" /><rect x="34" y="146" width="46" height="6" rx="3" fill="#07162f" /><rect x="34" y="160" width="58" height="6" rx="3" fill="#07162f" /></g>
+              <g><rect x="216" y="80" width="82" height="112" rx="8" fill="#fff" /><rect x="216" y="80" width="82" height="52" rx="8" fill="#07162f" /><rect x="228" y="146" width="46" height="6" rx="3" fill="#07162f" /><rect x="228" y="160" width="58" height="6" rx="3" fill="#07162f" /></g>
+              <g><rect x="112" y="50" width="96" height="136" rx="8" fill="#fff" stroke="#ffd0cc" /><rect x="112" y="50" width="96" height="66" rx="8" fill="#ff6b6b" /><path d="M160 66l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#fff" /><rect x="126" y="132" width="56" height="7" rx="3.5" fill="#07162f" /><rect x="126" y="148" width="68" height="7" rx="3.5" fill="#07162f" /><rect x="126" y="164" width="40" height="7" rx="3.5" fill="#07162f" /></g>
+            </svg>
           </div>
         ) : (
           <ul className={styles.list}>
