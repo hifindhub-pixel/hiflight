@@ -20,16 +20,22 @@ export async function POST(request: NextRequest) {
   try {
     const ai = (getCloudflareContext().env as unknown as { AI?: AI }).AI;
     if (!ai) throw new Error("no-ai");
-    const result = await ai.run(MODEL, {
-      messages: [
-        { role: "system", content: `Tu extrais des critères de recherche de vol d'une phrase en français. Nous sommes le ${today}. Réponds uniquement par un objet JSON avec ces clés : "origin" (ville de départ, texte ou null), "destination" (ville ou pays d'arrivée, texte ou null), "anywhere" (true si le client veut partir n'importe où ou n'a pas de destination), "month" (AAAA-MM du prochain mois cité, ou null), "stops" (0 si vol direct demandé, 1 si une escale maximum, sinon null), "max_price" (budget maximum en euros, nombre ou null), "stay" ("1-3" pour un week-end, "4-7" pour une semaine, "8-15" pour deux semaines, sinon null), "weekend" (true si départ le week-end demandé). Ne rien inventer.` },
-        { role: "user", content: text },
-      ],
-      max_tokens: 600,
-      temperature: 0,
-    });
-    const raw = result.response ?? result.choices?.[0]?.message?.content;
-    const parsed = (typeof raw === "string" ? JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) : raw) as Record<string, unknown>;
+    const messages = [
+      { role: "system", content: `Tu extrais des critères de recherche de vol d'une phrase en français. Nous sommes le ${today}. Réponds uniquement par un objet JSON avec ces clés : "origin" (ville de départ, texte ou null), "destination" (ville ou pays d'arrivée, texte ou null), "anywhere" (true si le client veut partir n'importe où ou n'a pas de destination), "month" (AAAA-MM du prochain mois cité, ou null), "stops" (0 si vol direct demandé, 1 si une escale maximum, sinon null), "max_price" (budget maximum en euros, nombre ou null), "stay" ("1-3" pour un week-end, "4-7" pour une semaine, "8-15" pour deux semaines, sinon null), "weekend" (true si départ le week-end demandé). Ne rien inventer. Réponds tout de suite, sans réfléchir à voix haute.` },
+      { role: "user", content: text },
+    ];
+    // Ce modèle « réfléchit » avant de répondre : on lui laisse de la marge et on réessaie une fois si la réponse est vide.
+    let parsed: Record<string, unknown> | null = null;
+    for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
+      const result = await ai.run(MODEL, { messages, max_tokens: 2500, temperature: 0 });
+      const raw = result.response ?? result.choices?.[0]?.message?.content;
+      if (raw && typeof raw === "object") { parsed = raw as Record<string, unknown>; break; }
+      if (typeof raw === "string") {
+        const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+        if (start >= 0 && end > start) { try { parsed = JSON.parse(raw.slice(start, end + 1)) as Record<string, unknown>; } catch { /* nouvelle tentative */ } }
+      }
+    }
+    if (!parsed) throw new Error("empty");
     let month = typeof parsed.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(parsed.month) ? parsed.month : "";
     if (month && month < today.slice(0, 7)) month = `${Number(month.slice(0, 4)) + 1}${month.slice(4)}`;
     const price = Number(parsed.max_price);
