@@ -98,7 +98,7 @@ export const airportGuides: Record<string, AirportGuide> = {
     facts: [
       { label: "Code", value: "BVA (Beauvais-Tillé)" },
       { label: "Distance", value: "environ 85 km de Paris" },
-      { label: "Terminal", value: "un terminal unique" },
+      { label: "Terminaux", value: "T1 et T2" },
       { label: "Accès principal", value: "Navette depuis Paris-Porte Maillot" }
     ],
     access: [
@@ -107,7 +107,7 @@ export const airportGuides: Record<string, AirportGuide> = {
       { mode: "Taxi", detail: "Le trajet est long et coûteux depuis Paris ; il peut se justifier à plusieurs ou pour un horaire où la navette ne circule pas." },
       { mode: "Voiture", detail: "L’aéroport est accessible par l’A16. Comparez le coût du parking avec celui de la navette." }
     ],
-    terminals: "Beauvais compte un seul terminal, ce qui simplifie l’orientation. L’aéroport accueille surtout des compagnies à bas coûts, avec des vols réguliers vers l’Europe et l’Afrique du Nord.",
+    terminals: "Beauvais compte deux terminaux, T1 et T2. Vérifiez le terminal indiqué sur votre confirmation de vol avant de vous déplacer.",
     tips: [
       "Ajoutez à votre budget la navette aller et retour, et le temps de trajet (près de trois heures cumulées) : un billet très bas peut cesser d’être avantageux.",
       "Vérifiez l’horaire de la dernière navette si votre vol arrive tard : elle est liée aux vols, pas à un horaire fixe.",
