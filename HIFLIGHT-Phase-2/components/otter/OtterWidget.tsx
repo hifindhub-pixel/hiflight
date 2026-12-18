@@ -163,7 +163,7 @@ export default function OtterWidget() {
           <>
             <div className={styles.msg}>
               <span className={styles.mini}><OtterIcon size={30} /></span>
-              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
+              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol</p>
             </div>
             <div className={styles.chips}>
               {examples.map((x) => <button key={x} type="button" disabled={busy} onClick={() => ask(x)}>{x}</button>)}
