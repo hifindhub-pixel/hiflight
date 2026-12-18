@@ -46,6 +46,8 @@ export default function OtterWidget() {
   const pathname = usePathname();
   const [allowedHere, setAllowedHere] = useState(false);
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"phrase" | "champs">("phrase");
+  const [searched, setSearched] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [originText, setOriginText] = useState("");
   const [destText, setDestText] = useState("");
@@ -77,7 +79,7 @@ export default function OtterWidget() {
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
   async function run(x: Filters) {
-    setOffers([]);
+    setOffers([]); setSearched(true);
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote("");
@@ -96,18 +98,21 @@ export default function OtterWidget() {
     setBusy(false);
   }
 
-  async function ask() {
-    if (phrase.trim().length < 3) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
-    setBusy(true); setNote(""); setOffers([]);
+  async function ask(override?: string) {
+    const text = (override ?? phrase).trim();
+    if (override) setPhrase(override);
+    if (text.length < 3) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
+    setBusy(true); setNote(""); setOffers([]); setSearched(true);
     let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean } | null = null;
     try {
-      const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: phrase }) });
+      const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       if (response.ok) understood = await response.json();
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* retour aux champs */ }
     if (!understood) {
       setBusy(false);
-      return setNote("Je n'arrive pas à comprendre ta phrase pour l'instant. Remplis les champs juste en dessous, c'est tout aussi rapide !");
+      setMode("champs");
+      return setNote("Je n'arrive pas à comprendre ta phrase pour l'instant. Remplis les champs, c'est tout aussi rapide !");
     }
     const [from, to] = await Promise.all([findCity(understood.origin || ""), understood.anywhere ? Promise.resolve(null) : findCity(understood.destination || "")]);
     const next: Filters = {
@@ -119,78 +124,118 @@ export default function OtterWidget() {
     setOriginText(from ? `${from.name} (${from.code})` : "");
     setDestText(to ? `${to.name} (${to.code})` : "");
     setBusy(false);
-    if (!from) return setNote("J'ai bien noté ta recherche, mais il me manque ta ville de départ. Choisis-la dans les champs ci-dessous.");
+    if (!from) setMode("champs");
+    if (!from) return setNote("J'ai bien noté ta recherche, mais il me manque ta ville de départ. Choisis-la ci-dessous.");
     await run(next);
   }
+
+  const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+  const examples = ["Week-end pas cher depuis Paris", "Soleil en mars, vol direct", "Partout depuis Lyon, moins de 100 €"];
+  const cheapest = offers.length ? Math.min(...offers.map((o) => o.prix_eur)) : 0;
 
   if (!open) {
     return (
       <div className={styles.fab}>
-        <div className={styles.bubble} onClick={() => setOpen(true)}>Je cherche ton vol le moins cher ?</div>
+        <div className={styles.bubble} onClick={() => setOpen(true)}>Je cherche ton vol le moins cher ?<span className={styles.dot} /></div>
         <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><OtterIcon size={58} /></button>
       </div>
     );
   }
 
   return (
-    <section className={styles.panel} aria-label="Assistant vols HiFlight">
-      <div className={styles.head}>
-        <OtterIcon size={40} />
-        <strong>Ton assistant vols<small>Prix indicatifs, réservation chez le partenaire</small></strong>
-        <button className={styles.close} onClick={() => setOpen(false)} aria-label="Fermer">×</button>
+    <section className={styles.panel} aria-label="Assistant vols HiFlight" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+      <header className={styles.head}>
+        <span className={styles.avatar}><OtterIcon size={44} /></span>
+        <div className={styles.title}>
+          <strong>Ton assistant vols</strong>
+          <small><i /> En ligne · prix indicatifs</small>
+        </div>
+        <button className={styles.close} onClick={() => setOpen(false)} aria-label="Fermer"><Icon d="M6 6l12 12M18 6L6 18" /></button>
+      </header>
+
+      <div className={styles.tabs} role="tablist" aria-label="Mode de recherche">
+        <button role="tab" aria-selected={mode === "phrase"} onClick={() => setMode("phrase")}>Dis-moi tout</button>
+        <button role="tab" aria-selected={mode === "champs"} onClick={() => setMode("champs")}>Je remplis</button>
       </div>
+
       <div className={styles.body}>
-        <p className={styles.say}>Salut ! Dis-moi ce que tu cherches, je lance la recherche à ta place.</p>
-        <form className={styles.ask} onSubmit={(e) => { e.preventDefault(); ask(); }}>
-          <input value={phrase} maxLength={240} placeholder="Ex. : week-end pas cher depuis Lyon en mars" onChange={(e) => setPhrase(e.target.value)} aria-label="Décris ton voyage" />
-          <button className={styles.send} disabled={busy}>{busy ? "…" : "Envoyer"}</button>
-        </form>
-        <p className={styles.or}>ou remplis les champs</p>
-        <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); run(f); }}>
-          <Pick label="Départ" text={originText} setText={setOriginText} onPick={(code) => set({ origin: code })} />
-          <div className={`${styles.pills} ${styles.wide}`}>
-            <button type="button" aria-pressed={f.anywhere} onClick={() => set({ anywhere: true })}>N&apos;importe où</button>
-            <button type="button" aria-pressed={!f.anywhere} onClick={() => { set({ anywhere: false }); }}>Une destination</button>
-          </div>
-          {!f.anywhere && <Pick label="Destination" text={destText} setText={setDestText} onPick={(code) => set({ destination: code })} />}
-          <label className={styles.field}><span>Mois</span>
-            <select value={f.month} onChange={(e) => set({ month: e.target.value })}>
-              <option value="">Peu importe</option>
-              {f.month && !months.some((m) => m.value === f.month) && <option value={f.month}>{monthLabel(f.month)}</option>}
-              {months.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-            </select>
-          </label>
-          <label className={styles.field}><span>Escales</span>
-            <select value={f.stops} onChange={(e) => set({ stops: e.target.value })}>
-              <option value="">Peu importe</option>
-              <option value="0">Direct</option>
-              <option value="1">1 max</option>
-            </select>
-          </label>
-          <label className={styles.field}><span>Séjour</span>
-            <select value={f.stay} onChange={(e) => set({ stay: e.target.value })}>
-              <option value="">Peu importe</option>
-              <option value="1-3">Week-end</option>
-              <option value="4-7">1 semaine</option>
-              <option value="8-15">2 semaines</option>
-            </select>
-          </label>
-          <label className={styles.field}><span>Budget max (€)</span>
-            <input type="number" inputMode="numeric" min="1" max="10000" placeholder="Peu importe" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} />
-          </label>
-          <label className={`${styles.check} ${styles.wide}`}><input type="checkbox" checked={f.weekend} onChange={(e) => set({ weekend: e.target.checked })} /> Départ le week-end</label>
-          <button className={`${styles.go} ${styles.wide}`} disabled={busy}>{busy ? "Je cherche…" : "Lancer la recherche"}</button>
-        </form>
-        <div ref={resultsRef} aria-live="polite" style={{ display: "grid", gap: 8 }}>
+        {mode === "phrase" ? (
+          <>
+            <div className={styles.msg}>
+              <span className={styles.mini}><OtterIcon size={30} /></span>
+              <p>Salut ! Dis-moi où et quand tu veux partir, je cherche le vol le moins cher à ta place.</p>
+            </div>
+            <div className={styles.chips}>
+              {examples.map((x) => <button key={x} type="button" disabled={busy} onClick={() => ask(x)}>{x}</button>)}
+            </div>
+            <form className={styles.composer} onSubmit={(e) => { e.preventDefault(); ask(); }}>
+              <input value={phrase} maxLength={240} placeholder="Ex. : week-end depuis Lyon en mars" onChange={(e) => setPhrase(e.target.value)} aria-label="Décris ton voyage" />
+              <button disabled={busy} aria-label="Envoyer"><Icon d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></button>
+            </form>
+          </>
+        ) : (
+          <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); run(f); }}>
+            <Pick label="Départ" text={originText} setText={setOriginText} onPick={(code) => set({ origin: code })} />
+            <div className={`${styles.seg} ${styles.wide}`} role="group" aria-label="Destination">
+              <button type="button" aria-pressed={f.anywhere} onClick={() => set({ anywhere: true })}>N&apos;importe où</button>
+              <button type="button" aria-pressed={!f.anywhere} onClick={() => set({ anywhere: false })}>Une destination</button>
+            </div>
+            {!f.anywhere && <Pick label="Destination" text={destText} setText={setDestText} onPick={(code) => set({ destination: code })} />}
+            <label className={styles.field}><span>Mois</span>
+              <select value={f.month} onChange={(e) => set({ month: e.target.value })}>
+                <option value="">Peu importe</option>
+                {f.month && !months.some((m) => m.value === f.month) && <option value={f.month}>{monthLabel(f.month)}</option>}
+                {months.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+              </select>
+            </label>
+            <label className={styles.field}><span>Escales</span>
+              <select value={f.stops} onChange={(e) => set({ stops: e.target.value })}>
+                <option value="">Peu importe</option>
+                <option value="0">Direct</option>
+                <option value="1">1 max</option>
+              </select>
+            </label>
+            <label className={styles.field}><span>Séjour</span>
+              <select value={f.stay} onChange={(e) => set({ stay: e.target.value })}>
+                <option value="">Peu importe</option>
+                <option value="1-3">Week-end</option>
+                <option value="4-7">1 semaine</option>
+                <option value="8-15">2 semaines</option>
+              </select>
+            </label>
+            <label className={styles.field}><span>Budget max (€)</span>
+              <input type="number" inputMode="numeric" min="1" max="10000" placeholder="Peu importe" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} />
+            </label>
+            <label className={`${styles.switch} ${styles.wide}`}>
+              <input type="checkbox" checked={f.weekend} onChange={(e) => set({ weekend: e.target.checked })} />
+              <i aria-hidden="true" /> Départ le week-end uniquement
+            </label>
+            <button className={`${styles.go} ${styles.wide}`} disabled={busy}>{busy ? "Je cherche…" : "Trouver le moins cher"}</button>
+          </form>
+        )}
+
+        <div ref={resultsRef} aria-live="polite" className={styles.results}>
           {note && <p className={styles.note}>{note}</p>}
-          {offers.map((o) => (
-            <article key={o.lien} className={styles.offer}>
-              <div><strong>{o.ville}</strong><span>{day(o.aller)}{o.retour ? ` → ${day(o.retour)}` : ""} · {o.escales ? `${o.escales} escale${o.escales > 1 ? "s" : ""}` : "direct"}{o.duree_h ? ` · ${o.duree_h} h` : ""}</span></div>
-              <a href={o.lien} target="_blank" rel="noopener">dès {o.prix_eur} €</a>
-            </article>
+          {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
+          {!busy && offers.length > 0 && <p className={styles.count}>{offers.length} vols, du moins cher au plus cher</p>}
+          {!busy && offers.map((o) => (
+            <a key={o.lien} href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
+              <div className={styles.route}>
+                {o.prix_eur === cheapest && <em>Le moins cher</em>}
+                <strong>{o.ville}</strong>
+                <span>{day(o.aller)}{o.retour ? ` → ${day(o.retour)}` : ""}</span>
+                <div className={styles.tags}>
+                  <b className={o.escales ? "" : styles.direct}>{o.escales ? `${o.escales} escale${o.escales > 1 ? "s" : ""}` : "Direct"}</b>
+                  {o.duree_h ? <b>{o.duree_h} h</b> : null}
+                </div>
+              </div>
+              <div className={styles.price}><small>dès</small><strong>{o.prix_eur} €</strong><Icon d="M5 12h14M13 6l6 6-6 6" /></div>
+            </a>
           ))}
+          {!busy && searched && !offers.length && !note && <p className={styles.note}>Aucun vol trouvé.</p>}
         </div>
       </div>
+      <footer className={styles.foot}>HiFlight compare, la réservation se fait chez le partenaire.</footer>
     </section>
   );
 }
