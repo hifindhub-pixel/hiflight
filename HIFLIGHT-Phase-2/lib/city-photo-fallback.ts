@@ -15,7 +15,12 @@ export function cityPhotoFallback(code: string, name: string): Promise<string | 
   const running = pending.get(key);
   if (running) return running;
   const clean = name.replace(/\s*\(.*\)$/, "").trim();
-  const big = (source?: string) => (source && source.startsWith("https://upload.wikimedia.org/") ? source.replace(/\/\d+px-/, "/960px-") : null);
+  const big = (source?: string) => {
+    try {
+      const host = source ? new URL(source).hostname : "";
+      return source && source.startsWith("https://") && (host === "upload.wikimedia.org" || host === "thumb.wikimedia.org") ? source.replace(/\/\d+px-/, "/960px-") : null;
+    } catch { return null; }
+  };
   const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   // 1) l'article portant exactement le nom ; 2) si c'est une page d'homonymie (ex. Phuket), recherche de l'article « ville ».
