@@ -14,14 +14,24 @@ export function cityPhotoFallback(code: string, name: string): Promise<string | 
   } catch { /* cache illisible */ }
   const running = pending.get(key);
   if (running) return running;
-  const job = fetch(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/\s*\(.*\)$/, ""))}`)
-    .then(async (response) => {
-      if (!response.ok) return null;
-      const data = (await response.json()) as { type?: string; thumbnail?: { source?: string } };
-      const source = data.type === "standard" ? data.thumbnail?.source : undefined;
-      // La vignette fait 330 px : on demande la même image en 960 px pour qu'elle reste nette sur la carte.
-      return source && source.startsWith("https://upload.wikimedia.org/") ? source.replace(/\/\d+px-/, "/960px-") : null;
-    })
+  const clean = name.replace(/\s*\(.*\)$/, "").trim();
+  const big = (source?: string) => (source && source.startsWith("https://upload.wikimedia.org/") ? source.replace(/\/\d+px-/, "/960px-") : null);
+  const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  // 1) l'article portant exactement le nom ; 2) si c'est une page d'homonymie (ex. Phuket), recherche de l'article « ville ».
+  const job = (async () => {
+    const summary = await fetch(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`);
+    if (summary.ok) {
+      const data = (await summary.json()) as { type?: string; thumbnail?: { source?: string } };
+      const photo = data.type === "standard" ? big(data.thumbnail?.source) : null;
+      if (photo) return photo;
+    }
+    const search = await fetch(`https://fr.wikipedia.org/w/api.php?${new URLSearchParams({ action: "query", format: "json", origin: "*", generator: "search", gsrsearch: `${clean} ville`, gsrlimit: "3", prop: "pageimages", piprop: "thumbnail", pithumbsize: "960" })}`);
+    if (!search.ok) return null;
+    const pages = Object.values(((await search.json()) as { query?: { pages?: Record<string, { index: number; title: string; thumbnail?: { source?: string } }> } }).query?.pages || {}).sort((x, y) => x.index - y.index);
+    const hit = pages.find((p) => p.thumbnail && norm(p.title).startsWith(norm(clean)));
+    return big(hit?.thumbnail?.source);
+  })()
     .catch(() => undefined)
     .then((url) => {
       if (url !== undefined) { try { window.localStorage.setItem(key, JSON.stringify({ url, at: Date.now() })); } catch { /* plein */ } }
