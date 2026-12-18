@@ -46,7 +46,7 @@ export default function OtterWidget() {
   const pathname = usePathname();
   const [allowedHere, setAllowedHere] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"phrase" | "champs">("phrase");
+  const [mode, setMode] = useState<"phrase" | "champs">("champs");
   const [searched, setSearched] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [originText, setOriginText] = useState("");
@@ -130,7 +130,6 @@ export default function OtterWidget() {
   }
 
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
-  const examples = ["Week-end pas cher depuis Paris", "Soleil en mars, vol direct", "Partout depuis Lyon, moins de 100 €"];
   const cheapest = offers.length ? Math.min(...offers.map((o) => o.prix_eur)) : 0;
 
   if (!open) {
@@ -154,8 +153,8 @@ export default function OtterWidget() {
       </header>
 
       <div className={styles.tabs} role="tablist" aria-label="Mode de recherche">
-        <button role="tab" aria-selected={mode === "phrase"} onClick={() => setMode("phrase")}>Dis-moi tout</button>
         <button role="tab" aria-selected={mode === "champs"} onClick={() => setMode("champs")}>Je remplis</button>
+        <button role="tab" aria-selected={mode === "phrase"} onClick={() => setMode("phrase")}>Dis-moi tout</button>
       </div>
 
       <div className={styles.body}>
@@ -164,9 +163,6 @@ export default function OtterWidget() {
             <div className={styles.msg}>
               <span className={styles.mini}><OtterIcon size={30} /></span>
               <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
-            </div>
-            <div className={styles.chips}>
-              {examples.map((x) => <button key={x} type="button" disabled={busy} onClick={() => ask(x)}>{x}</button>)}
             </div>
             <form className={styles.composer} onSubmit={(e) => { e.preventDefault(); ask(); }}>
               <input value={phrase} maxLength={240} placeholder="Ex. : week-end depuis Lyon en mars" onChange={(e) => setPhrase(e.target.value)} aria-label="Décris ton voyage" />
