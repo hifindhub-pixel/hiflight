@@ -125,3 +125,6 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .img, .thumb, .toggle::after, .switch i::after, .heart, .limit, .toastIn, .float, .cta, .cta svg, .progress i { animation: none !important; transition: none !important; }
 }
+
+.mailNote { margin: 8px 4px 0; color: #a8201a; font-size: 14px; font-weight: 600; }
+.mailNote:empty { display: none; }

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cityPhotos } from "@/lib/city-photos";
-import { loadFavs, saveFavs, type TestFav } from "@/lib/test-favorites";
+import { useAuth } from "@/components/AuthProvider";
+import { loadFavs, saveFavs, setEmailAlerts, syncFromServer, type TestFav } from "@/lib/test-favorites";
 import styles from "./favoris.module.css";
 
 type Fav = TestFav;
@@ -47,7 +48,9 @@ export default function FavoritesPrototype() {
   const [ok, setOk] = useState(false);
   const [favs, setFavs] = useState<Fav[]>(SAMPLE);
   const [tab, setTab] = useState<"all" | "alert" | "drop">("all");
+  const { user } = useAuth();
   const [mail, setMail] = useState(false);
+  const [mailNote, setMailNote] = useState("");
   const [stored, setStored] = useState(false);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ fav: Fav; index: number } | null>(null);
@@ -61,7 +64,25 @@ export default function FavoritesPrototype() {
     if (mine) { setFavs(mine); setStored(true); }
   }, []);
 
+  // Connecté : on récupère les favoris et la préférence d'alertes du compte.
+  useEffect(() => {
+    if (!user?.id) return;
+    void syncFromServer().then((remote) => {
+      if (!remote) return;
+      setMail(remote.emailAlerts);
+      const mine = loadFavs();
+      if (mine) { setFavs(mine); setStored(true); }
+    });
+  }, [user?.id]);
+
   useEffect(() => { if (stored) saveFavs(favs); }, [favs, stored]);
+
+  async function toggleMail(value: boolean) {
+    setMailNote("");
+    if (!user) return setMailNote("Connecte-toi pour recevoir des alertes par e-mail.");
+    setMail(value);
+    if (!(await setEmailAlerts(value))) { setMail(!value); setMailNote("Impossible d'enregistrer pour le moment, réessaie plus tard."); }
+  }
 
   const groups = useMemo(() => {
     const shown = favs.filter((f) => tab === "all" || (tab === "alert" && f.alert) || (tab === "drop" && f.now < f.saved));
@@ -104,7 +125,7 @@ export default function FavoritesPrototype() {
             <h1 className={styles.title}>Vos favoris</h1>
             <p className={styles.lead}>Les vols que tu suis, leur prix du jour et tes alertes.</p>
           </div>
-          <p className={styles.proto}>{stored ? "Prototype · favoris enregistrés dans ce navigateur" : "Prototype · données d'exemple"}</p>
+          <p className={styles.proto}>{stored ? "Version de test · favoris de ton compte" : "Prototype · données d'exemple"}</p>
         </header>
 
         <label className={`${styles.mail} ${mail ? styles.mailOn : ""}`}>
@@ -113,9 +134,10 @@ export default function FavoritesPrototype() {
             <strong>{mail ? "Alertes par e-mail activées" : "Recevoir mes alertes par e-mail"}</strong>
             <small>{mail ? "Tu recevras un e-mail dès qu'un de tes vols passe sous ton prix." : "Un e-mail quand un de tes vols passe sous ton prix. Désinscription en un clic, à tout moment."}</small>
           </span>
-          <input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} />
+          <input type="checkbox" aria-describedby="mail-note" checked={mail} onChange={(e) => void toggleMail(e.target.checked)} />
           <i className={styles.toggle} aria-hidden="true" />
         </label>
+        <p id="mail-note" role="status" className={styles.mailNote}>{mailNote}</p>
 
         <div className={styles.tabs} role="tablist" aria-label="Filtrer les favoris">
           <span className={styles.thumb} style={{ transform: `translateX(${tabIndex * 100}%)` }} aria-hidden="true" />

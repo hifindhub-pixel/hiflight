@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { MouseEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
-import { countDrops, loadFavs, onFavsChange } from "@/lib/test-favorites";
+import { countDrops, loadFavs, onFavsChange, syncFromServer } from "@/lib/test-favorites";
 
 const AuthExperience = dynamic(() => import("./AuthExperience"), { ssr: false });
 
@@ -22,6 +22,11 @@ export default function Header() {
     update();
     return onFavsChange(update);
   }, []);
+
+  // Connecté : les favoris suivent le compte (si la table n'existe pas encore, on reste en local).
+  useEffect(() => {
+    if (user?.id) void syncFromServer();
+  }, [user?.id]);
 
   useEffect(() => {
     if (!menuOpen) return;
