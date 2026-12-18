@@ -30,7 +30,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-grid">
-        <div className="footer-brand"><div className="brand"><span>Hi</span>Flight</div><p>Comparez gratuitement, puis réservez auprès du partenaire choisi.</p></div>
+        <div className="footer-brand"><div className="brand"><span>Hi</span>Flight</div><p>Comparez gratuitement, puis réservez auprès du partenaire choisi.</p><div className="footer-apps" aria-label="Application HiFlight"><a href="https://apps.apple.com/fr/app/id6766213610" target="_blank" rel="noopener noreferrer">App Store</a><a href="https://play.google.com/store/apps/details?id=fr.hiflight.app" target="_blank" rel="noopener noreferrer">Google Play</a></div></div>
         <nav aria-label="Voyager"><strong>Voyager</strong><Link href="/#recherche">Vols</Link><Link href="/hotels">Hôtels</Link><Link href="/voitures">Voitures</Link><Link href="/esim">eSIM</Link><Link href="/world-map">World Map</Link></nav>
         <nav aria-label="Destinations"><strong>Destinations</strong><Link href="/destinations/maroc">Maroc</Link><Link href="/destinations/algerie">Algérie</Link><Link href="/destinations/espagne">Espagne</Link><Link href="/destinations/italie">Italie</Link><Link href="/destinations/royaume-uni">Royaume-Uni</Link><Link href="/destinations/etats-unis">États-Unis</Link><Link href="/destinations/asie">Asie</Link><Link href="/destinations/outre-mer">Outre-mer</Link><Link className="footer-more" href="/vols">Tous les itinéraires →</Link></nav>
         <nav aria-label="Villes de départ"><strong>Départ de</strong>{departureCities.map((city) => <Link key={city.slug} href={`/vols/depuis/${city.slug}`}>{city.name}</Link>)}</nav>
