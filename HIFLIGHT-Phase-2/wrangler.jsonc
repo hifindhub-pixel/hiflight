@@ -17,5 +17,7 @@
   "previews": {},
   // Workers AI (quota gratuit) : sert uniquement à comprendre la phrase du client dans le widget de test.
   "ai": { "binding": "AI" },
+  // Une vérification des prix des favoris par jour (07:11 UTC). Test uniquement : ne jamais fusionner ce fichier en production.
+  "triggers": { "crons": ["11 7 * * *"] },
   "workers_dev": true
 }
