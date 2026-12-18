@@ -2,13 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cityPhotos } from "@/lib/city-photos";
+import { loadFavs, saveFavs, type TestFav } from "@/lib/test-favorites";
 import styles from "./favoris.module.css";
 
-type Fav = {
-  id: string; from: string; fromCode: string; to: string; toCode: string;
-  date: string; dateLabel: string; time: string; stops: number; duration: string;
-  saved: number; now: number; history: number[]; alert: boolean; threshold: number;
-};
+type Fav = TestFav;
 
 // Données d'exemple : cette page est un prototype de design, sans base de données ni envoi d'e-mails.
 const SAMPLE: Fav[] = [
@@ -51,6 +48,7 @@ export default function FavoritesPrototype() {
   const [favs, setFavs] = useState<Fav[]>(SAMPLE);
   const [tab, setTab] = useState<"all" | "alert" | "drop">("all");
   const [mail, setMail] = useState(false);
+  const [stored, setStored] = useState(false);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ fav: Fav; index: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,7 +56,12 @@ export default function FavoritesPrototype() {
   useEffect(() => {
     const h = window.location.hostname;
     setOk(h.endsWith(".workers.dev") || h === "localhost" || h === "127.0.0.1");
+    // Favoris ajoutés depuis Altaïr (stockés dans ce navigateur) ; sinon, exemples.
+    const mine = loadFavs();
+    if (mine) { setFavs(mine); setStored(true); }
   }, []);
+
+  useEffect(() => { if (stored) saveFavs(favs); }, [favs, stored]);
 
   const groups = useMemo(() => {
     const shown = favs.filter((f) => tab === "all" || (tab === "alert" && f.alert) || (tab === "drop" && f.now < f.saved));
@@ -101,7 +104,7 @@ export default function FavoritesPrototype() {
             <h1 className={styles.title}>Vos favoris</h1>
             <p className={styles.lead}>Les vols que tu suis, leur prix du jour et tes alertes.</p>
           </div>
-          <p className={styles.proto}>Prototype · données d&apos;exemple</p>
+          <p className={styles.proto}>{stored ? "Prototype · favoris enregistrés dans ce navigateur" : "Prototype · données d'exemple"}</p>
         </header>
 
         <label className={`${styles.mail} ${mail ? styles.mailOn : ""}`}>
@@ -161,9 +164,9 @@ export default function FavoritesPrototype() {
                         <p className={styles.meta}>1 voyageur · Classe économique</p>
 
                         <div className={styles.timeline}>
-                          <div><strong>{f.fromCode}</strong><small>Départ {f.time}</small></div>
+                          <div><strong>{f.fromCode}</strong><small>{f.time ? `Départ ${f.time}` : f.dateLabel}</small></div>
                           <div className={styles.track}>
-                            <small>{f.duration}</small>
+                            <small>{f.duration || "—"}</small>
                             <span className={styles.line}><i /><Icon d={P.plane} size={16} /><i /></span>
                             <small className={f.stops ? styles.stopYes : styles.stopNo}>{f.stops ? `${f.stops} escale` : "Direct"}</small>
                           </div>
@@ -206,7 +209,7 @@ export default function FavoritesPrototype() {
                             <span><i style={{ width: `${reached ? 100 : pct}%` }} className={reached ? styles.full : ""} /></span>
                             <small>{reached ? "Seuil atteint, c'est le moment !" : `Encore ${gap} € avant ton seuil`}</small>
                           </div>
-                          <a href="/" className={styles.cta}>Voir l&apos;offre<Icon d="M5 12h14M13 6l6 6-6 6" size={16} /></a>
+                          <a href={f.link || "/"} {...(f.link ? { target: "_blank", rel: "noopener" } : {})} className={styles.cta}>Voir l&apos;offre<Icon d="M5 12h14M13 6l6 6-6 6" size={16} /></a>
                         </div>
                       )}
                     </li>

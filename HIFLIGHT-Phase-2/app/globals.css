@@ -1876,3 +1876,20 @@ linear-gradient(135deg,#06152f,#0d2c53);box-shadow:0 30px 80px rgba(7,22,47,.16)
 .nav-heart:focus-visible, .nav-avatar:focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
 @media (max-width:650px) { .nav-user { gap:6px; } .nav-heart, .nav-avatar { width:42px; height:42px; } }
 @media (prefers-reduced-motion:reduce) { .nav-heart, .nav-avatar { transition:none; } }
+
+.nav-heart { position:relative; }
+.nav-badge { position:absolute; top:-4px; right:-4px; display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border:2px solid var(--navy); border-radius:999px; color:var(--navy); background:var(--coral); font:800 11px/1 Inter,Arial,sans-serif; }
+.nav-menu-wrap { position:relative; }
+button.nav-avatar { border:0; cursor:pointer; padding:0; }
+.nav-menu { position:absolute; z-index:70; top:calc(100% + 10px); right:0; display:grid; width:248px; padding:6px; border:1px solid #e3e8ef; border-radius:16px; color:var(--ink); background:#fff; box-shadow:0 20px 50px -12px rgba(7,22,47,.45); animation:navmenu .18s cubic-bezier(.2,.7,.2,1) both; font-size:15px; font-weight:600; }
+.nav-menu-head { display:grid; gap:2px; padding:10px 12px 12px; margin-bottom:4px; border-bottom:1px solid #edf0f5; }
+.nav-menu-head strong { font-size:15px; font-weight:800; }
+.nav-menu-head small { overflow:hidden; color:var(--muted); font-size:13px; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+.nav-menu a, .nav-menu button { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 12px; border:0; border-radius:10px; color:var(--navy); background:none; font:inherit; text-align:left; cursor:pointer; }
+.nav-menu a:hover, .nav-menu button:hover, .nav-menu a:focus-visible, .nav-menu button:focus-visible { background:#f1f5f9; outline:none; }
+.nav-menu b { display:grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:var(--coral); font-size:12px; font-weight:800; }
+.nav-menu button:last-child { margin-top:4px; border-top:1px solid #edf0f5; border-radius:0 0 10px 10px; color:#a8201a; }
+@keyframes navmenu { from { opacity:0; transform:translateY(-6px) scale(.98); } }
+@media (max-width:650px) { .nav-menu { right:-4px; width:min(248px, calc(100vw - 24px)); } }
+@media (prefers-reduced-motion:reduce) { .nav-menu { animation:none; } }
+.site-header:has(.nav-menu) { z-index: 60; }
