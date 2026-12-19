@@ -13,6 +13,9 @@ const LANDMARK: Record<string, string> = {
   SVQ: "fr:Plaza de España (Séville)",
   TLV: "fr:Jaffa",
   DPS: "fr:Bali", // rizières de Bali
+  SXB: "fr:Cathédrale Notre-Dame de Strasbourg",
+  BRU: "fr:Grand-Place de Bruxelles",
+  OSL: "en:Oslo Opera House",
 };
 
 const BAD_FILE = /(^|[/_-])(map|carte|plan|locator|location|district|flag|drapeau|logo|coat|blason|armoiries|seal|emblem)|\.svg/i;
@@ -59,7 +62,7 @@ async function resolve(code: string, name: string) {
 }
 
 export function cityPhotoFallback(code: string, name: string): Promise<string | null> {
-  const key = `hf_cityphoto2_${code}`; // « 2 » : nouvelle méthode, l'ancien cache est ignoré
+  const key = `hf_cityphoto3_${code}`; // « 3 » : liste de sites emblématiques élargie, l'ancien cache est ignoré
   try {
     const cached = JSON.parse(window.localStorage.getItem(key) || "null") as { url: string | null; at: number } | null;
     if (cached && Date.now() - cached.at < DAYS * 86400000) return Promise.resolve(cached.url);
