@@ -1,5 +1,5 @@
 {
-  "name": "hiflight-agent-test",
+  "name": "hiflight",
   "main": "worker.ts",
   "compatibility_date": "2026-10-16",
   "compatibility_flags": [
@@ -14,12 +14,20 @@
   },
   // Conserve les variables et secrets saisis dans le tableau de bord Cloudflare lors d’un déploiement.
   "keep_vars": true,
-  "previews": {},
-  // Workers AI (quota gratuit) : sert uniquement à comprendre la phrase du client dans le widget de test.
+  // Workers AI (quota gratuit) : comprend la phrase du client dans Altaïr (« Dis-moi tout »).
   "ai": { "binding": "AI" },
-  // Une vérification des prix des favoris par jour (07:11 UTC). Test uniquement : ne jamais fusionner ce fichier en production.
-  "triggers": { "crons": ["11 7 * * *"] },
+  // 04:17 UTC : redéploiement nocturne pour rafraîchir les prix. 07:11 UTC : alertes de prix par e-mail. Voir worker.ts.
+  "triggers": { "crons": ["17 4 * * *", "11 7 * * *"] },
+  "previews": {},
   "workers_dev": true,
-  // Adresse utilisée dans les liens des e-mails d'alerte (test uniquement).
-  "vars": { "ALERTS_ORIGIN": "https://hiflight-agent-test.hifindhub.workers.dev" }
+  "routes": [
+    {
+      "pattern": "hiflight.fr",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.hiflight.fr",
+      "custom_domain": true
+    }
+  ]
 }
