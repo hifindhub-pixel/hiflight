@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
+import AltairWidget from "@/components/altair/AltairWidget";
 import Analytics from "@/components/Analytics";
 import AffiliateScripts from "@/components/AffiliateScripts";
 import { siteUrl } from "@/lib/content";
@@ -94,6 +95,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
             <Footer />
           <CookieBanner />
+          <AltairWidget />
         </AuthProvider>
       </body>
     </html>
