@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import OtterIcon from "./OtterIcon";
+import AltairIcon from "./AltairIcon";
 import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
-import { Choice, CityPick, type Option } from "./OtterFields";
-import styles from "./otter.module.css";
+import { Choice, CityPick, type Option } from "./AltairFields";
+import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -33,9 +33,8 @@ async function findCity(query: string): Promise<Place | null> {
   } catch { return null; }
 }
 
-export default function OtterWidget() {
+export default function AltairWidget() {
   const pathname = usePathname();
-  const [allowedHere, setAllowedHere] = useState(false);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"phrase" | "champs">("champs");
   const [searched, setSearched] = useState(false);
@@ -83,9 +82,6 @@ export default function OtterWidget() {
   }, [offers, note]);
 
   useEffect(() => {
-    // Version de test uniquement : visible sur *.workers.dev et en local, jamais sur le site public.
-    const host = window.location.hostname;
-    setAllowedHere(host.endsWith(".workers.dev") || host === "localhost" || host === "127.0.0.1");
     const now = new Date();
     setMonths(Array.from({ length: 12 }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
@@ -94,7 +90,7 @@ export default function OtterWidget() {
     }));
   }, []);
 
-  if (!allowedHere || pathname?.startsWith("/assistant")) return null;
+  if (pathname?.startsWith("/assistant")) return null;
 
   const monthOptions: Option[] = [
     { value: "", label: "Peu importe", detail: "Tous les mois", group: "Flexible" },
@@ -162,7 +158,7 @@ export default function OtterWidget() {
     return (
       <div className={styles.fab}>
         <div className={styles.bubble} onClick={() => setOpen(true)}>Je suis Altaïr, je peux t&apos;aider à trouver le meilleur vol<span className={styles.dot} /></div>
-        <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><OtterIcon size={58} /></button>
+        <button className={styles.button} onClick={() => setOpen(true)} aria-label="Ouvrir l'assistant vols"><AltairIcon size={58} /></button>
       </div>
     );
   }
@@ -170,7 +166,7 @@ export default function OtterWidget() {
   return (
     <section className={styles.panel} aria-label="Assistant vols HiFlight" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
       <header className={styles.head}>
-        <span className={styles.avatar}><OtterIcon size={44} /></span>
+        <span className={styles.avatar}><AltairIcon size={44} /></span>
         <div className={styles.title}>
           <strong>Altaïr</strong>
           <small><i /> Ton assistant vols · prix indicatifs</small>
@@ -187,7 +183,7 @@ export default function OtterWidget() {
         {mode === "phrase" ? (
           <>
             <div className={styles.msg}>
-              <span className={styles.mini}><OtterIcon size={30} /></span>
+              <span className={styles.mini}><AltairIcon size={30} /></span>
               <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
             </div>
             <form className={styles.composer} onSubmit={(e) => { e.preventDefault(); ask(); }}>

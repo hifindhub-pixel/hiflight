@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { airportCities } from "@/lib/airports";
-import styles from "./otter.module.css";
+import styles from "./altair.module.css";
 
 export type Place = { id?: string; code: string; name: string; countryName?: string; type?: "city" | "airport"; distanceKm?: number; referenceCity?: string };
 
@@ -59,7 +59,7 @@ export function CityPick({ label, text, setText, code, onPick }: {
     else if (e.key === "Enter" && open && matches[active] && !loading) { e.preventDefault(); choose(matches[active]); }
     else if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); }
   }
-  const listId = `otter-city-${label}`;
+  const listId = `altair-city-${label}`;
 
   return (
     <div className={`${styles.field} ${styles.wide}`} ref={wrapRef}>
@@ -131,14 +131,14 @@ export function Choice({ label, value, onChange, options, grid = false, wide = f
 
   return (
     <div className={`${styles.field} ${wide ? styles.wide : ""}`} ref={wrapRef}>
-      <span id={`otter-sel-${label}`}>{label}</span>
-      <button ref={btnRef} type="button" className={styles.selBtn} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`otter-sel-${label}`}
+      <span id={`altair-sel-${label}`}>{label}</span>
+      <button ref={btnRef} type="button" className={styles.selBtn} aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`altair-sel-${label}`}
         onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKeyDown}>
         <span>{current?.label || "Peu importe"}</span>
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {open && (
-        <div ref={popRef} className={`${styles.pop} ${grid ? styles.popWide : ""}`} role="listbox" aria-labelledby={`otter-sel-${label}`}>
+        <div ref={popRef} className={`${styles.pop} ${grid ? styles.popWide : ""}`} role="listbox" aria-labelledby={`altair-sel-${label}`}>
           <div className={grid ? styles.popGrid : styles.popList}>
             {options.map((o, i) => {
               const head = grid && o.group && o.group !== options[i - 1]?.group;

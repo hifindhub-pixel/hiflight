@@ -54,8 +54,7 @@ export default function Header() {
             <Link className="nav-cta nav-worldmap" href="/world-map">World Map</Link>
             {user && !loading ? (
               <div className="nav-user" ref={menuRef}>
-                {/* Test : mène au prototype de la page des vols favoris (la vraie page /favoris sera branchée ensuite). */}
-                <Link className="nav-heart" href="/favoris-test/" aria-label={drops ? `Mes vols favoris, ${drops} en baisse` : "Mes vols favoris"} title="Mes vols favoris">
+                <Link className="nav-heart" href="/favoris/" aria-label={drops ? `Mes vols favoris, ${drops} en baisse` : "Mes vols favoris"} title="Mes vols favoris">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C1 8.8 2.6 5.5 5.9 5.5c1.9 0 3.2 1 4.1 2.3L12 10l2-2.2c.9-1.3 2.2-2.3 4.1-2.3 3.3 0 4.9 3.3 3.5 6.4C19.5 16.4 12 21 12 21z" /></svg>
                   {drops > 0 ? <span className="nav-badge" aria-hidden="true">{drops}</span> : null}
                 </Link>
@@ -65,7 +64,7 @@ export default function Header() {
                     <div className="nav-menu" role="menu">
                       <div className="nav-menu-head"><strong>{displayName || "Mon compte"}</strong>{user?.email ? <small>{user.email}</small> : null}</div>
                       <Link role="menuitem" href="/compte" onClick={() => setMenuOpen(false)}>Mon compte</Link>
-                      <Link role="menuitem" href="/favoris-test/" onClick={() => setMenuOpen(false)}>Mes vols favoris{drops ? <b>{drops}</b> : null}</Link>
+                      <Link role="menuitem" href="/favoris/" onClick={() => setMenuOpen(false)}>Mes vols favoris{drops ? <b>{drops}</b> : null}</Link>
                       <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void signOut(); }}>Se déconnecter</button>
                     </div>
                   ) : null}

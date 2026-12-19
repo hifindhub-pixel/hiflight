@@ -19,5 +19,7 @@
   "ai": { "binding": "AI" },
   // Une vérification des prix des favoris par jour (07:11 UTC). Test uniquement : ne jamais fusionner ce fichier en production.
   "triggers": { "crons": ["11 7 * * *"] },
-  "workers_dev": true
+  "workers_dev": true,
+  // Adresse utilisée dans les liens des e-mails d'alerte (test uniquement).
+  "vars": { "ALERTS_ORIGIN": "https://hiflight-agent-test.hifindhub.workers.dev" }
 }

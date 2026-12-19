@@ -13,13 +13,6 @@ function CityImage({ code, name }: { code: string; name: string }) {
   return <div className={styles.img} style={cityPhotoStyle(photo)} />;
 }
 
-// Données d'exemple : cette page est un prototype de design, sans base de données ni envoi d'e-mails.
-const SAMPLE: Fav[] = [
-  { id: "1", from: "Paris", fromCode: "PAR", to: "Marrakech", toCode: "RAK", date: "2027-03-06", dateLabel: "sam. 6 mars", time: "06:30", stops: 0, duration: "3 h 05", saved: 94, now: 71, history: [94, 96, 91, 88, 85, 79, 74, 71], alert: true, threshold: 70 },
-  { id: "2", from: "Montpellier", fromCode: "MPL", to: "Lisbonne", toCode: "LIS", date: "2027-03-06", dateLabel: "sam. 6 mars", time: "09:10", stops: 1, duration: "6 h 20", saved: 82, now: 96, history: [82, 80, 84, 88, 90, 93, 95, 96], alert: false, threshold: 80 },
-  { id: "3", from: "Lyon", fromCode: "LYS", to: "Istanbul", toCode: "IST", date: "2027-04-03", dateLabel: "sam. 3 avr.", time: "14:45", stops: 0, duration: "3 h 35", saved: 128, now: 128, history: [128, 130, 127, 129, 128, 128, 127, 128], alert: true, threshold: 110 },
-];
-
 const longDate = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
 
 const P = {
@@ -49,9 +42,9 @@ function Spark({ data, down, id }: { data: number[]; down: boolean; id: string }
   );
 }
 
-export default function FavoritesPrototype() {
+export default function Favorites() {
   const [ok, setOk] = useState(false);
-  const [favs, setFavs] = useState<Fav[]>(SAMPLE);
+  const [favs, setFavs] = useState<Fav[]>([]);
   const [tab, setTab] = useState<"all" | "alert" | "drop">("all");
   const { user } = useAuth();
   const [mail, setMail] = useState(false);
@@ -65,9 +58,8 @@ export default function FavoritesPrototype() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const h = window.location.hostname;
-    setOk(h.endsWith(".workers.dev") || h === "localhost" || h === "127.0.0.1");
-    // Favoris ajoutés depuis Altaïr (stockés dans ce navigateur) ; sinon, exemples.
+    setOk(true); // les favoris sont lus dans le navigateur : on n'affiche rien avant, pour éviter un faux « liste vide »
+    // Favoris ajoutés depuis Altaïr, stockés dans ce navigateur.
     const mine = loadFavs();
     if (mine) { setFavs(mine); setStored(true); }
   }, []);
@@ -153,7 +145,6 @@ export default function FavoritesPrototype() {
             <h1 className={styles.title}>Vos favoris</h1>
             <p className={styles.lead}>Les vols que tu suis, leur prix du jour et tes alertes.</p>
           </div>
-          <p className={styles.proto}>{stored ? "Version de test · favoris de ton compte" : "Prototype · données d'exemple"}</p>
         </header>
 
         <label className={`${styles.mail} ${mail ? styles.mailOn : ""}`}>
