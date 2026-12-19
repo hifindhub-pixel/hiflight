@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
       weekend: q.get("weekend") === "true",
       sort: q.get("sort") === "duration" ? "duration" : "price",
     }, q.get("source") === "app" ? "app" : "site");
-    return NextResponse.json(result);
+    // Les tarifs changent peu : on laisse le navigateur garder une réponse réussie une minute.
+    return NextResponse.json(result, "offres" in result ? { headers: { "Cache-Control": "private, max-age=60" } } : undefined);
   } catch {
     return NextResponse.json({ error: "Tarifs momentanément indisponibles." }, { status: 502 });
   }

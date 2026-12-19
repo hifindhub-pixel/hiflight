@@ -30,9 +30,9 @@
 .chips button:hover:not(:disabled) { border-color: var(--coral); transform: translateY(-1px); }
 .chips button:disabled { opacity: .55; cursor: wait; }
 
-.composer { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 16px; border: 2px solid transparent; border-radius: 999px; background: #fff; box-shadow: 0 4px 16px rgba(3,12,29,.1); transition: border-color .15s; }
+.composer { display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 16px; border: 2px solid transparent; border-radius: 24px; background: #fff; box-shadow: 0 4px 16px rgba(3,12,29,.1); transition: border-color .15s; }
 .composer:focus-within { border-color: var(--coral); }
-.composer input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; color: var(--navy); background: none; font: inherit; font-size: 16px; font-weight: 600; }
+.composer textarea { flex: 1; min-width: 0; height: 44px; max-height: 140px; padding: 11px 0; border: 0; outline: 0; resize: none; overflow-y: auto; color: var(--navy); background: none; font: inherit; font-size: 16px; font-weight: 600; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .composer button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--navy); background: var(--coral); cursor: pointer; transition: transform .15s; }
 .composer button:hover:not(:disabled) { transform: scale(1.06); }
 .composer button:disabled { opacity: .55; cursor: wait; }
@@ -147,3 +147,9 @@
 .optAny small { flex-basis: auto; order: 0; }
 @media (prefers-reduced-motion: reduce) { .cityPop, .pop { animation: none; } }
 .popGrid .optAny svg { position: static; }
+
+.relax { justify-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--navy); background: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: border-color .15s; }
+.relax:hover { border-color: var(--coral); }
+.relax:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.offerWrap { animation: rise .32s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .offerWrap { animation: none; } }

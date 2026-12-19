@@ -53,8 +53,13 @@ export async function searchFlights(input: Search, source: string) {
   if (input.month) params.departure_at = input.month;
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
-  const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(10000) });
-  if (!response.ok) return { error: "Tarifs momentanément indisponibles." };
+  // Une seule nouvelle tentative en cas de coupure ou d'erreur serveur passagère.
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 2 && !(response && response.ok); attempt++) {
+    try { response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(10000) }); } catch { response = null; }
+    if (response && response.status < 500 && response.status !== 429) break;
+  }
+  if (!response || !response.ok) return { error: "Tarifs momentanément indisponibles." };
   const payload = (await response.json()) as { data?: Offer[] };
   const today = new Date().toISOString().slice(0, 10);
   const maxStops = input.direct ? 0 : input.max_stops;
@@ -77,14 +82,17 @@ export async function searchFlights(input: Search, source: string) {
     return true;
   });
   filtered.sort((a, b) => input.sort === "duration" ? (hoursOf(a) ?? 99) - (hoursOf(b) ?? 99) || a.price - b.price : a.price - b.price);
-  const offers = filtered
+  // Une seule offre par destination et par date d'aller/retour (les doublons viennent de plusieurs compagnies).
+  const seen = new Set<string>();
+  const unique = filtered.filter((o) => { const k = `${o.destination}|${o.departure_at.slice(0, 10)}|${o.return_at?.slice(0, 10) || ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const offers = unique
     .slice(0, 10)
     .map((o) => ({
       destination: o.destination,
       prix_eur: o.price,
       aller: o.departure_at.slice(0, 10),
       retour: o.return_at?.slice(0, 10),
-      escales: (o.transfers || 0) + (o.return_transfers || 0),
+      escales: Math.max(o.transfers || 0, o.return_transfers || 0), // le pire des deux sens, pas la somme
       duree_h: hoursOf(o) ? Math.round(hoursOf(o)! * 10) / 10 : undefined,
       lien: bookingLink(origin, o, maxStops === 0, source),
     }));

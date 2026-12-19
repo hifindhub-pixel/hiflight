@@ -44,6 +44,7 @@ export default function OtterWidget() {
   const [destText, setDestText] = useState("");
   const [f, setF] = useState<Filters>({ origin: "", destination: "", anywhere: true, month: "", stops: "", maxPrice: "", stay: "", weekend: false });
   const resultsRef = useRef<HTMLDivElement>(null);
+  const phraseRef = useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -69,6 +70,13 @@ export default function OtterWidget() {
     };
     saveFavs([fav, ...list]);
   }
+
+  useEffect(() => {
+    const el = phraseRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [phrase, mode, open]);
 
   useEffect(() => {
     if (offers.length || note) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -183,7 +191,9 @@ export default function OtterWidget() {
               <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
             </div>
             <form className={styles.composer} onSubmit={(e) => { e.preventDefault(); ask(); }}>
-              <input value={phrase} maxLength={240} placeholder="Ex. : week-end depuis Lyon en mars" onChange={(e) => setPhrase(e.target.value)} aria-label="Décris ton voyage" />
+              <textarea ref={phraseRef} rows={1} value={phrase} maxLength={240} placeholder="Ex. : week-end depuis Lyon en mars" aria-label="Décris ton voyage" enterKeyHint="send"
+                onChange={(e) => setPhrase(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(); } }} />
               <button disabled={busy} aria-label="Envoyer"><Icon d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></button>
             </form>
           </>
@@ -212,9 +222,9 @@ export default function OtterWidget() {
         <div ref={resultsRef} aria-live="polite" className={styles.results}>
           {note && <p className={styles.note}>{note}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
-          {!busy && offers.length > 0 && <p className={styles.count}>{offers.length} vols, du moins cher au plus cher</p>}
-          {!busy && offers.map((o) => (
-            <div key={o.lien} className={styles.offerWrap}>
+          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.map((o, i) => (
+            <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
               <Thumb code={o.destination} name={o.ville} className={styles.thumb} />
               <div className={styles.route}>
@@ -234,6 +244,11 @@ export default function OtterWidget() {
             </div>
           ))}
           {!busy && searched && !offers.length && !note && <p className={styles.note}>Aucun vol trouvé.</p>}
+          {!busy && searched && !offers.length && (f.stops || f.maxPrice || f.stay || f.weekend || f.month) && f.origin && (
+            <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "" }; setF(next); void run(next); }}>
+              Relancer sans les filtres
+            </button>
+          )}
         </div>
       </div>
       <footer className={styles.foot}>HiFlight compare, la réservation se fait chez le partenaire.</footer>
