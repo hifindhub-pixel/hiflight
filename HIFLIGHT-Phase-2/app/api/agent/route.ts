@@ -7,8 +7,9 @@ export async function GET(request: NextRequest) {
   try {
     const result = await searchFlights({
       origin: q.get("origin") || "",
-      destination: q.get("destination") || undefined,
+      destinations: (q.get("destination") || "").split(",").map((d) => d.trim()).filter(Boolean),
       month: q.get("month") || undefined,
+      date: q.get("date") || undefined,
       direct: q.get("direct") === "true",
       one_way: q.get("oneWay") === "true",
       max_stops: q.get("stops") === "0" || q.get("stops") === "1" ? Number(q.get("stops")) : undefined,

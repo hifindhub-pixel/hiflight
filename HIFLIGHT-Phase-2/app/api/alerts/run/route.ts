@@ -51,7 +51,7 @@ async function run(request: NextRequest) {
   let updated = 0, unknown = 0;
   for (const [key, list] of groups) {
     const [origin, destination, month] = key.split("|");
-    const result = await searchFlights({ origin, destination, month }, "alerte");
+    const result = await searchFlights({ origin, destination, month, strict: true }, "alerte");
     const offers = "offres" in result && result.offres ? result.offres : [];
     for (const fav of list) {
       const offer = offers.find((o) => o.aller === fav.depart_date);
