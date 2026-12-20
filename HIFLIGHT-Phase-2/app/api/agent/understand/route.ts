@@ -68,8 +68,13 @@ export async function POST(request: NextRequest) {
       const only = await matchPlace(extra.rest, { strictCity: true });
       if (only) return NextResponse.json({ origin: pretty(extra.rest), destination: "", anywhere: true, ...extra.base });
     }
-    // Rien qui ressemble à un lieu (« 123456 », « ??? ») : inutile de solliciter l'IA.
+    // Rien qui ressemble à un lieu (« 123456 », « xyzabc ») : inutile de solliciter l'IA, on répond tout de suite.
     if (!/\p{L}{3}/u.test(extra.rest)) return NextResponse.json({ error: "unknown" }, { status: 422 });
+    const tokens = words.filter((w) => /\p{L}{3}/u.test(w)).slice(0, 12);
+    const grams = [...tokens, ...tokens.slice(1).map((w, i) => `${tokens[i]} ${w}`)];
+    const anyPlace = (await Promise.all(grams.map((g) => matchPlace(g, { exact: true })))).some(Boolean)
+      || (await Promise.all(tokens.filter((w) => w.length >= 5).slice(0, 6).map((w) => matchPlace(w)))).some(Boolean);
+    if (!anyPlace) return NextResponse.json({ error: "unknown" }, { status: 422 });
   }
   // L'IA est plus lente et limitée : 6 demandes par minute et par visiteur.
   if (!allowed(`ai:${ip}`, 6)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });

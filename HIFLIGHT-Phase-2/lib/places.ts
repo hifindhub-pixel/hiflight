@@ -8,7 +8,7 @@ type RawCountry = { code: string; name?: string | null; name_translations?: Reco
 export type CityEntry = { code: string; name: string; en: string; countryCode: string; flightable: boolean; lat?: number; lon?: number; keys: string[] };
 export type CountryEntry = { code: string; name: string; keys: string[] };
 export type PlaceMatch =
-  | { kind: "city"; city: CityEntry; candidates?: CityEntry[] }
+  | { kind: "city"; city: CityEntry; candidates?: CityEntry[]; near?: string }
   | { kind: "country"; country: CountryEntry };
 
 export const norm = (value = "") =>
@@ -119,6 +119,22 @@ function distance(a: string, b: string, max: number) {
 const tolerance = (len: number) => (len >= 10 ? 3 : len >= 7 ? 2 : len >= 4 ? 1 : 0);
 
 const curated = new Set(airportCities.map((c) => c.code));
+/** Ville desservie la plus proche (150 km au plus), en privilégiant les grands aéroports. */
+function nearestAirport(idx: Index, from: CityEntry): CityEntry | null {
+  if (from.lat === undefined || from.lon === undefined) return null;
+  const rad = Math.PI / 180;
+  let best: { score: number; city: CityEntry } | null = null;
+  for (const c of idx.cities) {
+    if (!c.flightable || c.lat === undefined || c.lon === undefined) continue;
+    const dLat = (c.lat - from.lat) * rad, dLon = (c.lon - from.lon) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(from.lat * rad) * Math.cos(c.lat * rad) * Math.sin(dLon / 2) ** 2;
+    const km = 12742 * Math.asin(Math.sqrt(a));
+    if (km > 150) continue;
+    const score = km * (curated.has(c.code) ? 0.5 : 1);
+    if (!best || score < best.score) best = { score, city: c };
+  }
+  return best?.city || null;
+}
 const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2);
 
 /** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
@@ -149,7 +165,12 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
     if (alias && !(opts.strictCity && alias.kind === "country")) return alias;
     const country = idx.countryKeys.get(k);
     if (country && !opts.strictCity) return { kind: "country", country };
-    if (exact?.length) return { kind: "city", city: bestCity(exact) };
+    if (exact?.length) {
+      // Ville sans aéroport (Aix-en-Provence, Versailles…) : on propose l'aéroport le plus proche.
+      const city = bestCity(exact);
+      const nearby = nearestAirport(idx, city);
+      return nearby ? { kind: "city", city: nearby, near: city.name } : { kind: "city", city };
+    }
   }
 
   if (opts.exact) return null;

@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
         if (pick) c = m.candidates.find((x) => x.code === pick.code) || c;
       } catch { /* on garde le meilleur candidat local */ }
     }
-    return NextResponse.json({ kind: "city", name: c.name, code: c.code, countryCode: c.countryCode, latitude: c.lat, longitude: c.lon }, { headers });
+    return NextResponse.json({ kind: "city", name: c.name, code: c.code, ...(m.near ? { near: m.near } : {}), countryCode: c.countryCode, latitude: c.lat, longitude: c.lon }, { headers });
   } catch {
     return NextResponse.json({ kind: "none" }, { status: 502 });
   }
