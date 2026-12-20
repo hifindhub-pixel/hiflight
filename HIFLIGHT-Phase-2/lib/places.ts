@@ -85,22 +85,27 @@ export function getIndex(): Promise<Index> {
   return cache.promise;
 }
 
-// Distance d'édition (fautes de frappe), arrêtée dès qu'elle dépasse `max`.
+// Distance d'édition avec inversion de deux lettres (« dhbai » ≈ « dhabi »), arrêtée dès qu'elle dépasse `max`.
 function distance(a: string, b: string, max: number) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
     let best = i;
     for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      best = Math.min(best, row[j]);
+      let v = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      row[j] = v;
+      best = Math.min(best, v);
     }
     if (best > max) return max + 1;
+    prev2 = prev;
     prev = row;
   }
   return prev[b.length];
 }
+const tolerance = (len: number) => (len >= 10 ? 3 : len >= 7 ? 2 : len >= 4 ? 1 : 0);
 
 const curated = new Set(airportCities.map((c) => c.code));
 const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2);
@@ -143,7 +148,7 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean } =
   }
 
   // 3. Fautes de frappe : 1 erreur jusqu'à 6 lettres, 2 au-delà (villes et pays)
-  const max = bare.length >= 7 ? 2 : bare.length >= 4 ? 1 : 0;
+  const max = tolerance(bare.length);
   if (max > 0) {
     let best: { d: number; city?: CityEntry; country?: CountryEntry } | null = null;
     for (const [k, list] of idx.cityKeys) {
@@ -185,7 +190,7 @@ export async function suggestCities(query: string, limit = 8): Promise<CityEntry
     else if (bare.length >= 3 && kk.split(" ").some((w) => w.startsWith(bare))) for (const c of list) push(c, 20);
   }
   if (scored.length < 3 && bare.length >= 4) {
-    const max = bare.length >= 7 ? 2 : 1;
+    const max = Math.max(1, tolerance(bare.length));
     for (const [k, list] of idx.cityKeys) { const d = distance(bare, stripArticle(k), max); if (d <= max) for (const c of list) push(c, 30 + d * 5); }
   }
   return scored.sort((a, b) => a.s - b.s || a.c.name.length - b.c.name.length).slice(0, limit).map((x) => x.c);
