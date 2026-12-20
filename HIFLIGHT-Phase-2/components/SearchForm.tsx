@@ -372,20 +372,16 @@ export default function SearchForm({ origin = "", destination = "", originCode =
     setError("");
     launchingRef.current = true;
     setLaunching(true);
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 850;
-    departureTimer.current = setTimeout(() => {
-      // Open only after takeoff; browsers that block delayed tabs still reach results.
-      const flightTab = window.open(target.toString(), "_blank");
-      trackPartnerClick("flight", { ...analyticsParams, provider: "flight_partner" });
-      if (flightTab) {
-        flightTab.opener = null;
-        window.location.assign(hotelTarget.toString());
-      } else {
-        window.location.assign(target.toString());
-      }
-      launchingRef.current = false;
-      setLaunching(false);
-    }, delay);
+    // Ouverture immédiate, dans le geste de l'utilisateur, pour que le navigateur ne bloque pas le nouvel onglet.
+    const flightTab = window.open(target.toString(), "_blank");
+    trackPartnerClick("flight", { ...analyticsParams, provider: "flight_partner" });
+    if (flightTab) {
+      flightTab.opener = null;
+      window.location.assign(hotelTarget.toString());
+    } else {
+      window.location.assign(target.toString());
+    }
+    departureTimer.current = setTimeout(() => { launchingRef.current = false; setLaunching(false); }, 1500);
   }
 
   return (
