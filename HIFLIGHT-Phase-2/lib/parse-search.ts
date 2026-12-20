@@ -20,7 +20,16 @@ function upcoming(day: number, month: number, today: string, year?: number) {
 
 const STOP = "vers|pour|direction|destination|a|au|aux|en|le|la|les|l'|du|dans|avec|sans|direct|budget|pas|moins|max|maximum|depuis|week-end|weekend|semaine|semaines|\\d";
 
-const NOISE = /\b(?:je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|le|la|les|l'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|\d+)\b/g;
+const NOISE_WORDS = "i|want|wanna|need|fly|flight|flights|ticket|tickets|cheap|cheapest|looking|find|please|book|quiero|busco|vuelo|vuelos|barato|je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|au depart de|a destination de|depart|destination|\d+";
+const NOISE = new RegExp(`(?<![\\p{L}\\d-])(?:${NOISE_WORDS})(?![\\p{L}\\d-])`, "gu");
+/** Retire les mots de remplissage au début et à la fin seulement (« Rio de Janeiro » et « La Rochelle » restent intacts). */
+const trimNoise = (v: string) => {
+  let x = ` ${v.replace(/(?<![\p{L}-])[jd]'(?=\p{L})/gu, "")} `, prev = "";
+  const lead = new RegExp(`^\\s*(?:${NOISE_WORDS})(?=\\s)`, "u");
+  const tail = new RegExp(`(?<=\\s)(?:${NOISE_WORDS})\\s*$`, "u");
+  while (x !== prev) { prev = x; x = x.replace(lead, " ").replace(tail, " "); }
+  return x.replace(/\s+/g, " ").trim();
+};
 
 /** Date ou mois cités dans une phrase (sert aussi quand l'IA a compris le reste). */
 export function extractWhen(input: string, today = new Date().toISOString().slice(0, 10)) {
@@ -28,8 +37,35 @@ export function extractWhen(input: string, today = new Date().toISOString().slic
   return r ? { date: r.date, month: r.month } : { date: "", month: "" };
 }
 
+const EN_ES_MONTHS: Record<string, string> = {
+  january: "janvier", february: "fevrier", march: "mars", april: "avril", may: "mai", june: "juin", july: "juillet", august: "aout", september: "septembre", october: "octobre", november: "novembre", december: "decembre",
+  enero: "janvier", febrero: "fevrier", marzo: "mars", abril: "avril", mayo: "mai", junio: "juin", julio: "juillet", agosto: "aout", septiembre: "septembre", setiembre: "septembre", octubre: "octobre", noviembre: "novembre", diciembre: "decembre",
+};
+/** Comprend aussi les phrases simples en anglais et en espagnol en les ramenant au français. */
+function toFrench(input: string) {
+  const english = /\b(?:from|to)\b/.test(input);
+  let t = ` ${input} `;
+  const monthRe = Object.keys(EN_ES_MONTHS).join("|");
+  t = t.replace(new RegExp(`\\s(${monthRe})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)`, "g"), (_, m: string, d: string) => ` ${d} ${EN_ES_MONTHS[m]}`);
+  t = t.replace(new RegExp(`\\b(${monthRe})\\b`, "g"), (_, m: string) => EN_ES_MONTHS[m]);
+  const map: [RegExp, string][] = [
+    [/\b(?:from|desde)\b/g, "depuis"], [/\b(?:to|towards?|hacia|hasta|para)\b/g, "vers"],
+    [/\b(?:tomorrow|manana)\b/g, "demain"], [/\b(?:non-?stop|directo|directos)\b/g, "direct"],
+    [/\b(?:under|below|less than|menos de|hasta un maximo de)\s+(?=\d)/g, "moins de "], [/\b(?:dollars?|usd)\b/g, "euros"],
+    [/\b(?:in|en)\s+(?=(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b)/g, "en "],
+    [/\b(?:one way|solo ida|only outbound)\b/g, "aller simple"], [/\b(?:round trip|ida y vuelta)\b/g, "aller-retour"],
+    [/\b(?:weeks?|semanas?)\b/g, "semaines"], [/\b(?:a week|una semana)\b/g, "une semaine"],
+  ];
+  for (const [re, to] of map) t = t.replace(re, to);
+  // Phrase anglaise : on retire les mots de remplissage qui gêneraient la lecture (« a cheap flight », « on March 3 »).
+  if (english) {
+    t = ` ${t} `.replace(/\s(?:i'd|i|want|wanna|need|looking|for|please|book|find|a|an|the|on|cheap|cheapest|flights?|tickets?)(?=\s)/g, " ").replace(/\btwo\b/g, "2").replace(/\bthree\b/g, "3");
+  }
+  return t.replace(/\s+/g, " ").trim();
+}
+
 export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
-  let t = ` ${norm(input)} `;
+  let t = ` ${toFrench(norm(input))} `;
   let date = "", month = "";
 
   // Date précise : « le 27 décembre », « 27/12 », « 27/12/2026 », « demain »
@@ -63,14 +99,18 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
 
   // Budget, escales, séjour
   let max_price: number | null = null;
-  const price = t.match(/(\d{2,5})\s*(?:€|(?:euros?|eur)\b)/) || t.match(/(?:budget|max(?:imum)?|moins de|jusqu'a)\s*(?:de |d')?(\d{2,5})\b/);
+  const PRE = "(?:(?:pas plus de|a moins de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?(?: de)?|jusqu'a|environ)\\s*)?";
+  const price = t.match(new RegExp(`${PRE}(\\d{2,5})\\s*(?:€|(?:euros?|eur)\\b)`)) || t.match(new RegExp(`(?:pas plus de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?|jusqu'a)\\s*(?:de |d')?(\\d{2,5})\\b`));
   if (price) { max_price = Number(price[1]); t = t.replace(price[0], " "); }
   const oneWay = /\b(aller simple|simple aller|one way)\b/.test(t);
   t = t.replace(/\b(aller simple|simple aller|one way|aller-retour|allers-retours|aller retour)\b/g, " ");
   const stops: 0 | 1 | null = /\b(direct|directs|sans escale|sans escales)\b/.test(t) ? 0 : /\b(une escale|1 escale)\b/.test(t) ? 1 : null;
   t = t.replace(/\b(sans escales?|directs?|une escale|1 escale)\b/g, " ");
   const weekend = /\b(week-?end|we)\b/.test(t) && /\b(partir|depart|vendredi|samedi|dimanche)\b/.test(t);
+  const stayRe = /\b(?:(?:1|une|2|deux) )?semaines?\b/;
   const stay = /\b(2|deux) semaines\b/.test(t) ? "8-15" : /\b(1 |une )?semaine\b/.test(t) ? "4-7" : /\bweek-?end\b/.test(t) && !date ? "1-3" : "";
+
+  t = t.replace(/\s(?:pour |de |d')?(?:(?:1|une|2|deux|trois|3) )?semaines?(?=\s)/g, " ").replace(/\s(?:un |le )?week-?end(?=\s)/g, " ");
 
   // Origine puis destination
   const anywhereWords = /\s(partout|n'importe ou|nimporte ou|destination libre|peu importe)(?=\s)/.test(t);
@@ -78,7 +118,9 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   const clean = (v?: string, article = false) => { const w = (v || "").replace(/\s+(?:s'il|svp).*$/, "").trim(); return article ? w.replace(/^(?:l'|la |le |les |en |au |aux )/, "") : w; };
   const stopAhead = `(?=\\s+(?:${STOP})(?:\\s|'|$)|\\s*$)`;
   let origin = "";
-  const o = t.match(new RegExp(`\\s(?:depuis|au depart de|partant de|de)\\s+(.+?)${stopAhead}`));
+  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|partant de|de)\\s+(.+?)${stopAhead}`));
+  // « de » seul n'est un départ que s'il ouvre la phrase (« un vol de Nice… »), pas dans « Rio de Janeiro ».
+  if (o && /^\s(?:de)\s/.test(o[0]) && trimNoise(t.slice(0, o.index)).length > 0) o = null;
   if (o) { origin = clean(o[1]); t = t.replace(o[0], " "); }
   let destination = "";
   const d = t.match(new RegExp(`\\s(?:vers|pour|direction|a destination de|a|au|aux|en|dans)\\s+(.+?)${stopAhead}`));
@@ -88,8 +130,8 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
 
   // « Paris vers Londres », « Paris > Londres », « Paris-Londres » (sans « depuis »)
   if (!origin) {
-    const only = t.replace(NOISE, " ").replace(/\s+/g, " ").trim().match(/^(?:a|au|aux|en|vers|pour|dans|direction)\s+(.+)$/);
-    const lead = only ? "" : t.replace(NOISE, " ").replace(/\s+/g, " ").trim();
+    const only = trimNoise(t).match(/^(?:a|au|aux|en|vers|pour|dans|direction)\s+(.+)$/);
+    const lead = only ? "" : trimNoise(t);
     if (only && out) out.dest_only = clean(only[1], true);
     const arrow = lead.match(/^(.+?)\s*(?:->|=>|>|→|\s-\s|\svers\s|\spour\s|\sa\s|\sau\s|\sen\s|\sdirection\s)\s*(.+)$/);
     if (arrow) { origin = clean(arrow[1]); destination = clean(arrow[2], true); }
