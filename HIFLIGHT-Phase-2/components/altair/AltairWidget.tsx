@@ -108,12 +108,12 @@ export default function AltairWidget() {
   ];
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
-  async function run(x: Filters) {
+  async function run(x: Filters, originName?: string) {
     setOffers([]); setInfo(""); setSearched(true);
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination && !x.country) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote("");
-    lastSearch.current = { origin: x.origin, originName: originText.replace(/\s*\([A-Z]{3}\)$/, "") };
+    lastSearch.current = { origin: x.origin, originName: originName || originText.replace(/\s*\([A-Z]{3}\)$/, "") };
     const q = new URLSearchParams({ origin: x.origin, sort: "price" });
     if (!x.anywhere) { if (x.country) q.set("country", x.country); else q.set("destination", x.destination); }
     if (x.oneWay) q.set("oneWay", "true");
@@ -184,7 +184,7 @@ export default function AltairWidget() {
       setMode("champs"); setF({ ...next, anywhere: false });
       return setNote(`Je ne trouve pas la destination « ${understood.destination} ». Choisis-la dans la liste ci-dessous.`);
     }
-    await run(next);
+    await run(next, from.name);
   }
 
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
@@ -255,7 +255,7 @@ export default function AltairWidget() {
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
-          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>

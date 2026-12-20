@@ -126,7 +126,7 @@ export async function searchFlights(input: Search, source: string) {
 
   let info = "";
   if (usedIndex > 0) {
-    if (input.date) info = usedIndex === 1 ? `Pas de prix pour le ${dayName(input.date)} : voici les dates les plus proches en ${monthName(input.date.slice(0, 7))}.` : `Pas de prix connu autour du ${dayName(input.date)} : voici les prochaines dates les moins chères.`;
+    if (input.date) info = usedIndex === 1 ? `Pas de prix pour le ${dayName(input.date)} : voici les dates les plus proches en ${monthName(input.date.slice(0, 7))}.` : `Pas de prix connu autour du ${dayName(input.date)} : voici les dates avec un prix les plus proches.`;
     else if (input.month) info = `Pas de prix connu en ${monthName(input.month)} : voici les prochaines dates les moins chères.`;
   }
 
@@ -153,7 +153,7 @@ export async function searchFlights(input: Search, source: string) {
   // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
   const overseas: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", ZSE: "La Réunion (Saint-Pierre)" };
   for (const code of Object.keys(overseas)) if (names.has(code) || offers.some((o) => o.destination === code)) names.set(code, overseas[code]);
-  return { offres: offers.map((o) => ({ ...o, ville: names.get(o.destination) || o.destination })), ...(info ? { info } : {}) };
+  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}) };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.
