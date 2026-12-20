@@ -53,8 +53,9 @@ export async function searchFlights(input: Search, source: string) {
   const origin = (input.origin || "").toUpperCase();
   const destinations = [...new Set([...(input.destinations || []), ...(input.destination ? [input.destination] : [])].map((d) => d.toUpperCase()))].slice(0, 8);
   if (!/^[A-Z]{3}$/.test(origin) || destinations.some((d) => !/^[A-Z]{3}$/.test(d))) return { error: "Code de ville invalide." };
-  if (input.month && !/^\d{4}-\d{2}$/.test(input.month)) return { error: "Mois invalide (AAAA-MM)." };
-  if (input.date && !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { error: "Date invalide (AAAA-MM-JJ)." };
+  if (input.month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(input.month)) return { error: "Mois invalide." };
+  const validDay = (iso: string) => { const t = Date.parse(`${iso}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === iso; };
+  if (input.date && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !validDay(input.date))) return { error: "Date invalide." };
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
   const country = /^[A-Za-z]{2}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
   const anywhere = destinations.length === 0;
@@ -121,7 +122,7 @@ export async function searchFlights(input: Search, source: string) {
     usedIndex = i;
   }
   if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.` };
-  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Proposer un autre mois ou assouplir les filtres." };
+  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres." };
 
   let info = "";
   if (usedIndex > 0) {
