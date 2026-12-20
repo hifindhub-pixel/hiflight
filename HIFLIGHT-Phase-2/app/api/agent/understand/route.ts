@@ -21,9 +21,13 @@ export async function POST(request: NextRequest) {
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
   const today = new Date().toISOString().slice(0, 10);
   // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
-  const extra: { rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
+  const extra: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
   const quick = parseSearch(text, today, extra);
   if (quick) return NextResponse.json(quick);
+  // Salutations et bavardage : pas la peine de réveiller l'IA.
+  if (/^\s*(?:bonjour|bonsoir|salut|coucou|hello|hey|merci|ca va|ça va|test|ok)\b[\s\S]{0,25}$/i.test(text) && !/vol|paris|depuis|vers/i.test(text)) return NextResponse.json({ error: "smalltalk" }, { status: 422 });
+  // Seule la destination est donnée (« aller à Rome ») : on garde la destination, le client demandera le départ.
+  if (extra.dest_only && extra.base) return NextResponse.json({ origin: "", destination: extra.dest_only.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), anywhere: false, ...extra.base });
   // Deux lieux côte à côte sans mot de liaison (« Toulouse Madrid direct », « Paris New York 15 janvier »).
   if (extra.rest && extra.base) {
     const words = extra.rest.replace(/-/g, " ").split(" ").filter(Boolean);

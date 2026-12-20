@@ -2,7 +2,7 @@
 // instantané, gratuit et précis. L'IA ne sert qu'en secours quand la phrase est inhabituelle.
 export type ParsedSearch = {
   origin: string; destination: string; anywhere: boolean;
-  month: string; date: string; stops: 0 | 1 | null; max_price: number | null; stay: string; weekend: boolean;
+  month: string; date: string; stops: 0 | 1 | null; max_price: number | null; stay: string; weekend: boolean; one_way?: boolean;
 };
 
 const MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
@@ -20,7 +20,7 @@ function upcoming(day: number, month: number, today: string, year?: number) {
 
 const STOP = "vers|pour|direction|destination|a|au|aux|en|le|la|les|l'|du|dans|avec|sans|direct|budget|pas|moins|max|maximum|depuis|week-end|weekend|semaine|semaines|\\d";
 
-const NOISE = /\b(?:je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|le|la|les|l'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|ou|et|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|\d+)\b/g;
+const NOISE = /\b(?:je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|le|la|les|l'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|\d+)\b/g;
 
 /** Date ou mois cités dans une phrase (sert aussi quand l'IA a compris le reste). */
 export function extractWhen(input: string, today = new Date().toISOString().slice(0, 10)) {
@@ -28,7 +28,7 @@ export function extractWhen(input: string, today = new Date().toISOString().slic
   return r ? { date: r.date, month: r.month } : { date: "", month: "" };
 }
 
-export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
+export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
   let t = ` ${norm(input)} `;
   let date = "", month = "";
 
@@ -58,12 +58,15 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
       t = t.replace(m[0], " ");
     }
   }
+  if (date && date < today) { date = ""; }
   if (date) month = date.slice(0, 7);
 
   // Budget, escales, séjour
   let max_price: number | null = null;
-  const price = t.match(/(\d{2,5})\s*(?:€|euros?|eur)\b/) || t.match(/(?:budget|max(?:imum)?|moins de|jusqu'a)\s*(?:de |d')?(\d{2,5})\b/);
+  const price = t.match(/(\d{2,5})\s*(?:€|(?:euros?|eur)\b)/) || t.match(/(?:budget|max(?:imum)?|moins de|jusqu'a)\s*(?:de |d')?(\d{2,5})\b/);
   if (price) { max_price = Number(price[1]); t = t.replace(price[0], " "); }
+  const oneWay = /\b(aller simple|simple aller|one way)\b/.test(t);
+  t = t.replace(/\b(aller simple|simple aller|one way|aller-retour|allers-retours|aller retour)\b/g, " ");
   const stops: 0 | 1 | null = /\b(direct|directs|sans escale|sans escales)\b/.test(t) ? 0 : /\b(une escale|1 escale)\b/.test(t) ? 1 : null;
   t = t.replace(/\b(sans escales?|directs?|une escale|1 escale)\b/g, " ");
   const weekend = /\b(week-?end|we)\b/.test(t) && /\b(partir|depart|vendredi|samedi|dimanche)\b/.test(t);
@@ -85,15 +88,19 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
 
   // « Paris vers Londres », « Paris > Londres », « Paris-Londres » (sans « depuis »)
   if (!origin) {
-    const lead = t.replace(NOISE, " ").replace(/\s+/g, " ").trim();
+    const only = t.replace(NOISE, " ").replace(/\s+/g, " ").trim().match(/^(?:a|au|aux|en|vers|pour|dans|direction)\s+(.+)$/);
+    const lead = only ? "" : t.replace(NOISE, " ").replace(/\s+/g, " ").trim();
+    if (only && out) out.dest_only = clean(only[1], true);
     const arrow = lead.match(/^(.+?)\s*(?:->|=>|>|→|\s-\s|\svers\s|\spour\s|\sa\s|\sau\s|\sen\s|\sdirection\s)\s*(.+)$/);
     if (arrow) { origin = clean(arrow[1]); destination = clean(arrow[2], true); }
-    if (out) { out.rest = lead; out.base = { month, date, stops, max_price, stay, weekend: weekend && !date }; }
+    if (out) { out.rest = lead; out.base = { month, date, stops, max_price, stay, weekend: weekend && !date, ...(oneWay ? { one_way: true } : {}) }; }
   }
   if (!origin || origin.length < 2) return null;
-  const pretty = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+  // Plusieurs destinations : « Londres et Rome », « Alger ou Oran », « Rome, Madrid » -> « Londres, Rome »
+  destination = destination.split(/\s+(?:et|ou)\s+|\s*,\s*/).map((x) => x.trim()).filter(Boolean).join(", ");
+  const pretty = (v: string) => v.replace(/(^|[\s',-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
   return {
     origin: pretty(origin), destination: pretty(destination), anywhere: !destination, month, date,
-    stops, max_price, stay, weekend: weekend && !date,
+    stops, max_price, stay, weekend: weekend && !date, ...(oneWay ? { one_way: true } : {}),
   };
 }
