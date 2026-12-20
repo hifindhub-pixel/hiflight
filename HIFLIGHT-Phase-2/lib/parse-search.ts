@@ -31,7 +31,17 @@ function simplify(t: string) {
     [/\s(?:j'habite|je vis|je suis|on habite|on est|nous sommes|je reside|habitant) (?:a|au|aux|en|sur|vers)\s/g, " depuis "],
     [/\s(?:et |puis )?(?:je|j'|on|nous|il|elle|mon \p{L}+|ma \p{L}+) ?(?:veux|veut|voudrais|voudrait|voulons|aimerais|aimerait|souhaite|souhaiterais|compte|vais|dois|doit) (?:aller|partir|me rendre|voyager|rentrer|retourner|m'envoler|un vol|un billet|prendre un vol|prendre l'avion)? ?(?:a|au|aux|en|pour|vers|sur|direction)\s/gu, " vers "],
     [/\s(?:un |une |d'un |l')?(?:hotel|hebergement|logement|chambre|airbnb)(?=\s)/g, " vol "],
-    [/\spour les vacances(?: scolaires)?(?=\s)/g, " "], [/\spendant les vacances(?=\s)/g, " "],
+    [/\s(?:pour|pendant) les vacances(?: scolaires)?(?! d)(?=\s)/g, " "],
+    // Phrases d'intention : « je voudrais partir de Bordeaux pour aller à Oran », « on veut aller de Lille à… »
+    [/\s(?:(?:je|on|nous|il|elle) (?:veux|veut|voudrais|voudrait|voulons|aimerais|souhaite|souhaiterais|dois|vais|compte) )?(?:partir|decoller|m'envoler|s'envoler|voyager|aller|prendre l'avion) (?:de|d'|depuis)\s*/g, " depuis "],
+    [/\s(?:pour |et |puis )?(?:aller|partir|voyager|me rendre|nous rendre|m'envoler|s'envoler|atterrir) (?:a|au|aux|en|vers|pour|sur)\s/g, " vers "],
+    // Questions et précisions sans effet sur la recherche
+    [/^\s*(?:est-ce qu'il y a|est ce qu'il y a|est-ce qu'il existe|il y a|y a-t-il|y'a|ya|existe-t-il|auriez-vous|avez-vous|as-tu|t'as) /, " "],
+    [/^\s*pour (?:mes|ma|mon|nos|notre|leur|leurs|un|une) \p{L}+(?: et (?:mes|ma|mon|moi|\p{L}+))?(?=\s)/u, " "],
+    [/\s(?:pour|avec) (?:\d{1,2}|deux|trois|quatre|cinq|six) (?:personnes?|adultes?|enfants?|passagers?|voyageurs?)(?: et (?:\d{1,2}|un|une|deux|trois) (?:enfants?|bebes?))?(?=\s)/g, " "],
+    [/\s(?:avec |et )?(?:un |une |mon |ma |mes )?(?:bebes?|enfants?|nourrissons?|bambins?)(?=\s)/g, " "],
+    [/\s(?:\+\s?|avec |et )?(?:une |un |des )?(?:bagages?|valises?)(?: en soute| cabine| en cabine)?(?=\s)/g, " "],
+    [/\s\+(?=\s)/g, " "], [/\s(?:en famille|entre amis|en couple|tout seul|toute seule|seul|seule)(?=\s)/g, " "],
     // Questions sur le prix
     [/^\s*(?:c'est |ca fait |ca coute )?combien (?:coute |coutent |ca coute |pour |est |c'est )?/, " "],
     [/^\s*(?:quel|quelle) (?:est|sont|serait) (?:le |les )?(?:prix|tarifs?|cout)(?: (?:d'|de |du |pour ))?/, " "],
@@ -55,7 +65,7 @@ function upcoming(day: number, month: number, today: string, year?: number) {
 
 const STOP = "vers|pour|direction|destination|a|au|aux|en|le|la|les|l'|du|dans|avec|sans|direct|budget|pas|moins|max|maximum|depuis|week-end|weekend|semaine|semaines|\\d";
 
-const NOISE_WORDS = "le prix|le moins cher possible|moins cher possible|possible|uniquement|seulement|combien|svp|stp|s'il te plait|s'il vous plait|pour moi|please|i|want|wanna|need|fly|flight|flights|ticket|tickets|cheap|cheapest|looking|find|please|book|quiero|busco|vuelo|vuelos|barato|je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|au depart de|a destination de|depart|destination|\d+";
+const NOISE_WORDS = "le meilleur prix|meilleurs? prix|meilleurs? tarifs?|tarifs?|prix|les moins chers|moins chers|le prix|le moins cher possible|moins cher possible|possible|uniquement|seulement|combien|svp|stp|s'il te plait|s'il vous plait|pour moi|please|i|want|wanna|need|fly|flight|flights|ticket|tickets|cheap|cheapest|looking|find|please|book|quiero|busco|vuelo|vuelos|barato|je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|au depart de|a destination de|depart|destination|\d+";
 const NOISE = new RegExp(`(?<![\\p{L}\\d-])(?:${NOISE_WORDS})(?![\\p{L}\\d-])`, "gu");
 /** Retire les mots de remplissage au début et à la fin seulement (« Rio de Janeiro » et « La Rochelle » restent intacts). */
 const trimNoise = (v: string) => {
@@ -161,6 +171,8 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
       const m = t.match(re);
       if (!m) continue;
       let y = Number(today.slice(0, 4));
+      const cur = Number(today.slice(5, 7));
+      if (mo === 2 && (cur === 12 || cur === 1)) { month = today.slice(0, 7); t = t.replace(m[0], " "); break; }
       if (`${y}-${pad(mo)}` < today.slice(0, 7)) y += 1;
       month = `${y}-${pad(mo)}`;
       t = t.replace(m[0], " ");
@@ -205,7 +217,8 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   const clean = (v?: string, article = false) => { const w = (v || "").replace(/\s+(?:s'il|svp).*$/, "").trim(); return article ? w.replace(/^(?:l'|la |le |les |en |au |aux )/, "") : w; };
   const stopAhead = `(?=\\s+(?:${STOP})(?:\\s|'|$)|\\s*$)`;
   let origin = "";
-  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|partant de|de)\\s+(.+?)${stopAhead}`));
+  const originStop = `(?=\\s+(?:${STOP}|et|puis|mais|car|je|j'|on|nous|ou)(?:\\s|'|$)|\\s*$)`;
+  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|partant de|de)\\s+(.+?)${originStop}`));
   // « de » seul n'est un départ que s'il ouvre la phrase (« un vol de Nice… »), pas dans « Rio de Janeiro ».
   if (o && /^\s(?:de)\s/.test(o[0]) && trimNoise(t.slice(0, o.index)).length > 0) o = null;
   if (o) { origin = clean(o[1]); t = t.replace(o[0], " "); }
