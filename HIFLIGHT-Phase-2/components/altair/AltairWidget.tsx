@@ -141,7 +141,13 @@ export default function AltairWidget() {
     try {
       const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       if (response.ok) understood = await response.json();
-      else if (response.status === 422) { setBusy(false); return setNote("Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."); }
+      else if (response.status === 422) {
+        const kind = ((await response.json().catch(() => ({}))) as { error?: string }).error;
+        setBusy(false);
+        return setNote(kind === "smalltalk"
+          ? "Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."
+          : "Je n'ai reconnu aucune ville dans ta phrase. Essaie par exemple : « Paris Alger en mars » ou « Lyon vers Rome direct ».");
+      }
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* retour aux champs */ }
     if (!understood) {
