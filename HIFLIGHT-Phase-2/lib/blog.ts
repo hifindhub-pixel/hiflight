@@ -348,6 +348,9 @@ export const blogPosts: BlogPost[] = [
       "paris-londres",
       "lyon-barcelone"
     ],
+    "relatedPosts": [
+      "vol-algerie-ete-quand-reserver"
+    ],
     "faq": [
       {
         "question": "Y a-t-il un jour de la semaine où réserver est moins cher ?",
