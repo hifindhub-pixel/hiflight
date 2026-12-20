@@ -153,3 +153,5 @@
 .relax:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 .offerWrap { animation: rise .32s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .offerWrap { animation: none; } }
+
+.info { margin: 0; padding: 10px 14px; border-radius: 14px; color: var(--navy); background: #eaf2ff; border: 1px solid #c9dcf7; font-size: 14px; line-height: 1.4; }

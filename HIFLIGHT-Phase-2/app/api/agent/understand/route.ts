@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { allowed } from "@/lib/flight-agent";
+import { parseSearch } from "@/lib/parse-search";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
@@ -17,6 +18,9 @@ export async function POST(request: NextRequest) {
   try { text = clean(((await request.json()) as { text?: string }).text, 240); } catch { /* corps invalide */ }
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
   const today = new Date().toISOString().slice(0, 10);
+  // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
+  const quick = parseSearch(text, today);
+  if (quick) return NextResponse.json(quick);
   try {
     const ai = (getCloudflareContext().env as unknown as { AI?: AI }).AI;
     if (!ai) throw new Error("no-ai");
@@ -46,6 +50,7 @@ export async function POST(request: NextRequest) {
       destination,
       anywhere: !destination || parsed.anywhere === true,
       month,
+      date: "",
       stops: parsed.stops === 0 || parsed.stops === 1 ? parsed.stops : null,
       max_price: price > 0 && price <= 10000 ? Math.round(price) : null,
       stay,

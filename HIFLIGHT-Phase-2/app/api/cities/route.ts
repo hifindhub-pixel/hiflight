@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { countryName, norm, suggestCities } from "@/lib/places";
 
 type TravelpayoutsPlace = {
   id?: string;
@@ -29,7 +30,7 @@ type TravelpayoutsCity = {
 };
 
 function normalize(value = "") {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr-FR").trim();
+  return norm(value);
 }
 
 function relevance(place: TravelpayoutsPlace, query: string) {
@@ -75,17 +76,25 @@ export async function GET(request: NextRequest) {
         cityNames: new Map(cities.filter((city) => city.code && city.name).map((city) => [city.code!, city.name_translations?.fr || city.name || city.name_translations?.en || city.code!])),
       }))
       : Promise.resolve({ airports: [], cityNames: new Map<string, string>() });
-    const response = await fetch(`https://autocomplete.travelpayouts.com/places2?${params}`, {
-      next: { revalidate: 86400 },
-      signal: AbortSignal.timeout(6000),
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) throw new Error(`Travelpayouts autocomplete ${response.status}`);
-
-    const places = (await response.json()) as TravelpayoutsPlace[];
+    // L'autocomplete peut être en panne ou ignorer une orthographe : notre liste locale (fr, anglais, surnoms, fautes) prend le relais.
+    const [places, local] = await Promise.all([
+      fetch(`https://autocomplete.travelpayouts.com/places2?${params}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(6000), headers: { Accept: "application/json" } })
+        .then((response) => (response.ok ? (response.json() as Promise<TravelpayoutsPlace[]>) : []))
+        .catch(() => [] as TravelpayoutsPlace[]),
+      suggestCities(query, 6).catch(() => []),
+    ]);
     const relevantPlaces = places
       .filter((place) => relevance(place, query) < 99)
       .sort((left, right) => relevance(left, query) - relevance(right, query));
+    const have = new Set(relevantPlaces.filter((p) => p.type === "city").map((p) => p.code));
+    const extras: TravelpayoutsPlace[] = [];
+    for (const city of local) {
+      if (have.has(city.code)) continue;
+      extras.push({ id: `local-${city.code}`, type: "city", code: city.code, name: city.name, country_code: city.countryCode, country_name: await countryName(city.countryCode), coordinates: { lat: city.lat, lon: city.lon } });
+    }
+    // Un nom connu sous une autre écriture (Médine/Medina, Londres/London) passe avant des résultats approximatifs.
+    if (extras.length) relevantPlaces.splice(relevantPlaces.length ? Math.min(1, relevantPlaces.length) : 0, 0, ...extras.slice(0, relevantPlaces.length ? 3 : 6));
+    if (!relevantPlaces.length && !places.length && !local.length) throw new Error("Aucun service de villes disponible");
 
     if (mode === "flight") {
       const primaryCity = relevantPlaces.find((place) => place.type === "city" && place.name && place.country_name && place.code);
