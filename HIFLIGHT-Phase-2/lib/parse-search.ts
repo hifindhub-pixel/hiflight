@@ -6,8 +6,43 @@ export type ParsedSearch = {
 };
 
 const MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
-const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`]/g, "'").replace(/[,;!?:]/g, " ").replace(/\s+/g, " ").trim();
+const norm = (v: string) => v
+  .replace(/<[^>]*>/g, " ")
+  .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ")
+  // « Alger, Oran ou Constantine » : la virgule d'une liste devient « et » pour garder chaque destination
+  .replace(/,\s*(?=[^,]+?\s(?:ou|et)\s)/g, " et ")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`´]/g, "'")
+  .replace(/\ba\/r\b/g, " aller-retour ").replace(/(?<=\p{L})\/(?=\p{L})/gu, " ")
+  .replace(/\.(?!\d)/g, " ").replace(/[,;!?:()"«»\[\]{}*_|]/g, " ").replace(/\s+/g, " ").trim();
 const pad = (n: number) => String(n).padStart(2, "0");
+const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const NUMBERS: Record<string, number> = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, quinze: 15, vingt: 20 };
+/** Formes courtes et tournures courantes ramenées à une forme simple avant la lecture. */
+function simplify(t: string) {
+  const sub: [RegExp, string][] = [
+    // Mois abrégés (« 27 dec », « en janv »)
+    [/(?<=\s(?:\d{1,2}(?:er)?|en|fin|debut|mi|mi-))\s+(janv|janvi|fevr?|avr|juil|sept?|oct|nov|dec|decem)(?=\s)/g, " $1"],
+    // Noms composés qui contiennent un mot de liaison
+    [/\spointe a pitre\s/g, " pointe-a-pitre "], [/\sport au prince\s/g, " port-au-prince "], [/\saix en provence\s/g, " aix-en-provence "],
+    [/\sapres demain\s/g, " apres-demain "], [/\saujourd hui\s/g, " aujourd'hui "],
+    // Départ et destination en phrase
+    [/\s(?:je|on|nous) (?:pars|part|partons|partirai|partirais|decolle) (?:de|d'|depuis)\s*/g, " depuis "],
+    [/\s(?:j'habite|je vis|je suis|on habite|on est|nous sommes|je reside|habitant) (?:a|au|aux|en|sur|vers)\s/g, " depuis "],
+    [/\s(?:et |puis )?(?:je|j'|on|nous|il|elle|mon \p{L}+|ma \p{L}+) ?(?:veux|veut|voudrais|voudrait|voulons|aimerais|aimerait|souhaite|souhaiterais|compte|vais|dois|doit) (?:aller|partir|me rendre|voyager|rentrer|retourner|m'envoler|un vol|un billet|prendre un vol|prendre l'avion)? ?(?:a|au|aux|en|pour|vers|sur|direction)\s/gu, " vers "],
+    [/\s(?:un |une |d'un |l')?(?:hotel|hebergement|logement|chambre|airbnb)(?=\s)/g, " vol "],
+    [/\spour les vacances(?: scolaires)?(?=\s)/g, " "], [/\spendant les vacances(?=\s)/g, " "],
+    // Questions sur le prix
+    [/^\s*(?:c'est |ca fait |ca coute )?combien (?:coute |coutent |ca coute |pour |est |c'est )?/, " "],
+    [/^\s*(?:quel|quelle) (?:est|sont|serait) (?:le |les )?(?:prix|tarifs?|cout)(?: (?:d'|de |du |pour ))?/, " "],
+    [/^\s*(?:tu |vous )?(?:peux|peut|pouvez|pourrais|pourriez) (?:tu |vous )?(?:me |m')?(?:trouver|chercher|donner|dire|proposer|montrer)\s/, " "],
+    [/\s(?:j'?veux|jveux|j'voudrais|chui|jsuis)\s/g, " je veux "],
+  ];
+  for (const [re, to] of sub) t = t.replace(re, to);
+  const fullMonth: Record<string, string> = { janv: "janvier", janvi: "janvier", fev: "fevrier", fevr: "fevrier", avr: "avril", juil: "juillet", sep: "septembre", sept: "septembre", oct: "octobre", nov: "novembre", dec: "decembre", decem: "decembre" };
+  t = t.replace(/(?<=\s(?:\d{1,2}(?:er)?|en|fin|debut|mi|mi-) )(janv|janvi|fevr?|avr|juil|sept?|oct|nov|dec|decem)(?=\s)/g, (m) => fullMonth[m] || m);
+  return t;
+}
 
 /** Année du prochain jour/mois à venir (un 27 décembre déjà passé devient celui de l'an prochain). */
 function upcoming(day: number, month: number, today: string, year?: number) {
@@ -20,7 +55,7 @@ function upcoming(day: number, month: number, today: string, year?: number) {
 
 const STOP = "vers|pour|direction|destination|a|au|aux|en|le|la|les|l'|du|dans|avec|sans|direct|budget|pas|moins|max|maximum|depuis|week-end|weekend|semaine|semaines|\\d";
 
-const NOISE_WORDS = "i|want|wanna|need|fly|flight|flights|ticket|tickets|cheap|cheapest|looking|find|please|book|quiero|busco|vuelo|vuelos|barato|je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|au depart de|a destination de|depart|destination|\d+";
+const NOISE_WORDS = "le prix|le moins cher possible|moins cher possible|possible|uniquement|seulement|combien|svp|stp|s'il te plait|s'il vous plait|pour moi|please|i|want|wanna|need|fly|flight|flights|ticket|tickets|cheap|cheapest|looking|find|please|book|quiero|busco|vuelo|vuelos|barato|je|j'|tu|on|veux|voudrais|voudrait|souhaite|aimerais|cherche|chercher|recherche|rechercher|trouve|trouver|donne|moi|me|un|une|des|du|de|d'|vol|vols|billet|billets|avion|avions|partir|aller|voyager|voyage|pas cher|pas chers|moins cher|le moins cher|svp|stp|s'il te plait|s'il vous plait|merci|bonjour|salut|hello|avec|budget|cet|cette|ce|mon|ma|mes|ete|hiver|semaines?|week-?ends?|euros?|eur|simple|retour|aller-retour|allers-retours|a\/r|ar|au depart de|a destination de|depart|destination|\d+";
 const NOISE = new RegExp(`(?<![\\p{L}\\d-])(?:${NOISE_WORDS})(?![\\p{L}\\d-])`, "gu");
 /** Retire les mots de remplissage au début et à la fin seulement (« Rio de Janeiro » et « La Rochelle » restent intacts). */
 const trimNoise = (v: string) => {
@@ -54,7 +89,7 @@ function toFrench(input: string) {
     [/\b(?:under|below|less than|menos de|hasta un maximo de)\s+(?=\d)/g, "moins de "], [/\b(?:dollars?|usd)\b/g, "euros"],
     [/\b(?:in|en)\s+(?=(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b)/g, "en "],
     [/\b(?:one way|solo ida|only outbound)\b/g, "aller simple"], [/\b(?:round trip|ida y vuelta)\b/g, "aller-retour"],
-    [/\b(?:weeks?|semanas?)\b/g, "semaines"], [/\b(?:a week|una semana)\b/g, "une semaine"],
+    [/\b(?:a week|una semana)(?![\p{L}-])/gu, "une semaine"], [/(?<![\p{L}-])(?:weeks?|semanas?)(?![\p{L}-])/gu, "semaines"],
   ];
   for (const [re, to] of map) t = t.replace(re, to);
   // Phrase anglaise : on retire les mots de remplissage qui gêneraient la lecture (« a cheap flight », « on March 3 »).
@@ -65,7 +100,7 @@ function toFrench(input: string) {
 }
 
 export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
-  let t = ` ${toFrench(norm(input))} `;
+  let t = simplify(` ${toFrench(norm(input))} `);
   let date = "", month = "";
 
   // Date précise : « le 27 décembre », « 27/12 », « 27/12/2026 », « demain »
@@ -78,13 +113,61 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
     const y = slash[3] ? (slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])) : undefined;
     date = upcoming(Number(slash[1]), Number(slash[2]), today, y);
     t = t.replace(slash[0], " ");
-  } else if (/\sapres-demain\s/.test(t) || /\sdemain\s/.test(t)) {
-    const after = /\sapres-demain\s/.test(t);
-    const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + (after ? 2 : 1));
-    date = d.toISOString().slice(0, 10);
-    t = t.replace(/\s(?:apres-demain|demain)\s/, " ");
+  } else if (/\s(?:apres-demain|demain|aujourd'hui|ce soir|ce matin|cet aprem|cet apres-midi)\s/.test(t)) {
+    const w = t.match(/\s(apres-demain|demain|aujourd'hui|ce soir|ce matin|cet aprem|cet apres-midi)\s/)![1];
+    date = addDays(today, w === "apres-demain" ? 2 : w === "demain" ? 1 : 0);
+    t = t.replace(/\s(?:apres-demain|demain|aujourd'hui|ce soir|ce matin|cet aprem|cet apres-midi)\s/, " ");
+  } else if (/\sdans (\d{1,2}|un|une|deux|trois|quatre|cinq|six|dix|quinze) (jours?|semaines?)(?=\s)/.test(t)) {
+    const m = t.match(/\sdans (\d{1,2}|un|une|deux|trois|quatre|cinq|six|dix|quinze) (jours?|semaines?)(?=\s)/)!;
+    const n = Number(m[1]) || NUMBERS[m[1]] || 1;
+    date = addDays(today, m[2].startsWith("semaine") ? n * 7 : n);
+    t = t.replace(m[0], " ");
+  } else if (/\s(?:la |)semaine prochaine(?=\s)/.test(t)) {
+    const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
+    date = addDays(today, ((8 - dow) % 7) || 7);
+    t = t.replace(/\s(?:la |)semaine prochaine(?=\s)/, " ");
+  } else if (new RegExp(`\\s(?:ce |cette |le |la |)(${WEEKDAYS.join("|")})( prochain| prochaine| qui vient)?(?=\\s)`).test(t) && !/week-?end/.test(t)) {
+    const m = t.match(new RegExp(`\\s(?:ce |cette |le |la |)(${WEEKDAYS.join("|")})( prochain| prochaine| qui vient)?(?=\\s)`))!;
+    const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
+    date = addDays(today, ((WEEKDAYS.indexOf(m[1]) - dow + 7) % 7) || 7);
+    t = t.replace(m[0], " ");
+  } else if (/\s(?:a |pour |le jour de |)(?:noel|reveillon de noel|25 decembre)(?=\s)/.test(t) && !/vacances de noel/.test(t)) {
+    date = upcoming(24, 12, today);
+    t = t.replace(/\s(?:a |pour |le jour de |)(?:noel|reveillon de noel)(?=\s)/, " ");
+  } else if (/\s(?:(?:pour|a|au|le|du) )*(?:nouvel an|jour de l'an|reveillon|saint-sylvestre|saint sylvestre)(?=\s)/.test(t)) {
+    date = upcoming(30, 12, today);
+    t = t.replace(/\s(?:(?:pour|a|au|le|du) )*(?:nouvel an|jour de l'an|reveillon|saint-sylvestre|saint sylvestre)(?=\s)/, " ");
+  } else if (/\s(?:le|du|ce) (\d{1,2})(?:er)?(?=\s)(?! (?:\d|€|euros?|eur|jours?|nuits?|semaines?|mois|ans?|personnes?|adultes?|enfants?)(?:\s|$))/.test(t)) {
+    const m = t.match(/\s(?:le|du|ce) (\d{1,2})(?:er)?(?=\s)(?! (?:\d|€|euros?|eur|jours?|nuits?|semaines?|mois|ans?|personnes?|adultes?|enfants?)(?:\s|$))/)!;
+    const day = Number(m[1]);
+    if (day >= 1 && day <= 31) {
+      let y = Number(today.slice(0, 4)), mo = Number(today.slice(5, 7));
+      let iso = `${y}-${pad(mo)}-${pad(day)}`;
+      if (iso < today || new Date(`${iso}T12:00:00Z`).getUTCDate() !== day) { mo += 1; if (mo > 12) { mo = 1; y += 1; } iso = `${y}-${pad(mo)}-${pad(day)}`; }
+      if (new Date(`${iso}T12:00:00Z`).getUTCDate() === day) { date = iso; t = t.replace(m[0], " "); }
+    }
   }
+  // Mots de temps passés ou vagues : ignorés
+  t = t.replace(/\s(?:hier|avant-hier)(?=\s)/g, " ");
   if (!date) {
+    const seasons: [RegExp, number][] = [
+      [/\s(?:pendant |pour |a )?(?:les )?vacances de noel(?=\s)/, 12], [/\s(?:pendant |pour |a )?(?:les )?vacances de la toussaint(?=\s)|\s(?:a la )?toussaint(?=\s)/, 10],
+      [/\s(?:pendant |pour |a )?(?:les )?vacances de (?:printemps|paques)(?=\s)|\s(?:a |pour )?paques(?=\s)|\s(?:au |ce |cet )?printemps(?: prochain)?(?=\s)/, 4],
+      [/\s(?:pendant |pour )?(?:les )?vacances d'hiver(?=\s)|\s(?:en |cet |l')?hiver(?: prochain)?(?=\s)/, 2],
+      [/\s(?:pendant |pour )?(?:les )?(?:vacances d'ete|grandes vacances)(?=\s)|\s(?:en |cet |l')?ete(?: prochain)?(?=\s)/, 7],
+      [/\s(?:en |cet |l')?automne(?: prochain)?(?=\s)/, 10],
+    ];
+    for (const [re, mo] of seasons) {
+      const m = t.match(re);
+      if (!m) continue;
+      let y = Number(today.slice(0, 4));
+      if (`${y}-${pad(mo)}` < today.slice(0, 7)) y += 1;
+      month = `${y}-${pad(mo)}`;
+      t = t.replace(m[0], " ");
+      break;
+    }
+  }
+  if (!date && !month) {
     const m = t.match(new RegExp(`\\s(?:en |au mois de |mois de |courant |fin |debut )?(${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
     if (m) {
       const idx = MONTHS.indexOf(m[1]) + 1;
@@ -100,15 +183,19 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   // Budget, escales, séjour
   let max_price: number | null = null;
   const PRE = "(?:(?:pas plus de|a moins de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?(?: de)?|jusqu'a|environ)\\s*)?";
-  const price = t.match(new RegExp(`${PRE}(\\d{2,5})\\s*(?:€|(?:euros?|eur)\\b)`)) || t.match(new RegExp(`(?:pas plus de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?|jusqu'a)\\s*(?:de |d')?(\\d{2,5})\\b`));
+  const price = t.match(new RegExp(`${PRE}(\\d{2,5})\\s*(?:€|(?:euros?|eur|balles|e)\\b)(?:\\s*(?:max(?:imum)?|maxi|grand max|pas plus|tout compris|par personne|aller-retour)\\b)?`)) || t.match(new RegExp(`(?:pas plus de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?|jusqu'a)\\s*(?:de |d')?(\\d{2,5})\\b`));
   if (price) { max_price = Number(price[1]); t = t.replace(price[0], " "); }
-  const oneWay = /\b(aller simple|simple aller|one way)\b/.test(t);
-  t = t.replace(/\b(aller simple|simple aller|one way|aller-retour|allers-retours|aller retour)\b/g, " ");
-  const stops: 0 | 1 | null = /\b(direct|directs|sans escale|sans escales)\b/.test(t) ? 0 : /\b(une escale|1 escale)\b/.test(t) ? 1 : null;
-  t = t.replace(/\b(sans escales?|directs?|une escale|1 escale)\b/g, " ");
-  const weekend = /\b(week-?end|we)\b/.test(t) && /\b(partir|depart|vendredi|samedi|dimanche)\b/.test(t);
+  const OW = /(?<![\p{L}-])(aller[ -]simple|simple aller|one way|juste l'aller|juste un aller|aller seulement|aller uniquement|seulement l'aller|uniquement l'aller|sans retour|pas de retour|billet simple)(?![\p{L}-])/u;
+  const oneWay = OW.test(t);
+  t = t.replace(new RegExp(OW.source, "gu"), " ").replace(/(?<![\p{L}-])(aller-retour|allers-retours|aller retour|avec retour)(?![\p{L}-])/gu, " ");
+  const stops: 0 | 1 | null = /\b(direct|directs|directe|directes|sans escales?|non-stop)\b/.test(t) ? 0 : /\b(une escale|1 escale|une seule escale|escale max|max une escale|max 1 escale|maximum une escale)\b/.test(t) ? 1 : null;
+  t = t.replace(/\s(?:(?:en |un |vol )?(?:vols? )?(?:directs?|directes?|non-stop)|sans escales?|(?:max(?:imum)? )?(?:une seule|une|1) escales?(?: max(?:imum)?| au plus| maxi)?)(?: uniquement| seulement| svp)?(?=\s)/g, " ");
+  const weekend = (/\b(week-?end|we)\b/.test(t) && /\b(partir|depart|vendredi|samedi|dimanche)\b/.test(t)) || /\s(?:ce|cette|le|un|le prochain) week-?end(?: prochain)?(?=\s)/.test(t);
   const stayRe = /\b(?:(?:1|une|2|deux) )?semaines?\b/;
-  const stay = /\b(2|deux) semaines\b/.test(t) ? "8-15" : /\b(1 |une )?semaine\b/.test(t) ? "4-7" : /\bweek-?end\b/.test(t) && !date ? "1-3" : "";
+  const days = t.match(/\s(?:pour |de |sur |pendant )?(\d{1,2}|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|vingt) (?:jours?|nuits?)(?=\s)/);
+  const nDays = days ? Number(days[1]) || NUMBERS[days[1]] || 0 : 0;
+  if (days) t = t.replace(days[0], " ");
+  const stay = nDays >= 2 && nDays <= 60 ? `${Math.max(1, nDays - 2)}-${nDays + 1}` : /\b(2|deux) semaines\b/.test(t) ? "8-15" : /\b(3|trois) semaines\b/.test(t) ? "15-22" : /\b(1 |une )?semaine\b/.test(t) ? "4-7" : /\bweek-?end\b/.test(t) && !date ? "1-3" : "";
 
   t = t.replace(/\s(?:pour |de |d')?(?:(?:1|une|2|deux|trois|3) )?semaines?(?=\s)/g, " ").replace(/\s(?:un |le )?week-?end(?=\s)/g, " ");
 

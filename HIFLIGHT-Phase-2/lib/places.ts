@@ -18,6 +18,13 @@ export const stripArticle = (key: string) => key.replace(/^(?:l'|le |la |les |el
 
 // Surnoms et écritures que les listes officielles ne couvrent pas. « city: » = code ville, « pays: » = code pays.
 const ALIASES: Record<string, string> = {
+  // Îles et régions touristiques citées comme une ville, et homonymes étrangers à écarter (Montpelier aux États-Unis…)
+  "bali": "city:DPS", "ile de bali": "city:DPS", "montpelier": "city:MPL", "marseilles": "city:MRS", "lyons": "city:LYS",
+  "zanzibar": "city:ZNZ", "seychelles": "city:SEZ", "maurice": "city:MRU", "ile maurice": "city:MRU", "sicile": "city:PMO", "sardaigne": "city:CAG",
+  "crete": "city:HER", "baleares": "city:PMI", "canaries": "city:TFS", "iles canaries": "city:TFS",
+  "tenerif": "city:TFS", "gran canaria": "city:LPA", "grande canarie": "city:LPA", "madere": "city:FNC", "acores": "city:PDL",
+  "sharm el sheikh": "city:SSH", "charm el cheikh": "city:SSH", "santorin": "city:JTR", "santorini": "city:JTR",
+  "mykonos": "city:JMK", "corfou": "city:CFU", "rhodes": "city:RHO", "zante": "city:ZTH", "zakynthos": "city:ZTH", "phuket": "city:HKT", "maldives": "city:MLE",
   "la mecque": "city:JED", "mecque": "city:JED", "mecca": "city:JED", "makkah": "city:JED", "medine": "city:MED", "madinah": "city:MED", "al madinah": "city:MED", "medina": "city:MED",
   "constantinople": "city:IST", "algiers": "city:ALG", "el djazair": "city:ALG", "alger": "city:ALG", "caire": "city:CAI", "le caire": "city:CAI", "cairo": "city:CAI", "el cairo": "city:CAI",
   "pekin": "city:BJS", "beijing": "city:BJS", "moscou": "city:MOW", "moscow": "city:MOW", "saint petersbourg": "city:LED", "st petersbourg": "city:LED",
@@ -115,7 +122,7 @@ const curated = new Set(airportCities.map((c) => c.code));
 const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2);
 
 /** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
-export async function matchPlace(query: string, opts: { strictCity?: boolean } = {}): Promise<PlaceMatch | null> {
+export async function matchPlace(query: string, opts: { strictCity?: boolean; exact?: boolean } = {}): Promise<PlaceMatch | null> {
   const key = norm(query);
   if (key.length < 2) return null;
   const idx = await getIndex();
@@ -143,6 +150,13 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean } =
     if (exact?.length) return { kind: "city", city: bestCity(exact) };
   }
 
+  if (opts.exact) return null;
+  // Trois lettres qui forment un code ville ou aéroport (« ORN », « CDG ») : le code passe avant les débuts de noms.
+  if (/^[a-z]{3}$/.test(key)) {
+    const up = key.toUpperCase();
+    const coded = idx.byCode.get(up) || idx.byCode.get(idx.airportCity.get(up) || "");
+    if (coded?.flightable) return { kind: "city", city: coded };
+  }
   // 2. Début de nom : « marrak » → Marrakech, « new yo » → New York
   if (bare.length >= 3) {
     const starts: CityEntry[] = [];
