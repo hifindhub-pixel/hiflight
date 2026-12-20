@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { allowed } from "@/lib/flight-agent";
-import { parseSearch } from "@/lib/parse-search";
+import { extractWhen, parseSearch, type ParsedSearch } from "@/lib/parse-search";
+import { matchPlace } from "@/lib/places";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
@@ -13,14 +14,35 @@ type AI = { run: (model: string, input: unknown) => Promise<AIResult> };
 const clean = (value: unknown, max = 60) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 export async function POST(request: NextRequest) {
-  if (!allowed(`ai:${request.headers.get("cf-connecting-ip") || "local"}`, 6)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+  const ip = request.headers.get("cf-connecting-ip") || "local";
+  if (!allowed(`u:${ip}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   let text = "";
   try { text = clean(((await request.json()) as { text?: string }).text, 240); } catch { /* corps invalide */ }
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
   const today = new Date().toISOString().slice(0, 10);
   // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
-  const quick = parseSearch(text, today);
+  const extra: { rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
+  const quick = parseSearch(text, today, extra);
   if (quick) return NextResponse.json(quick);
+  // Deux lieux côte à côte sans mot de liaison (« Toulouse Madrid direct », « Paris New York 15 janvier »).
+  if (extra.rest && extra.base) {
+    const words = extra.rest.replace(/-/g, " ").split(" ").filter(Boolean);
+    for (let i = 1; i < words.length && words.length <= 6; i++) {
+      const left = words.slice(0, i).join(" "), right = words.slice(i).join(" ");
+      const [a, b] = await Promise.all([matchPlace(left, { strictCity: true }), matchPlace(right)]);
+      if (a && b) {
+        const pretty = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
+        return NextResponse.json({ origin: pretty(left), destination: pretty(right), anywhere: false, ...extra.base });
+      }
+    }
+    // Une seule ville citée : c'est le départ, destination libre (« Marseille demain »).
+    if (words.length >= 1 && words.length <= 3) {
+      const only = await matchPlace(extra.rest, { strictCity: true });
+      if (only) return NextResponse.json({ origin: extra.rest.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), destination: "", anywhere: true, ...extra.base });
+    }
+  }
+  // L'IA est plus lente et limitée : 6 demandes par minute et par visiteur.
+  if (!allowed(`ai:${ip}`, 6)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   try {
     const ai = (getCloudflareContext().env as unknown as { AI?: AI }).AI;
     if (!ai) throw new Error("no-ai");
@@ -45,12 +67,13 @@ export async function POST(request: NextRequest) {
     const price = Number(parsed.max_price);
     const stay = ["1-3", "4-7", "8-15"].includes(String(parsed.stay)) ? String(parsed.stay) : "";
     const destination = clean(parsed.destination);
+    const when = extractWhen(text, today);
     return NextResponse.json({
       origin: clean(parsed.origin),
       destination,
       anywhere: !destination || parsed.anywhere === true,
-      month,
-      date: "",
+      month: when.month || month,
+      date: when.date,
       stops: parsed.stops === 0 || parsed.stops === 1 ? parsed.stops : null,
       max_price: price > 0 && price <= 10000 ? Math.round(price) : null,
       stay,
