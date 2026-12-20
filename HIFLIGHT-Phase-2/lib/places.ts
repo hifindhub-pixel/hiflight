@@ -257,5 +257,10 @@ export async function suggestCities(query: string, limit = 8): Promise<CityEntry
   return scored.sort((a, b) => a.s - b.s || a.c.name.length - b.c.name.length).slice(0, limit).map((x) => x.c);
 }
 
+/** Nom affiché pour les villes d'Outre-mer et quelques noms trompeurs (« Saint Denis » → « La Réunion (Saint-Denis) »). */
+const DISPLAY: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", ZSE: "La Réunion (Saint-Pierre)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", PMI: "Palma de Majorque" };
+export const displayName = (code: string, name: string) => DISPLAY[code] || name.replace(/^Ville de /, "");
+export const isMajorCity = (code: string) => curated.has(code);
+
 export async function cityInfo(code: string) { return (await getIndex()).byCode.get(code); }
 export async function countryName(code: string) { return (await getIndex()).byCountry.get(code)?.name || code; }
