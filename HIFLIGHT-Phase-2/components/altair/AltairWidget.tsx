@@ -108,12 +108,12 @@ export default function AltairWidget() {
   ];
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
-  async function run(x: Filters) {
+  async function run(x: Filters, originName?: string) {
     setOffers([]); setInfo(""); setSearched(true);
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination && !x.country) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote("");
-    lastSearch.current = { origin: x.origin, originName: originText.replace(/\s*\([A-Z]{3}\)$/, "") };
+    lastSearch.current = { origin: x.origin, originName: originName || originText.replace(/\s*\([A-Z]{3}\)$/, "") };
     const q = new URLSearchParams({ origin: x.origin, sort: "price" });
     if (!x.anywhere) { if (x.country) q.set("country", x.country); else q.set("destination", x.destination); }
     if (x.oneWay) q.set("oneWay", "true");
@@ -141,7 +141,13 @@ export default function AltairWidget() {
     try {
       const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       if (response.ok) understood = await response.json();
-      else if (response.status === 422) { setBusy(false); return setNote("Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."); }
+      else if (response.status === 422) {
+        const kind = ((await response.json().catch(() => ({}))) as { error?: string }).error;
+        setBusy(false);
+        return setNote(kind === "smalltalk"
+          ? "Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."
+          : "Je n'ai reconnu aucune ville dans ta phrase. Essaie par exemple : « Paris Alger en mars » ou « Lyon vers Rome direct ».");
+      }
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* retour aux champs */ }
     if (!understood) {
@@ -169,7 +175,11 @@ export default function AltairWidget() {
     setDestText(to ? `${to.name} (${to.code})` : country ? (toFound.name || understood.destination || "") : "");
     setBusy(false);
     if (!from) setMode("champs");
-    if (!from) return setNote("J'ai bien noté ta recherche, mais il me manque ta ville de départ. Choisis-la ci-dessous.");
+    if (!from) {
+      // On amène directement le curseur dans le champ Départ (il peut être hors de vue en haut du panneau).
+      setTimeout(() => { const input = document.querySelector<HTMLInputElement>('section[aria-label="Assistant vols HiFlight"] form input'); input?.scrollIntoView({ block: "center", behavior: "smooth" }); input?.focus({ preventScroll: true }); }, 80);
+      return setNote("J'ai bien noté ta recherche, il me manque seulement ta ville de départ : indique-la dans le champ Départ.");
+    }
     if (to && !to.code.includes(",") && to.code === from?.code) {
       setMode("champs"); setF({ ...next, anywhere: false });
       return setNote("Ton départ et ta destination sont la même ville. Change l'une des deux ci-dessous.");
@@ -178,7 +188,7 @@ export default function AltairWidget() {
       setMode("champs"); setF({ ...next, anywhere: false });
       return setNote(`Je ne trouve pas la destination « ${understood.destination} ». Choisis-la dans la liste ci-dessous.`);
     }
-    await run(next);
+    await run(next, from.name);
   }
 
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
@@ -249,7 +259,7 @@ export default function AltairWidget() {
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
-          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>

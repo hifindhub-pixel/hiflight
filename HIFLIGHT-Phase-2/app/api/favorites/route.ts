@@ -59,6 +59,8 @@ export async function PUT(request: NextRequest) {
   try { body = (await request.json()) as { favorites?: FavInput[] }; } catch { return NextResponse.json({ error: "Requête invalide." }, { status: 400 }); }
   if (!Array.isArray(body.favorites) || body.favorites.length > 50) return NextResponse.json({ error: "Liste invalide (50 vols maximum)." }, { status: 400 });
   const rows = body.favorites.map((f) => toRow(auth.user.id, f)).filter((r): r is NonNullable<ReturnType<typeof toRow>> => !!r);
+  // Garde-fou : une liste reçue mais entièrement illisible ne doit jamais vider le compte.
+  if (body.favorites.length && !rows.length) return jsonWithAuth({ error: "Favoris illisibles, rien n'a été modifié." }, 400, auth);
   const { url } = getSupabaseConfig();
   const headers = supabaseHeaders(auth.accessToken);
   if (rows.length) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { countryName, norm, suggestCities } from "@/lib/places";
+import { countryName, displayName, isMajorCity, matchPlace, norm, suggestCities } from "@/lib/places";
 
 type TravelpayoutsPlace = {
   id?: string;
@@ -77,11 +77,13 @@ export async function GET(request: NextRequest) {
       }))
       : Promise.resolve({ airports: [], cityNames: new Map<string, string>() });
     // L'autocomplete peut être en panne ou ignorer une orthographe : notre liste locale (fr, anglais, surnoms, fautes) prend le relais.
-    const [places, local] = await Promise.all([
+    let remoteOk = true;
+    const [places, local, strong] = await Promise.all([
       fetch(`https://autocomplete.travelpayouts.com/places2?${params}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(6000), headers: { Accept: "application/json" } })
-        .then((response) => (response.ok ? (response.json() as Promise<TravelpayoutsPlace[]>) : []))
-        .catch(() => [] as TravelpayoutsPlace[]),
+        .then((response) => { remoteOk = response.ok; return response.ok ? (response.json() as Promise<TravelpayoutsPlace[]>) : []; })
+        .catch(() => { remoteOk = false; return [] as TravelpayoutsPlace[]; }),
       suggestCities(query, 6).catch(() => []),
+      matchPlace(query, { strictCity: true, exact: true }).catch(() => null),
     ]);
     const relevantPlaces = places
       .filter((place) => relevance(place, query) < 99)
@@ -94,7 +96,19 @@ export async function GET(request: NextRequest) {
     }
     // Un nom connu sous une autre écriture (Médine/Medina, Londres/London) passe avant des résultats approximatifs.
     if (extras.length) relevantPlaces.splice(relevantPlaces.length ? Math.min(1, relevantPlaces.length) : 0, 0, ...extras.slice(0, relevantPlaces.length ? 3 : 6));
-    if (!relevantPlaces.length && !places.length && !local.length) throw new Error("Aucun service de villes disponible");
+    // En tête : la ville reconnue avec certitude (Montpelier → Montpellier), puis les grandes villes du site qui commencent pareil (« or » → Oran).
+    const toPlace = async (c: { code: string; name: string; countryCode: string; lat?: number; lon?: number }): Promise<TravelpayoutsPlace> =>
+      ({ id: `local-${c.code}`, type: "city", code: c.code, name: c.name, country_code: c.countryCode, country_name: await countryName(c.countryCode), coordinates: { lat: c.lat, lon: c.lon } });
+    const firsts = [
+      ...(strong?.kind === "city" ? [strong.city] : []),
+      ...(norm(query).length <= 3 ? local.filter((c) => isMajorCity(c.code)) : []),
+    ];
+    for (const c of firsts.reverse()) {
+      const at = relevantPlaces.findIndex((p) => p.type === "city" && p.code === c.code);
+      const item = at >= 0 ? relevantPlaces.splice(at, 1)[0] : await toPlace(c);
+      relevantPlaces.unshift(item);
+    }
+    if (!relevantPlaces.length && !remoteOk && !local.length) throw new Error("Aucun service de villes disponible");
 
     if (mode === "flight") {
       const primaryCity = relevantPlaces.find((place) => place.type === "city" && place.name && place.country_name && place.code);
@@ -140,7 +154,7 @@ export async function GET(request: NextRequest) {
           cities: [{
             id: primaryCity.id || `${primaryCity.name}-${primaryCity.country_code}`,
             type: "city",
-            name: primaryCity.name,
+            name: displayName(primaryCity.code || "", primaryCity.name || ""),
             countryName: primaryCity.country_name,
             countryCode: primaryCity.country_code || "",
             stateCode: primaryCity.state_code || "",
@@ -165,7 +179,7 @@ export async function GET(request: NextRequest) {
       .map((place) => ({
         id: place.id || `${place.name}-${place.country_code}`,
         type: place.type || "city",
-        name: place.name!,
+        name: place.type === "city" ? displayName(place.code || "", place.name!) : place.name!,
         countryName: place.country_name!,
         countryCode: place.country_code || "",
         stateCode: place.state_code || "",

@@ -53,8 +53,9 @@ export async function searchFlights(input: Search, source: string) {
   const origin = (input.origin || "").toUpperCase();
   const destinations = [...new Set([...(input.destinations || []), ...(input.destination ? [input.destination] : [])].map((d) => d.toUpperCase()))].slice(0, 8);
   if (!/^[A-Z]{3}$/.test(origin) || destinations.some((d) => !/^[A-Z]{3}$/.test(d))) return { error: "Code de ville invalide." };
-  if (input.month && !/^\d{4}-\d{2}$/.test(input.month)) return { error: "Mois invalide (AAAA-MM)." };
-  if (input.date && !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { error: "Date invalide (AAAA-MM-JJ)." };
+  if (input.month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(input.month)) return { error: "Mois invalide." };
+  const validDay = (iso: string) => { const t = Date.parse(`${iso}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === iso; };
+  if (input.date && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !validDay(input.date))) return { error: "Date invalide." };
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
   const country = /^[A-Za-z]{2}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
   const anywhere = destinations.length === 0;
@@ -121,11 +122,11 @@ export async function searchFlights(input: Search, source: string) {
     usedIndex = i;
   }
   if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.` };
-  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Proposer un autre mois ou assouplir les filtres." };
+  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres." };
 
   let info = "";
   if (usedIndex > 0) {
-    if (input.date) info = usedIndex === 1 ? `Pas de prix pour le ${dayName(input.date)} : voici les dates les plus proches en ${monthName(input.date.slice(0, 7))}.` : `Pas de prix connu autour du ${dayName(input.date)} : voici les prochaines dates les moins chères.`;
+    if (input.date) info = usedIndex === 1 ? `Pas de prix pour le ${dayName(input.date)} : voici les dates les plus proches en ${monthName(input.date.slice(0, 7))}.` : `Pas de prix connu autour du ${dayName(input.date)} : voici les dates avec un prix les plus proches.`;
     else if (input.month) info = `Pas de prix connu en ${monthName(input.month)} : voici les prochaines dates les moins chères.`;
   }
 
@@ -149,7 +150,10 @@ export async function searchFlights(input: Search, source: string) {
   }));
   const names = await cityNames([...new Set(offers.map((o) => o.destination))]);
   if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, c.name); }
-  return { offres: offers.map((o) => ({ ...o, ville: names.get(o.destination) || o.destination })), ...(info ? { info } : {}) };
+  // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
+  const overseas: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", ZSE: "La Réunion (Saint-Pierre)", PMI: "Palma de Majorque" };
+  for (const code of Object.keys(overseas)) if (names.has(code) || offers.some((o) => o.destination === code)) names.set(code, overseas[code]);
+  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}) };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.

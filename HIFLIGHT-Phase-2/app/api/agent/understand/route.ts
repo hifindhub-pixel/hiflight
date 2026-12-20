@@ -30,20 +30,51 @@ export async function POST(request: NextRequest) {
   if (extra.dest_only && extra.base) return NextResponse.json({ origin: "", destination: extra.dest_only.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), anywhere: false, ...extra.base });
   // Deux lieux côte à côte sans mot de liaison (« Toulouse Madrid direct », « Paris New York 15 janvier »).
   if (extra.rest && extra.base) {
+    const pretty = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
+    const ok = (o: string, d: string) => NextResponse.json({ origin: pretty(o), destination: pretty(d), anywhere: false, ...extra.base });
+    // La destination peut être une liste : « Paris Londres ou Rome », « Lyon Alger et Oran »
+    const dests = async (right: string, exact: boolean) => {
+      const parts = right.split(/\s+(?:et|ou)\s+/).filter(Boolean);
+      if (parts.length > 1) {
+        const all = await Promise.all(parts.map((x) => matchPlace(x, { exact })));
+        return all.every(Boolean) ? parts.join(", ") : "";
+      }
+      return (await matchPlace(right, { exact })) ? right : "";
+    };
     const words = extra.rest.replace(/-/g, " ").split(" ").filter(Boolean);
-    for (let i = 1; i < words.length && words.length <= 6; i++) {
-      const left = words.slice(0, i).join(" "), right = words.slice(i).join(" ");
-      const [a, b] = await Promise.all([matchPlace(left, { strictCity: true }), matchPlace(right)]);
-      if (a && b) {
-        const pretty = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
-        return NextResponse.json({ origin: pretty(left), destination: pretty(right), anywhere: false, ...extra.base });
+    const trySplit = async (w: string[], exact: boolean) => {
+      for (let i = 1; i < w.length; i++) {
+        const left = w.slice(0, i).join(" "), right = w.slice(i).join(" ");
+        const [a, b] = await Promise.all([matchPlace(left, { strictCity: true, exact }), dests(right, exact)]);
+        if (a && b) return [left, b] as const;
+      }
+      return null;
+    };
+    if (words.length >= 2 && words.length <= 7) {
+      const hit = await trySplit(words, false);
+      if (hit) return ok(hit[0], hit[1]);
+    }
+    // Mots en trop autour des villes (« mon fils veut un billet Paris Oran ») : on cherche deux noms exacts côte à côte.
+    if (words.length >= 3 && words.length <= 14) {
+      for (let len = Math.min(words.length - 1, 7); len >= 2; len--) {
+        for (let start = 0; start + len <= words.length; start++) {
+          const hit = await trySplit(words.slice(start, start + len), true);
+          if (hit) return ok(hit[0], hit[1]);
+        }
       }
     }
     // Une seule ville citée : c'est le départ, destination libre (« Marseille demain »).
     if (words.length >= 1 && words.length <= 3) {
       const only = await matchPlace(extra.rest, { strictCity: true });
-      if (only) return NextResponse.json({ origin: extra.rest.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), destination: "", anywhere: true, ...extra.base });
+      if (only) return NextResponse.json({ origin: pretty(extra.rest), destination: "", anywhere: true, ...extra.base });
     }
+    // Rien qui ressemble à un lieu (« 123456 », « xyzabc ») : inutile de solliciter l'IA, on répond tout de suite.
+    if (!/\p{L}{3}/u.test(extra.rest)) return NextResponse.json({ error: "unknown" }, { status: 422 });
+    const tokens = words.filter((w) => /\p{L}{3}/u.test(w)).slice(0, 12);
+    const grams = [...tokens, ...tokens.slice(1).map((w, i) => `${tokens[i]} ${w}`)];
+    const anyPlace = (await Promise.all(grams.map((g) => matchPlace(g, { exact: true })))).some(Boolean)
+      || (await Promise.all(tokens.filter((w) => w.length >= 5).slice(0, 6).map((w) => matchPlace(w)))).some(Boolean);
+    if (!anyPlace) return NextResponse.json({ error: "unknown" }, { status: 422 });
   }
   // L'IA est plus lente et limitée : 6 demandes par minute et par visiteur.
   if (!allowed(`ai:${ip}`, 6)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
