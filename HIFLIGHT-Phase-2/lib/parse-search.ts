@@ -33,7 +33,7 @@ function simplify(t: string) {
     [/\s(?:un |une |d'un |l')?(?:hotel|hebergement|logement|chambre|airbnb)(?=\s)/g, " vol "],
     [/\s(?:pour|pendant) les vacances(?: scolaires)?(?! d)(?=\s)/g, " "],
     // Phrases d'intention : « je voudrais partir de Bordeaux pour aller à Oran », « on veut aller de Lille à… »
-    [/\s(?:(?:je|on|nous|il|elle) (?:veux|veut|voudrais|voudrait|voulons|aimerais|souhaite|souhaiterais|dois|vais|compte) )?(?:partir|decoller|m'envoler|s'envoler|voyager|aller|prendre l'avion) (?:de|d'|depuis)\s*/g, " depuis "],
+    [/\s(?:(?:je|on|nous|il|elle) (?:veux|veut|voudrais|voudrait|voulons|aimerais|souhaite|souhaiterais|dois|vais|compte) )?(?:partir|decoller|m'envoler|s'envoler|voyager|aller|prendre l'avion) (?:depuis\s|de\s|d')\s*/g, " depuis "],
     [/\s(?:pour |et |puis )?(?:aller|partir|voyager|me rendre|nous rendre|m'envoler|s'envoler|atterrir) (?:a|au|aux|en|vers|pour|sur)\s/g, " vers "],
     // Questions et précisions sans effet sur la recherche
     [/^\s*(?:est-ce qu'il y a|est ce qu'il y a|est-ce qu'il existe|il y a|y a-t-il|y'a|ya|existe-t-il|auriez-vous|avez-vous|as-tu|t'as) /, " "],
