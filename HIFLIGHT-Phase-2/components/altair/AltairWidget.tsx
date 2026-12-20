@@ -175,7 +175,11 @@ export default function AltairWidget() {
     setDestText(to ? `${to.name} (${to.code})` : country ? (toFound.name || understood.destination || "") : "");
     setBusy(false);
     if (!from) setMode("champs");
-    if (!from) return setNote("J'ai bien noté ta recherche, mais il me manque ta ville de départ. Choisis-la ci-dessous.");
+    if (!from) {
+      // On amène directement le curseur dans le champ Départ (il peut être hors de vue en haut du panneau).
+      setTimeout(() => { const input = document.querySelector<HTMLInputElement>('section[aria-label="Assistant vols HiFlight"] form input'); input?.scrollIntoView({ block: "center", behavior: "smooth" }); input?.focus({ preventScroll: true }); }, 80);
+      return setNote("J'ai bien noté ta recherche, il me manque seulement ta ville de départ : indique-la dans le champ Départ.");
+    }
     if (to && !to.code.includes(",") && to.code === from?.code) {
       setMode("champs"); setF({ ...next, anywhere: false });
       return setNote("Ton départ et ta destination sont la même ville. Change l'une des deux ci-dessous.");
@@ -255,7 +259,7 @@ export default function AltairWidget() {
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
-          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
