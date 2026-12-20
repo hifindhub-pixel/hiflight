@@ -135,7 +135,9 @@ function nearestAirport(idx: Index, from: CityEntry): CityEntry | null {
   }
   return best?.city || null;
 }
-const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2);
+// À égalité, on préfère les villes françaises puis francophones proches (site destiné au marché français).
+const NEAR_FR = new Set(["BE", "CH", "LU", "MC", "MA", "DZ", "TN", "RE", "GP", "MQ", "GF", "YT", "PF", "NC"]);
+const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2) + (c.countryCode === "FR" ? 0 : NEAR_FR.has(c.countryCode) ? 0.25 : 0.5);
 
 /** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
 export async function matchPlace(query: string, opts: { strictCity?: boolean; exact?: boolean } = {}): Promise<PlaceMatch | null> {
