@@ -8,7 +8,7 @@ type RawCountry = { code: string; name?: string | null; name_translations?: Reco
 export type CityEntry = { code: string; name: string; en: string; countryCode: string; flightable: boolean; lat?: number; lon?: number; keys: string[] };
 export type CountryEntry = { code: string; name: string; keys: string[] };
 export type PlaceMatch =
-  | { kind: "city"; city: CityEntry }
+  | { kind: "city"; city: CityEntry; candidates?: CityEntry[] }
   | { kind: "country"; country: CountryEntry };
 
 export const norm = (value = "") =>
@@ -155,11 +155,13 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean } =
   const max = tolerance(bare.length);
   if (max > 0) {
     let best: { d: number; city?: CityEntry; country?: CountryEntry } | null = null;
+    const near: { d: number; city: CityEntry }[] = [];
     for (const [k, list] of idx.cityKeys) {
       const d = distance(bare, stripArticle(k), max);
       if (d > max) continue;
       const city = bestCity(list.filter((c) => c.flightable));
       if (!city) continue;
+      near.push({ d, city });
       if (!best || d < best.d || (d === best.d && best.city && rank(city) < rank(best.city))) best = { d, city };
     }
     if (!opts.strictCity) for (const [k, country] of idx.countryKeys) {
@@ -170,7 +172,10 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean } =
       const d = distance(bare, k, max);
       if (d <= max && (!best || d < best.d)) { const a = aliasOf(k); if (a && !(opts.strictCity && a.kind === "country")) best = a.kind === "city" ? { d, city: a.city } : { d, country: a.country }; }
     }
-    if (best?.city) return { kind: "city", city: best.city };
+    if (best?.city) {
+      const candidates = [...new Map(near.filter((n) => n.d <= best!.d + 1).sort((a, b) => a.d - b.d || rank(a.city) - rank(b.city)).map((n) => [n.city.code, n.city])).values()];
+      return { kind: "city", city: best.city, candidates };
+    }
     if (best?.country) return { kind: "country", country: best.country };
   }
   // Codes d'aéroport ou de ville (« JFK », « CDG », « Paris CDG ») : en dernier recours pour ne pas confondre avec un mot.
