@@ -150,6 +150,9 @@ export async function searchFlights(input: Search, source: string) {
   }));
   const names = await cityNames([...new Set(offers.map((o) => o.destination))]);
   if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, c.name); }
+  // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
+  const overseas: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", ZSE: "La Réunion (Saint-Pierre)" };
+  for (const code of Object.keys(overseas)) if (names.has(code) || offers.some((o) => o.destination === code)) names.set(code, overseas[code]);
   return { offres: offers.map((o) => ({ ...o, ville: names.get(o.destination) || o.destination })), ...(info ? { info } : {}) };
 }
 
