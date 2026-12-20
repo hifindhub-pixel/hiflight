@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     const result = await searchFlights({
       origin: q.get("origin") || "",
       destinations: (q.get("destination") || "").split(",").map((d) => d.trim()).filter(Boolean),
+      country: q.get("country") || undefined,
       month: q.get("month") || undefined,
       date: q.get("date") || undefined,
       direct: q.get("direct") === "true",

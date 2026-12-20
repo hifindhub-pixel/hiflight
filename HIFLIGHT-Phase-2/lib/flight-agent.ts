@@ -1,11 +1,12 @@
 // Recherche de vols guidée HiFlight (sans IA) : page /assistant et application.
 import { airportCities } from "@/lib/airports";
+import { getIndex } from "@/lib/places";
 
 const PRICE_API = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 const SEARCH_URL = process.env.NEXT_PUBLIC_SEARCH_URL || "https://vols.hiflight.fr";
 
 type Search = {
-  origin?: string; destination?: string; destinations?: string[]; month?: string; date?: string; direct?: boolean; one_way?: boolean;
+  origin?: string; destination?: string; destinations?: string[]; country?: string; month?: string; date?: string; direct?: boolean; one_way?: boolean;
   max_stops?: number;      // escales max par sens (0 = direct)
   max_price?: number;      // budget max en €
   min_nights?: number; max_nights?: number; // durée du séjour
@@ -55,12 +56,14 @@ export async function searchFlights(input: Search, source: string) {
   if (input.month && !/^\d{4}-\d{2}$/.test(input.month)) return { error: "Mois invalide (AAAA-MM)." };
   if (input.date && !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { error: "Date invalide (AAAA-MM-JJ)." };
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
+  const country = /^[A-Za-z]{2}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
   const anywhere = destinations.length === 0;
+  const placeIndex = country ? await getIndex() : null;
 
   const fetchPrices = async (destination: string | undefined, period: string | undefined): Promise<Offer[] | null> => {
     const url = new URL("/aviasales/v3/prices_for_dates", PRICE_API);
     const params: Record<string, string> = {
-      origin, currency: "eur", market: "fr", sorting: "price", limit: destination ? "50" : "100",
+      origin, currency: "eur", market: "fr", sorting: "price", limit: destination ? "50" : country ? "1000" : "100",
       direct: String(!!input.direct), one_way: String(!!input.one_way), unique: String(!destination),
     };
     if (destination) params.destination = destination;
@@ -111,7 +114,7 @@ export async function searchFlights(input: Search, source: string) {
   for (let i = 0; i < periods.length && !filtered.length; i++) {
     const lists = await Promise.all((anywhere ? [undefined] : destinations).map((d) => fetchPrices(d, periods[i])));
     failed += lists.filter((l) => l === null).length;
-    filtered = lists.flatMap((l) => l || []).filter(keep);
+    filtered = lists.flatMap((l) => l || []).filter(keep).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
     usedIndex = i;
   }
   if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Proposer un autre mois ou assouplir les filtres." };
@@ -141,6 +144,7 @@ export async function searchFlights(input: Search, source: string) {
     lien: bookingLink(origin, o, maxStops === 0, source),
   }));
   const names = await cityNames([...new Set(offers.map((o) => o.destination))]);
+  if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, c.name); }
   return { offres: offers.map((o) => ({ ...o, ville: names.get(o.destination) || o.destination })), ...(info ? { info } : {}) };
 }
 

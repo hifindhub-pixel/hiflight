@@ -1,0 +1,195 @@
+// Reconnaît villes et pays sous toutes leurs écritures (français, anglais, sans accent, fautes de frappe, surnoms courants).
+// Source : les listes de villes et de pays de Travelpayouts (noms français et anglais), mises en cache.
+import { airportCities } from "@/lib/airports";
+
+type RawCity = { code: string; name?: string | null; name_translations?: Record<string, string>; country_code?: string; has_flightable_airport?: boolean; coordinates?: { lat?: number; lon?: number } };
+type RawCountry = { code: string; name?: string | null; name_translations?: Record<string, string> };
+
+export type CityEntry = { code: string; name: string; en: string; countryCode: string; flightable: boolean; lat?: number; lon?: number; keys: string[] };
+export type CountryEntry = { code: string; name: string; keys: string[] };
+export type PlaceMatch =
+  | { kind: "city"; city: CityEntry }
+  | { kind: "country"; country: CountryEntry };
+
+export const norm = (value = "") =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`´]/g, "'").replace(/[-–—_.,/()]+/g, " ").replace(/\bsaint(e?)\b/g, "st$1").replace(/\s+/g, " ").trim();
+/** Même clé sans article d'introduction (« le Caire », « l'Algérie », « la Tunisie »). */
+export const stripArticle = (key: string) => key.replace(/^(?:l'|le |la |les |el |al |en |au |aux |a |à )/, "").trim();
+
+// Surnoms et écritures que les listes officielles ne couvrent pas. « city: » = code ville, « pays: » = code pays.
+const ALIASES: Record<string, string> = {
+  "la mecque": "city:JED", "mecque": "city:JED", "mecca": "city:JED", "makkah": "city:JED", "medine": "city:MED", "madinah": "city:MED", "al madinah": "city:MED", "medina": "city:MED",
+  "constantinople": "city:IST", "algiers": "city:ALG", "el djazair": "city:ALG", "alger": "city:ALG", "caire": "city:CAI", "le caire": "city:CAI", "cairo": "city:CAI", "el cairo": "city:CAI",
+  "pekin": "city:BJS", "beijing": "city:BJS", "moscou": "city:MOW", "moscow": "city:MOW", "saint petersbourg": "city:LED", "st petersbourg": "city:LED",
+  "marrakesh": "city:RAK", "marrakech": "city:RAK", "casa": "city:CMN", "casablanca": "city:CMN", "tanger": "city:TNG", "tangier": "city:TNG", "fes": "city:FEZ", "fez": "city:FEZ",
+  "majorque": "city:PMI", "mallorca": "city:PMI", "palma de majorque": "city:PMI", "ibiza": "city:IBZ", "minorque": "city:MAH", "tenerife": "city:TFS", "teneriffe": "city:TFS",
+  "dubai": "city:DXB", "dubay": "city:DXB", "abu dhabi": "city:AUH", "abou dhabi": "city:AUH", "bombay": "city:BOM", "mumbai": "city:BOM", "saigon": "city:SGN", "ho chi minh": "city:SGN", "ho chi minh ville": "city:SGN",
+  "ny": "city:NYC", "nyc": "city:NYC", "new york city": "city:NYC", "new york": "city:NYC", "la": "city:LAX", "los angeles": "city:LAX", "sf": "city:SFO", "san francisco": "city:SFO",
+  "londres": "city:LON", "london": "city:LON", "rome": "city:ROM", "roma": "city:ROM", "venise": "city:VCE", "venice": "city:VCE", "venezia": "city:VCE", "florence": "city:FLR", "firenze": "city:FLR", "milan": "city:MIL", "milano": "city:MIL",
+  "naples": "city:NAP", "napoli": "city:NAP", "lisbonne": "city:LIS", "lisboa": "city:LIS", "seville": "city:SVQ", "sevilla": "city:SVQ", "vienne": "city:VIE", "wien": "city:VIE", "prague": "city:PRG", "praha": "city:PRG",
+  "bruxelles": "city:BRU", "brussels": "city:BRU", "geneve": "city:GVA", "geneva": "city:GVA", "bale": "city:BSL", "basel": "city:BSL", "athenes": "city:ATH", "athens": "city:ATH", "copenhague": "city:CPH", "copenhagen": "city:CPH",
+  "munich": "city:MUC", "munchen": "city:MUC", "cologne": "city:CGN", "koln": "city:CGN", "varsovie": "city:WAW", "warsaw": "city:WAW", "bucarest": "city:BUH", "bucharest": "city:BUH", "budapest": "city:BUD", "kiev": "city:IEV", "kyiv": "city:IEV",
+  "tunis": "city:TUN", "djerba": "city:DJE", "monastir": "city:MIR", "hammamet": "city:NBE", "sousse": "city:MIR", "oran": "city:ORN", "wahran": "city:ORN", "bejaia": "city:BJA", "bougie": "city:BJA", "setif": "city:QSF", "tlemcen": "city:TLM",
+  "agadir": "city:AGA", "oujda": "city:OUD", "nador": "city:NDR", "tetouan": "city:TTU", "rabat": "city:RBA", "dakhla": "city:VIL",
+  "istanbul": "city:IST", "ankara": "city:ANK", "izmir": "city:IZM", "smyrne": "city:IZM", "antalya": "city:AYT", "jeddah": "city:JED", "djeddah": "city:JED", "riyad": "city:RUH", "riyadh": "city:RUH", "doha": "city:DOH",
+  "tel aviv": "city:TLV", "jerusalem": "city:JRS", "beyrouth": "city:BEY", "beirut": "city:BEY", "amman": "city:AMM", "bagdad": "city:BGW", "baghdad": "city:BGW", "teheran": "city:THR", "tehran": "city:THR",
+  "bangkok": "city:BKK", "singapour": "city:SIN", "singapore": "city:SIN", "tokyo": "city:TYO", "osaka": "city:OSA", "seoul": "city:SEL", "shanghai": "city:SHA", "hong kong": "city:HKG", "hongkong": "city:HKG", "katmandou": "city:KTM", "kathmandu": "city:KTM",
+  "usa": "pays:US", "us": "pays:US", "etats unis": "pays:US", "etats unis d'amerique": "pays:US", "amerique": "pays:US", "uk": "pays:GB", "angleterre": "pays:GB", "grande bretagne": "pays:GB", "royaume uni": "pays:GB", "ecosse": "pays:GB", "pays de galles": "pays:GB",
+  "emirats": "pays:AE", "emirats arabes unis": "pays:AE", "eau": "pays:AE", "hollande": "pays:NL", "pays bas": "pays:NL", "tchequie": "pays:CZ", "republique tcheque": "pays:CZ", "coree": "pays:KR", "coree du sud": "pays:KR",
+  "birmanie": "pays:MM", "myanmar": "pays:MM", "turquie": "pays:TR", "turkey": "pays:TR", "turkiye": "pays:TR", "arabie saoudite": "pays:SA", "saudi arabia": "pays:SA", "ksa": "pays:SA",
+  "rd congo": "pays:CD", "rdc": "pays:CD", "cote d'ivoire": "pays:CI", "ivory coast": "pays:CI", "swaziland": "pays:SZ", "birmanie ": "pays:MM",
+};
+
+let cache: { at: number; promise: Promise<Index> } | null = null;
+type Index = { cities: CityEntry[]; byCode: Map<string, CityEntry>; countries: CountryEntry[]; byCountry: Map<string, CountryEntry>; cityKeys: Map<string, CityEntry[]>; countryKeys: Map<string, CountryEntry> };
+
+async function load(url: string): Promise<unknown[]> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" }, next: { revalidate: 604800 } } as RequestInit);
+    return response.ok ? ((await response.json()) as unknown[]) : [];
+  } catch { return []; }
+}
+
+async function build(): Promise<Index> {
+  const [rawCities, rawCountries] = await Promise.all([
+    load("https://api.travelpayouts.com/data/fr/cities.json") as Promise<RawCity[]>,
+    load("https://api.travelpayouts.com/data/fr/countries.json") as Promise<RawCountry[]>,
+  ]);
+  const countries: CountryEntry[] = rawCountries.filter((c) => c.code && (c.name || c.name_translations?.en)).map((c) => {
+    const name = c.name || c.name_translations?.en || c.code;
+    const keys = [...new Set([name, ...Object.values(c.name_translations || {})].map(norm).filter(Boolean))];
+    return { code: c.code, name, keys };
+  });
+  const cities: CityEntry[] = rawCities.filter((c) => c.code && c.country_code && (c.name || c.name_translations?.en)).map((c) => {
+    const name = c.name || c.name_translations?.en || c.code;
+    const en = c.name_translations?.en || name;
+    const keys = [...new Set([name, ...Object.values(c.name_translations || {})].map(norm).filter(Boolean))];
+    return { code: c.code, name, en, countryCode: c.country_code!, flightable: c.has_flightable_airport !== false, lat: c.coordinates?.lat, lon: c.coordinates?.lon, keys };
+  });
+  const byCode = new Map(cities.map((c) => [c.code, c]));
+  const byCountry = new Map(countries.map((c) => [c.code, c]));
+  const cityKeys = new Map<string, CityEntry[]>();
+  for (const city of cities) for (const key of city.keys) { const list = cityKeys.get(key); if (list) list.push(city); else cityKeys.set(key, [city]); }
+  const countryKeys = new Map<string, CountryEntry>();
+  for (const country of countries) for (const key of country.keys) countryKeys.set(key, country);
+  return { cities, byCode, countries, byCountry, cityKeys, countryKeys };
+}
+
+export function getIndex(): Promise<Index> {
+  if (!cache || Date.now() - cache.at > 6 * 3600_000) {
+    const promise = build();
+    cache = { at: Date.now(), promise };
+    // Une liste vide (réseau en panne) ne doit pas rester en mémoire des heures.
+    void promise.then((idx) => { if (!idx.cities.length && cache?.promise === promise) cache = null; });
+  }
+  return cache.promise;
+}
+
+// Distance d'édition (fautes de frappe), arrêtée dès qu'elle dépasse `max`.
+function distance(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      best = Math.min(best, row[j]);
+    }
+    if (best > max) return max + 1;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+const curated = new Set(airportCities.map((c) => c.code));
+const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2);
+
+/** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
+export async function matchPlace(query: string, opts: { strictCity?: boolean } = {}): Promise<PlaceMatch | null> {
+  const key = norm(query);
+  if (key.length < 2) return null;
+  const idx = await getIndex();
+  const bare = stripArticle(key);
+  const tries = [...new Set([key, bare])];
+
+  const aliasOf = (k: string) => {
+    const a = ALIASES[k];
+    if (!a) return null;
+    if (a.startsWith("city:")) { const city = idx.byCode.get(a.slice(5)); return city ? ({ kind: "city", city } as PlaceMatch) : null; }
+    const country = idx.byCountry.get(a.slice(5));
+    return country ? ({ kind: "country", country } as PlaceMatch) : null;
+  };
+  const bestCity = (list: CityEntry[]) => [...list].sort((a, b) => rank(a) - rank(b))[0];
+
+  // 1. Correspondance exacte : ville de l'index, alias, pays (une ville portant le nom du pays l'emporte : Luxembourg, Singapour…)
+  for (const k of tries) {
+    const exact = idx.cityKeys.get(k);
+    const flightable = exact?.filter((c) => c.flightable);
+    if (flightable?.length) return { kind: "city", city: bestCity(flightable) };
+    const alias = aliasOf(k);
+    if (alias && !(opts.strictCity && alias.kind === "country")) return alias;
+    const country = idx.countryKeys.get(k);
+    if (country && !opts.strictCity) return { kind: "country", country };
+    if (exact?.length) return { kind: "city", city: bestCity(exact) };
+  }
+
+  // 2. Début de nom : « marrak » → Marrakech, « new yo » → New York
+  if (bare.length >= 3) {
+    const starts: CityEntry[] = [];
+    for (const [k, list] of idx.cityKeys) if (k.startsWith(bare) || k.split(" ").some((w) => w.length >= 3 && w.startsWith(bare) && bare.length >= 4)) for (const c of list) if (c.flightable) starts.push(c);
+    if (starts.length) return { kind: "city", city: bestCity(starts) };
+    if (!opts.strictCity) for (const [k, c] of idx.countryKeys) if (k.startsWith(bare)) return { kind: "country", country: c };
+  }
+
+  // 3. Fautes de frappe : 1 erreur jusqu'à 6 lettres, 2 au-delà (villes et pays)
+  const max = bare.length >= 7 ? 2 : bare.length >= 4 ? 1 : 0;
+  if (max > 0) {
+    let best: { d: number; city?: CityEntry; country?: CountryEntry } | null = null;
+    for (const [k, list] of idx.cityKeys) {
+      const d = distance(bare, stripArticle(k), max);
+      if (d > max) continue;
+      const city = bestCity(list.filter((c) => c.flightable));
+      if (!city) continue;
+      if (!best || d < best.d || (d === best.d && best.city && rank(city) < rank(best.city))) best = { d, city };
+    }
+    if (!opts.strictCity) for (const [k, country] of idx.countryKeys) {
+      const d = distance(bare, stripArticle(k), max);
+      if (d <= max && (!best || d < best.d)) best = { d, country };
+    }
+    for (const [k] of Object.entries(ALIASES)) {
+      const d = distance(bare, k, max);
+      if (d <= max && (!best || d < best.d)) { const a = aliasOf(k); if (a && !(opts.strictCity && a.kind === "country")) best = a.kind === "city" ? { d, city: a.city } : { d, country: a.country }; }
+    }
+    if (best?.city) return { kind: "city", city: best.city };
+    if (best?.country) return { kind: "country", country: best.country };
+  }
+  return null;
+}
+
+/** Plusieurs propositions de villes pour une saisie (liste de suggestions). */
+export async function suggestCities(query: string, limit = 8): Promise<CityEntry[]> {
+  const key = norm(query);
+  if (key.length < 2) return [];
+  const idx = await getIndex();
+  const bare = stripArticle(key);
+  const scored: { s: number; c: CityEntry }[] = [];
+  const seen = new Set<string>();
+  const push = (c: CityEntry, s: number) => { if (!c.flightable || seen.has(c.code)) return; seen.add(c.code); scored.push({ s: s + rank(c), c }); };
+  const alias = ALIASES[key] || ALIASES[bare];
+  if (alias?.startsWith("city:")) { const c = idx.byCode.get(alias.slice(5)); if (c) push(c, -10); }
+  for (const [k, list] of idx.cityKeys) {
+    const kk = stripArticle(k);
+    if (kk === bare) for (const c of list) push(c, 0);
+    else if (kk.startsWith(bare)) for (const c of list) push(c, 10);
+    else if (bare.length >= 3 && kk.split(" ").some((w) => w.startsWith(bare))) for (const c of list) push(c, 20);
+  }
+  if (scored.length < 3 && bare.length >= 4) {
+    const max = bare.length >= 7 ? 2 : 1;
+    for (const [k, list] of idx.cityKeys) { const d = distance(bare, stripArticle(k), max); if (d <= max) for (const c of list) push(c, 30 + d * 5); }
+  }
+  return scored.sort((a, b) => a.s - b.s || a.c.name.length - b.c.name.length).slice(0, limit).map((x) => x.c);
+}
+
+export async function cityInfo(code: string) { return (await getIndex()).byCode.get(code); }
+export async function countryName(code: string) { return (await getIndex()).byCountry.get(code)?.name || code; }
