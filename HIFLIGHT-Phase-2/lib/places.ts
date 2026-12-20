@@ -140,10 +140,12 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
 
   // 1. Correspondance exacte : ville de l'index, alias, pays (une ville portant le nom du pays l'emporte : Luxembourg, Singapour…)
   for (const k of tries) {
+    // Les correspondances choisies à la main passent avant tout (Montpelier → Montpellier, Bali → Denpasar).
+    const alias = aliasOf(k);
+    if (alias?.kind === "city") return alias;
     const exact = idx.cityKeys.get(k);
     const flightable = exact?.filter((c) => c.flightable);
     if (flightable?.length) return { kind: "city", city: bestCity(flightable) };
-    const alias = aliasOf(k);
     if (alias && !(opts.strictCity && alias.kind === "country")) return alias;
     const country = idx.countryKeys.get(k);
     if (country && !opts.strictCity) return { kind: "country", country };
