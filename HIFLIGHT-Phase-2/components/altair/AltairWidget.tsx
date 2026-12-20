@@ -13,7 +13,7 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const STOPS: Option[] = [{ value: "", label: "Peu importe" }, { value: "0", label: "Direct", detail: "Sans escale" }, { value: "1", label: "1 escale max" }];
 const STAY: Option[] = [{ value: "", label: "Peu importe" }, { value: "1-3", label: "Week-end", detail: "1 à 3 nuits" }, { value: "4-7", label: "1 semaine", detail: "4 à 7 nuits" }, { value: "8-15", label: "2 semaines", detail: "8 à 15 nuits" }];
 type Offer = { destination: string; ville: string; prix_eur: number; aller: string; retour?: string; escales: number; duree_h?: number; lien: string };
-type Filters = { origin: string; destination: string; country?: string; anywhere: boolean; month: string; date?: string; stops: string; maxPrice: string; stay: string; weekend: boolean };
+type Filters = { origin: string; destination: string; country?: string; oneWay?: boolean; anywhere: boolean; month: string; date?: string; stops: string; maxPrice: string; stay: string; weekend: boolean };
 
 const day = (iso: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
 function Thumb({ code, name, className }: { code: string; name: string; className: string }) {
@@ -116,6 +116,7 @@ export default function AltairWidget() {
     lastSearch.current = { origin: x.origin, originName: originText.replace(/\s*\([A-Z]{3}\)$/, "") };
     const q = new URLSearchParams({ origin: x.origin, sort: "price" });
     if (!x.anywhere) { if (x.country) q.set("country", x.country); else q.set("destination", x.destination); }
+    if (x.oneWay) q.set("oneWay", "true");
     if (x.date) q.set("date", x.date);
     else if (x.month) q.set("month", x.month);
     if (x.stops) q.set("stops", x.stops);
@@ -136,10 +137,11 @@ export default function AltairWidget() {
     if (override) setPhrase(override);
     if (text.length < 3) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
     setBusy(true); setNote(""); setInfo(""); setOffers([]); setSearched(true);
-    let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean } | null = null;
+    let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean; one_way?: boolean } | null = null;
     try {
       const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       if (response.ok) understood = await response.json();
+      else if (response.status === 422) { setBusy(false); return setNote("Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."); }
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* retour aux champs */ }
     if (!understood) {
@@ -148,13 +150,17 @@ export default function AltairWidget() {
       return setNote("Je n'arrive pas à comprendre ta phrase pour l'instant. Remplis les champs, c'est tout aussi rapide !");
     }
     const wantsPlace0 = !understood.anywhere && !!(understood.destination || "").trim();
-    const [fromFound, toFound] = await Promise.all([findPlace(understood.origin || "", true), wantsPlace0 ? findPlace(understood.destination || "") : Promise.resolve<Found>({ kind: "none" })]);
+    const destParts = wantsPlace0 ? (understood.destination || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6) : [];
+    const [fromFound, ...toFounds] = await Promise.all([findPlace(understood.origin || "", true), ...destParts.map((d) => findPlace(d))]);
     const from = fromFound.kind === "city" && fromFound.code ? { name: fromFound.name || fromFound.code, code: fromFound.code } : null;
-    const to = toFound.kind === "city" && toFound.code ? { name: toFound.name || toFound.code, code: toFound.code } : null;
-    const country = toFound.kind === "country" ? toFound.countryCode || "" : "";
+    const cityDests = toFounds.filter((x) => x.kind === "city" && x.code) as Found[];
+    const countryFound = toFounds.length === 1 && toFounds[0].kind === "country" ? toFounds[0] : null;
+    const to = cityDests.length ? { name: cityDests.map((x) => x.name).join(", "), code: [...new Set(cityDests.map((x) => x.code))].join(",") } : null;
+    const toFound = toFounds[0] || ({ kind: "none" } as Found);
+    const country = countryFound?.countryCode || "";
     const wantsPlace = !understood.anywhere && !!(understood.destination || "").trim();
     const next: Filters = {
-      origin: from?.code || "", destination: to?.code || "", country, anywhere: !wantsPlace,
+      origin: from?.code || "", destination: to?.code || "", country, oneWay: !!understood.one_way, anywhere: !wantsPlace,
       month: understood.month || "", date: understood.date || "", stops: understood.stops === 0 || understood.stops === 1 ? String(understood.stops) : "",
       maxPrice: understood.max_price ? String(understood.max_price) : "", stay: understood.stay || "", weekend: !!understood.weekend,
     };
@@ -164,6 +170,10 @@ export default function AltairWidget() {
     setBusy(false);
     if (!from) setMode("champs");
     if (!from) return setNote("J'ai bien noté ta recherche, mais il me manque ta ville de départ. Choisis-la ci-dessous.");
+    if (to && !to.code.includes(",") && to.code === from?.code) {
+      setMode("champs"); setF({ ...next, anywhere: false });
+      return setNote("Ton départ et ta destination sont la même ville. Change l'une des deux ci-dessous.");
+    }
     if (wantsPlace && !to && !country) {
       setMode("champs"); setF({ ...next, anywhere: false });
       return setNote(`Je ne trouve pas la destination « ${understood.destination} ». Choisis-la dans la liste ci-dessous.`);

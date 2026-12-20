@@ -34,6 +34,7 @@ const ALIASES: Record<string, string> = {
   "istanbul": "city:IST", "ankara": "city:ANK", "izmir": "city:IZM", "smyrne": "city:IZM", "antalya": "city:AYT", "jeddah": "city:JED", "djeddah": "city:JED", "riyad": "city:RUH", "riyadh": "city:RUH", "doha": "city:DOH",
   "tel aviv": "city:TLV", "jerusalem": "city:JRS", "beyrouth": "city:BEY", "beirut": "city:BEY", "amman": "city:AMM", "bagdad": "city:BGW", "baghdad": "city:BGW", "teheran": "city:THR", "tehran": "city:THR",
   "bangkok": "city:BKK", "singapour": "city:SIN", "singapore": "city:SIN", "tokyo": "city:TYO", "osaka": "city:OSA", "seoul": "city:SEL", "shanghai": "city:SHA", "hong kong": "city:HKG", "hongkong": "city:HKG", "katmandou": "city:KTM", "kathmandu": "city:KTM",
+  "reunion": "city:RUN", "la reunion": "city:RUN", "guadeloupe": "city:PTP", "martinique": "city:FDF", "guyane": "city:CAY", "tahiti": "city:PPT", "polynesie": "city:PPT", "nouvelle caledonie": "city:NOU", "mayotte": "city:DZA", "corse": "city:AJA", "jfk": "city:NYC", "cdg": "city:PAR", "orly": "city:PAR", "beauvais": "city:PAR",
   "usa": "pays:US", "us": "pays:US", "etats unis": "pays:US", "etats unis d'amerique": "pays:US", "amerique": "pays:US", "uk": "pays:GB", "angleterre": "pays:GB", "grande bretagne": "pays:GB", "royaume uni": "pays:GB", "ecosse": "pays:GB", "pays de galles": "pays:GB",
   "emirats": "pays:AE", "emirats arabes unis": "pays:AE", "eau": "pays:AE", "hollande": "pays:NL", "pays bas": "pays:NL", "tchequie": "pays:CZ", "republique tcheque": "pays:CZ", "coree": "pays:KR", "coree du sud": "pays:KR",
   "birmanie": "pays:MM", "myanmar": "pays:MM", "turquie": "pays:TR", "turkey": "pays:TR", "turkiye": "pays:TR", "arabie saoudite": "pays:SA", "saudi arabia": "pays:SA", "ksa": "pays:SA",
@@ -41,7 +42,7 @@ const ALIASES: Record<string, string> = {
 };
 
 let cache: { at: number; promise: Promise<Index> } | null = null;
-type Index = { cities: CityEntry[]; byCode: Map<string, CityEntry>; countries: CountryEntry[]; byCountry: Map<string, CountryEntry>; cityKeys: Map<string, CityEntry[]>; countryKeys: Map<string, CountryEntry> };
+type Index = { airportCity: Map<string, string>; cities: CityEntry[]; byCode: Map<string, CityEntry>; countries: CountryEntry[]; byCountry: Map<string, CountryEntry>; cityKeys: Map<string, CityEntry[]>; countryKeys: Map<string, CountryEntry> };
 
 async function load(url: string): Promise<unknown[]> {
   try {
@@ -51,10 +52,13 @@ async function load(url: string): Promise<unknown[]> {
 }
 
 async function build(): Promise<Index> {
-  const [rawCities, rawCountries] = await Promise.all([
+  const [rawCities, rawCountries, rawAirports] = await Promise.all([
     load("https://api.travelpayouts.com/data/fr/cities.json") as Promise<RawCity[]>,
     load("https://api.travelpayouts.com/data/fr/countries.json") as Promise<RawCountry[]>,
+    load("https://api.travelpayouts.com/data/fr/airports.json") as Promise<{ code?: string; city_code?: string; iata_type?: string }[]>,
   ]);
+  const airportCity = new Map<string, string>();
+  for (const a of rawAirports) if (a.code && a.city_code && (a.iata_type || "airport") === "airport") airportCity.set(a.code.toUpperCase(), a.city_code.toUpperCase());
   const countries: CountryEntry[] = rawCountries.filter((c) => c.code && (c.name || c.name_translations?.en)).map((c) => {
     const name = c.name || c.name_translations?.en || c.code;
     const keys = [...new Set([name, ...Object.values(c.name_translations || {})].map(norm).filter(Boolean))];
@@ -72,7 +76,7 @@ async function build(): Promise<Index> {
   for (const city of cities) for (const key of city.keys) { const list = cityKeys.get(key); if (list) list.push(city); else cityKeys.set(key, [city]); }
   const countryKeys = new Map<string, CountryEntry>();
   for (const country of countries) for (const key of country.keys) countryKeys.set(key, country);
-  return { cities, byCode, countries, byCountry, cityKeys, countryKeys };
+  return { airportCity, cities, byCode, countries, byCountry, cityKeys, countryKeys };
 }
 
 export function getIndex(): Promise<Index> {
@@ -168,6 +172,13 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean } =
     }
     if (best?.city) return { kind: "city", city: best.city };
     if (best?.country) return { kind: "country", country: best.country };
+  }
+  // Codes d'aéroport ou de ville (« JFK », « CDG », « Paris CDG ») : en dernier recours pour ne pas confondre avec un mot.
+  for (const word of key.split(" ").reverse()) {
+    if (!/^[a-z]{3}$/.test(word)) continue;
+    const up = word.toUpperCase();
+    const direct = idx.byCode.get(up) || idx.byCode.get(idx.airportCity.get(up) || "");
+    if (direct) return { kind: "city", city: direct };
   }
   return null;
 }

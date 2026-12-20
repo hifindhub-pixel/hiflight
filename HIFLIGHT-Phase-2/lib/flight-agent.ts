@@ -86,10 +86,10 @@ export async function searchFlights(input: Search, source: string) {
     const minutes = o.duration_to ?? (o.duration ? (o.return_at ? o.duration / 2 : o.duration) : undefined);
     return minutes ? minutes / 60 : undefined;
   };
-  const keep = (o: Offer) => {
+  const keep = (o: Offer, ignorePrice = false) => {
     if (!o.destination || !(o.price > 0) || !(o.departure_at?.slice(0, 10) >= today)) return false;
     if (maxStops !== undefined && ((o.transfers || 0) > maxStops || (o.return_transfers || 0) > maxStops)) return false;
-    if (input.max_price && o.price > input.max_price) return false;
+    if (!ignorePrice && input.max_price && o.price > input.max_price) return false;
     if (input.max_hours) { const h = hoursOf(o); if (h !== undefined && h > input.max_hours) return false; }
     if (o.return_at && (input.min_nights || input.max_nights)) {
       const nights = Math.round((Date.parse(o.return_at.slice(0, 10)) - Date.parse(o.departure_at.slice(0, 10))) / dayMs);
@@ -111,12 +111,16 @@ export async function searchFlights(input: Search, source: string) {
   let filtered: Offer[] = [];
   let usedIndex = -1;
   let failed = 0;
+  let cheapestAny = 0;
   for (let i = 0; i < periods.length && !filtered.length; i++) {
     const lists = await Promise.all((anywhere ? [undefined] : destinations).map((d) => fetchPrices(d, periods[i])));
     failed += lists.filter((l) => l === null).length;
-    filtered = lists.flatMap((l) => l || []).filter(keep).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
+    const all = lists.flatMap((l) => l || []).filter((o) => keep(o, true)).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
+    if (all.length) cheapestAny = Math.min(cheapestAny || Infinity, ...all.map((o) => o.price));
+    filtered = lists.flatMap((l) => l || []).filter((o) => keep(o)).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
     usedIndex = i;
   }
+  if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.` };
   if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Proposer un autre mois ou assouplir les filtres." };
 
   let info = "";
