@@ -100,9 +100,22 @@ jobs:
           if not priority or len(priority) > 15 or any(not re.fullmatch(r'/(?:[a-z0-9-]+/)*', p) for p in priority):
               raise SystemExit('Invalid priority paths (use slash-terminated public paths)')
 
-          with urllib.request.urlopen(base+'/sitemap.xml', timeout=30) as res:
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          with opener.open(base+'/sitemap.xml', timeout=30) as res:
+              if res.status != 200 or res.geturl() != base+'/sitemap.xml':
+                  raise SystemExit('Sitemap response is not the local candidate')
               tree = ET.fromstring(res.read())
-          paths = sorted(set(urllib.parse.urlsplit(node.text).path for node in tree.findall('.//{*}loc') if node.text))
+          urls = [node.text for node in tree.findall('.//{*}loc') if node.text]
+          split = [urllib.parse.urlsplit(u) for u in urls]
+          if any(u.scheme != 'https' or u.netloc != 'www.hiflight.fr' or u.query or u.fragment or
+                 not re.fullmatch(r'/(?:[a-z0-9-]+/)*', u.path) for u in split):
+              raise SystemExit('Unexpected URL in candidate sitemap')
+          paths = sorted({u.path for u in split})
+          if len(paths) != len(urls):
+              raise SystemExit('Duplicate candidate sitemap URLs')
           if not paths or any(p not in paths for p in priority):
               raise SystemExit('Priority path missing from candidate sitemap')
           remaining = [p for p in paths if p not in priority]
@@ -121,6 +134,13 @@ jobs:
                   context = browser.new_context(viewport=viewport, device_scale_factor=1,
                         is_mobile=device=='mobile', has_touch=device=='mobile', locale='fr-FR')
                   page = context.new_page()
+                  def local_main_navigation(route):
+                      req = route.request
+                      if req.is_navigation_request() and req.resource_type == 'document' and req.frame == page.main_frame and not req.url.startswith(base + '/'):
+                          route.abort()
+                      else:
+                          route.continue_()
+                  page.route('**/*', local_main_navigation)
                   for path in targets if device == 'desktop' else [x for x in targets if x in visual]:
                       row = {'path': path, 'viewport': device}
                       try:
@@ -136,9 +156,11 @@ jobs:
                             scrollWidth: document.documentElement.scrollWidth
                           })"""))
                           row['status'] = response.status if response else None
+                          row['final_url'] = page.url
+                          row['response_url'] = response.url if response else None
                           row['x_robots_tag'] = response.headers.get('x-robots-tag','') if response else ''
                           row['overflow'] = row['scrollWidth'] > row['width'] + 2
-                          row['ok'] = (row['status']==200 and bool(row['title']) and len(row['h1'])==1 and
+                          row['ok'] = (row['status']==200 and row['final_url']==base+path and row['response_url']==base+path and bool(row['title']) and len(row['h1'])==1 and
                               bool(row['h1'][0]) and row['canonical']=='https://www.hiflight.fr'+path and
                               'noindex' not in (' '.join(row['robots'])+' '+row['x_robots_tag']).lower() and not row['overflow'])
                           if path in visual:
