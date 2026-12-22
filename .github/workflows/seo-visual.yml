@@ -1,0 +1,194 @@
+name: SEO visual validation
+
+on:
+  pull_request:
+    branches: [cloudflare-opennext-migration]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: ['seo/visual-validation-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-visual-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'seo/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Identify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # A pilot branch may add this workflow only, over the untouched candidate.
+            test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/seo-visual.yml"
+            git checkout --detach HEAD^
+          fi
+          git rev-parse HEAD | tee "$RUNNER_TEMP/candidate-sha"
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build candidate without production credentials
+        working-directory: HIFLIGHT-Phase-2
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npx tsc --noEmit -p .
+          npm test
+          npm run build
+          npm run build:cloudflare
+      - name: Install isolated browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/seo-browser"
+          "$RUNNER_TEMP/seo-browser/bin/pip" install --disable-pip-version-check playwright==1.62.0
+          "$RUNNER_TEMP/seo-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Start candidate locally
+        working-directory: HIFLIGHT-Phase-2
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Use the actual local Workers adapter and static assets, rather than Next start.
+          # Temporary config keeps the same runtime and public asset routing but omits
+          # all remote bindings, domains, and scheduled triggers. Never deploy.
+          node - <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const cfg = require('comment-json').parse(fs.readFileSync('wrangler.jsonc','utf8'));
+          const {main, compatibility_date, compatibility_flags, assets} = cfg;
+          if (!main || !assets?.directory || !assets.binding) throw new Error('Unsupported Workers config');
+          fs.writeFileSync('.seo-visual-wrangler.json', JSON.stringify({
+            name: 'hiflight-seo-visual-local', main, compatibility_date, compatibility_flags, assets
+          }));
+          JS
+          WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler dev --local --config .seo-visual-wrangler.json --ip 127.0.0.1 --port 3030 --inspector-port 0 --show-interactive-dev-session=false --persist-to "$RUNNER_TEMP/seo-worker-state" >"$RUNNER_TEMP/seo-worker.log" 2>&1 &
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3030/sitemap.xml >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "Candidate local Workers server not ready" >&2
+          exit 1
+      - name: Render priority pages and inspect 30 more
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/seo-visual"
+          "$RUNNER_TEMP/seo-browser/bin/python" - <<'PY'
+          import json, os, re, sys, pathlib, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          from playwright.sync_api import sync_playwright
+
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          out = root / 'seo-visual'
+          sha = (root / 'candidate-sha').read_text().strip()
+          base = 'http://127.0.0.1:3030'
+          event = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          if os.environ['GITHUB_EVENT_NAME'] == 'push':
+              priority = ['/blog/vol-algerie-ete-quand-reserver/', '/blog/quand-reserver-vol-pas-cher/']
+          else:
+              # The PR author lists the actual touched public URL paths on one line.
+              match = re.search(r'^SEO_VISUAL_PATHS:\s*(.+)$', event.get('pull_request',{}).get('body') or '', re.M)
+              if not match:
+                  raise SystemExit('Missing SEO_VISUAL_PATHS line in PR body')
+              priority = list(dict.fromkeys(match.group(1).split()))
+          if not priority or len(priority) > 15 or any(not re.fullmatch(r'/(?:[a-z0-9-]+/)*', p) for p in priority):
+              raise SystemExit('Invalid priority paths (use slash-terminated public paths)')
+
+          with urllib.request.urlopen(base+'/sitemap.xml', timeout=30) as res:
+              tree = ET.fromstring(res.read())
+          paths = sorted(set(urllib.parse.urlsplit(node.text).path for node in tree.findall('.//{*}loc') if node.text))
+          if not paths or any(p not in paths for p in priority):
+              raise SystemExit('Priority path missing from candidate sitemap')
+          remaining = [p for p in paths if p not in priority]
+          if len(remaining) < 30:
+              raise SystemExit('Fewer than 30 other sitemap pages')
+          # Evenly spaced sample, including the homepage where present.
+          sample = [remaining[round(i*(len(remaining)-1)/29)] for i in range(30)]
+          targets = list(dict.fromkeys(priority + sample))
+          visual = set(priority + sample[:2] + sample[-2:])
+          report = {'candidate_sha': sha, 'sitemap_count': len(paths), 'priority_paths': priority, 'rows': []}
+          viewports = {'desktop': {'width': 1440, 'height': 900}, 'mobile': {'width': 390, 'height': 844}}
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for device, viewport in viewports.items():
+                  context = browser.new_context(viewport=viewport, device_scale_factor=1,
+                        is_mobile=device=='mobile', has_touch=device=='mobile', locale='fr-FR')
+                  page = context.new_page()
+                  for path in targets if device == 'desktop' else [x for x in targets if x in visual]:
+                      row = {'path': path, 'viewport': device}
+                      try:
+                          response = page.goto(base + path, wait_until='domcontentloaded', timeout=30000)
+                          page.locator('h1').first.wait_for(state='visible', timeout=15000)
+                          page.evaluate("document.fonts.ready")
+                          row.update(page.evaluate("""() => ({
+                            title: document.title,
+                            h1: Array.from(document.querySelectorAll('h1')).map(x => x.textContent?.trim()),
+                            canonical: document.querySelector('link[rel="canonical"]')?.href ?? null,
+                            robots: Array.from(document.querySelectorAll('meta[name="robots"],meta[name="googlebot"]')).map(x => x.content),
+                            width: document.documentElement.clientWidth,
+                            scrollWidth: document.documentElement.scrollWidth
+                          })"""))
+                          row['status'] = response.status if response else None
+                          row['x_robots_tag'] = response.headers.get('x-robots-tag','') if response else ''
+                          row['overflow'] = row['scrollWidth'] > row['width'] + 2
+                          row['ok'] = (row['status']==200 and bool(row['title']) and len(row['h1'])==1 and
+                              bool(row['h1'][0]) and row['canonical']=='https://www.hiflight.fr'+path and
+                              'noindex' not in (' '.join(row['robots'])+' '+row['x_robots_tag']).lower() and not row['overflow'])
+                          if path in visual:
+                              # Load native lazy images by scrolling before capturing the unmodified page.
+                              max_y = min(page.evaluate('document.documentElement.scrollHeight'), 25000)
+                              for y in range(0, max_y, 700):
+                                  page.evaluate('(y) => window.scrollTo(0,y)', y)
+                                  page.wait_for_timeout(90)
+                              page.evaluate('window.scrollTo(0,0)')
+                              page.wait_for_timeout(300)
+                              row['image_failures'] = page.evaluate("""() => Array.from(document.images)
+                                .filter(i => i.complete && i.naturalWidth === 0 && i.getAttribute('src'))
+                                .length""")
+                              name = (path.strip('/').replace('/','--') or 'home')+'--'+device+'.jpg'
+                              page.screenshot(path=str(out / name), full_page=True, type='jpeg', quality=65, animations='disabled', timeout=30000)
+                              row['screenshot'] = name
+                              if row['image_failures']:
+                                  row['ok'] = False
+                      except Exception as e:
+                          row['ok'] = False
+                          row['error_type'] = type(e).__name__
+                      report['rows'].append(row)
+                      if not row['ok']:
+                          errors.append([path, device])
+                  context.close()
+              browser.close()
+          report['failures'] = errors
+          (out/'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))
+          print(f"Candidate {sha}: {len(targets)} distinct pages; {len(report['rows'])} rendered inspections; {len(errors)} failures")
+          for row in report['rows']:
+              print(row['viewport'], row['path'], 'PASS' if row['ok'] else 'FAIL')
+          total = sum(f.stat().st_size for f in out.iterdir() if f.is_file())
+          if total > 35*1024*1024:
+              # Keep the JSON only; do not consume excessive artifact storage.
+              for f in out.glob('*.jpg'): f.unlink()
+              raise SystemExit('Screenshot artifact exceeded 35 MiB')
+          sys.exit(1 if errors else 0)
+          PY
+      - name: Retain rendered review evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: seo-visual-${{ github.run_id }}
+          path: ${{ runner.temp }}/seo-visual/
+          retention-days: 1
+          if-no-files-found: error
