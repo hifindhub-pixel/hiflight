@@ -38,8 +38,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
   const related = post.relatedRoutes.map((s) => flightRoutes.find((r) => r.slug === s)).filter((r) => r !== undefined);
   const candidates = blogPosts.filter((p) => p.slug !== post.slug && p.heroImage && !isExpired(p));
-  const otherPosts = [...candidates.filter((p) => p.category === post.category), ...candidates.filter((p) => p.category !== post.category)]
-    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category) || b.published.localeCompare(a.published))
+  const relatedPostOrder = new Map((post.relatedPosts ?? []).map((relatedSlug, index) => [relatedSlug, index]));
+  const otherPosts = candidates
+    .sort((a, b) => {
+      const aPriority = relatedPostOrder.get(a.slug);
+      const bPriority = relatedPostOrder.get(b.slug);
+      if (aPriority !== undefined || bPriority !== undefined) {
+        return (aPriority ?? Number.MAX_SAFE_INTEGER) - (bPriority ?? Number.MAX_SAFE_INTEGER);
+      }
+      return Number(b.category === post.category) - Number(a.category === post.category) || b.published.localeCompare(a.published);
+    })
     .slice(0, 3);
   const cards = await Promise.all(related.map(async (route) => ({ route, stats: post.hideRelatedRouteEstimates ? null : await getRouteStats(route) })));
   const tableSlugs = post.sections.flatMap((section) => section.routeTable ?? []);
