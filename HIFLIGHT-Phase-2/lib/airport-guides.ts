@@ -55,7 +55,7 @@ export const airportGuides: Record<string, AirportGuide> = {
   },
   "paris-orly": {
     metaTitle: "Aéroport Paris-Orly (ORY) : accès, terminaux",
-    description: "Orly : accès par la ligne 14 du métro, le tramway T7 et les bus, bâtiments Orly 1-2 et Orly 3-4, temps de transfert et conseils pour comparer vos vols.",
+    description: "Paris-Orly (ORY) : accès en métro 14, RER B avec Orlyval, tram T7 et bus, terminaux Orly 1, 2, 3 et 4, conseils pour rejoindre Paris.",
     geo: { latitude: 48.7233, longitude: 2.3794 },
     distance: "environ 13 km au sud de Paris",
     toCentre: "25 à 45 min",
@@ -63,29 +63,30 @@ export const airportGuides: Record<string, AirportGuide> = {
     facts: [
       { label: "Code", value: "ORY (Orly)" },
       { label: "Distance", value: "environ 13 km du centre de Paris" },
-      { label: "Bâtiments", value: "Orly 1-2 et Orly 3-4" },
-      { label: "Accès principal", value: "Métro ligne 14, tramway T7, bus, taxi" }
+      { label: "Terminaux", value: "Orly 1, 2, 3 et 4" },
+      { label: "Accès principal", value: "Métro ligne 14, RER B avec Orlyval, tramway T7, bus, taxi" }
     ],
     access: [
-      { mode: "Métro ligne 14", detail: "La ligne 14 dessert l’aéroport depuis son prolongement de 2024 et le relie au centre de Paris en une trentaine de minutes environ." },
-      { mode: "Tramway T7", detail: "Le tramway T7 relie l’aéroport à Villejuif, où l’on retrouve le métro. C’est une alternative selon votre point de départ." },
+      { mode: "Métro ligne 14", detail: "La ligne 14 relie directement le centre de Paris à la station Aéroport d’Orly. Vérifiez les travaux et le titre de transport requis avant le départ." },
+      { mode: "RER B + Orlyval", detail: "Depuis Paris, prenez le RER B jusqu’à Antony, puis Orlyval vers l’aéroport." },
+      { mode: "Tramway T7", detail: "Le T7 relie Villejuif–Louis Aragon à l’aéroport d’Orly. C’est une alternative utile selon votre point de départ." },
       { mode: "Bus", detail: "Plusieurs lignes de bus relient l’aéroport à Paris et à la banlieue sud." },
       { mode: "Taxi", detail: "Orly est proche du centre : le taxi est souvent plus rapide que pour Roissy, mais la durée dépend des embouteillages." }
     ],
-    terminals: "L’aéroport est organisé en deux bâtiments principaux, Orly 1-2 et Orly 3-4. Le bâtiment dépend de votre compagnie : vérifiez-le sur votre confirmation de réservation avant de partir.",
+    terminals: "Paris-Orly compte quatre terminaux : Orly 1, 2 et 3 forment un ensemble continu, tandis qu’Orly 4 se trouve dans un bâtiment séparé. Vérifiez le terminal indiqué par votre compagnie avant de partir.",
     tips: [
       "Orly est apprécié pour les vols courts et pour les liaisons vers le Maghreb et l’Outre-mer : comparez-le avec Roissy.",
-      "Arrivez au moins deux heures avant un vol court ou moyen-courrier.",
+      "Vérifiez l’heure limite d’enregistrement et le terminal indiqués par votre compagnie avant de partir.",
       "Le trajet jusqu’à l’aéroport est plus court que pour Roissy ou Beauvais : tenez-en compte dans le prix total."
     ],
     faq: [
-      { question: "Comment aller à Orly depuis le centre de Paris ?", answer: "La ligne 14 du métro, le tramway T7 et plusieurs lignes de bus desservent l’aéroport. Comptez une trentaine de minutes par la ligne 14 depuis le centre." },
+      { question: "Comment aller à Orly depuis le centre de Paris ?", answer: "La ligne 14 dessert directement Aéroport d’Orly. Le RER B avec correspondance à Antony par Orlyval et le tram T7 depuis Villejuif–Louis Aragon sont les principales alternatives." },
       { question: "Orly ou Roissy-CDG : lequel choisir ?", answer: "Orly est plus proche de Paris et pratique pour les vols courts et moyens. Roissy propose davantage de long-courriers. Comparez le prix, l’horaire et le coût du transfert." },
-      { question: "Quels bâtiments à Orly ?", answer: "Orly se compose de deux bâtiments, Orly 1-2 et Orly 3-4. Le bon bâtiment est indiqué sur votre confirmation de vol." }
+      { question: "Quels sont les terminaux à Orly ?", answer: "Paris-Orly compte quatre terminaux. Orly 1, 2 et 3 forment un ensemble continu ; Orly 4 est séparé. Vérifiez le terminal indiqué par votre compagnie." }
     ],
     english: [
       "Paris Orly Airport (ORY) is located about 13 km south of Paris and handles many European, North African and overseas flights.",
-      "Metro line 14, tram T7 and buses connect it to the city; allow roughly 25 to 45 minutes to reach the centre."
+      "Paris-Orly has four terminals. Metro line 14, RER B with Orlyval and tram T7 connect the airport with Paris; check your terminal and route before travelling."
     ]
   },
   "paris-beauvais": {
