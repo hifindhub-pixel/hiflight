@@ -73,7 +73,7 @@ export const airportGuides: Record<string, AirportGuide> = {
       { mode: "Bus", detail: "Plusieurs lignes de bus relient l’aéroport à Paris et à la banlieue sud." },
       { mode: "Taxi", detail: "Orly est proche du centre : le taxi est souvent plus rapide que pour Roissy, mais la durée dépend des embouteillages." }
     ],
-    terminals: "Paris-Orly forme un terminal unique organisé en quatre secteurs de départs et d’arrivées : Orly 1, 2, 3 et 4. Orly 3 constitue la jonction entre les anciennes aérogare Ouest et Sud. Vérifiez le secteur indiqué par votre compagnie avant de partir.",
+    terminals: "Paris-Orly forme un terminal unique organisé en quatre secteurs de départs et d’arrivées : Orly 1, 2, 3 et 4. Orly 3 constitue la jonction entre les anciennes aérogares Ouest et Sud. Vérifiez le secteur indiqué par votre compagnie avant de partir.",
     tips: [
       "Orly est apprécié pour les vols courts et pour les liaisons vers le Maghreb et l’Outre-mer : comparez-le avec Roissy.",
       "Vérifiez l’heure limite d’enregistrement et le terminal indiqués par votre compagnie avant de partir.",
