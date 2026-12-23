@@ -55,7 +55,7 @@ export const airportGuides: Record<string, AirportGuide> = {
   },
   "paris-orly": {
     metaTitle: "Aéroport Paris-Orly (ORY) : accès, terminaux",
-    description: "Paris-Orly (ORY) : accès en métro 14, RER B avec Orlyval, tram T7 et bus, terminaux Orly 1, 2, 3 et 4, conseils pour rejoindre Paris.",
+    description: "Paris-Orly (ORY) : accès en métro 14, RER B avec Orlyval, tram T7 et bus, secteurs Orly 1, 2, 3 et 4, conseils pour rejoindre Paris.",
     geo: { latitude: 48.7233, longitude: 2.3794 },
     distance: "environ 13 km au sud de Paris",
     toCentre: "25 à 45 min",
@@ -63,7 +63,7 @@ export const airportGuides: Record<string, AirportGuide> = {
     facts: [
       { label: "Code", value: "ORY (Orly)" },
       { label: "Distance", value: "environ 13 km du centre de Paris" },
-      { label: "Terminaux", value: "Orly 1, 2, 3 et 4" },
+      { label: "Secteurs", value: "Orly 1, 2, 3 et 4" },
       { label: "Accès principal", value: "Métro ligne 14, RER B avec Orlyval, tramway T7, bus, taxi" }
     ],
     access: [
@@ -73,7 +73,7 @@ export const airportGuides: Record<string, AirportGuide> = {
       { mode: "Bus", detail: "Plusieurs lignes de bus relient l’aéroport à Paris et à la banlieue sud." },
       { mode: "Taxi", detail: "Orly est proche du centre : le taxi est souvent plus rapide que pour Roissy, mais la durée dépend des embouteillages." }
     ],
-    terminals: "Paris-Orly compte quatre terminaux : Orly 1, 2 et 3 forment un ensemble continu, tandis qu’Orly 4 se trouve dans un bâtiment séparé. Vérifiez le terminal indiqué par votre compagnie avant de partir.",
+    terminals: "Paris-Orly forme un terminal unique organisé en quatre secteurs de départs et d’arrivées : Orly 1, 2, 3 et 4. Orly 3 constitue la jonction entre les anciennes aérogare Ouest et Sud. Vérifiez le secteur indiqué par votre compagnie avant de partir.",
     tips: [
       "Orly est apprécié pour les vols courts et pour les liaisons vers le Maghreb et l’Outre-mer : comparez-le avec Roissy.",
       "Vérifiez l’heure limite d’enregistrement et le terminal indiqués par votre compagnie avant de partir.",
@@ -82,11 +82,11 @@ export const airportGuides: Record<string, AirportGuide> = {
     faq: [
       { question: "Comment aller à Orly depuis le centre de Paris ?", answer: "La ligne 14 dessert directement Aéroport d’Orly. Le RER B avec correspondance à Antony par Orlyval et le tram T7 depuis Villejuif–Louis Aragon sont les principales alternatives." },
       { question: "Orly ou Roissy-CDG : lequel choisir ?", answer: "Orly est plus proche de Paris et pratique pour les vols courts et moyens. Roissy propose davantage de long-courriers. Comparez le prix, l’horaire et le coût du transfert." },
-      { question: "Quels sont les terminaux à Orly ?", answer: "Paris-Orly compte quatre terminaux. Orly 1, 2 et 3 forment un ensemble continu ; Orly 4 est séparé. Vérifiez le terminal indiqué par votre compagnie." }
+      { question: "Quels sont les terminaux à Orly ?", answer: "Paris-Orly forme un terminal unique organisé en quatre secteurs : Orly 1, 2, 3 et 4. Vérifiez le secteur indiqué par votre compagnie." }
     ],
     english: [
       "Paris Orly Airport (ORY) is located about 13 km south of Paris and handles many European, North African and overseas flights.",
-      "Paris-Orly has four terminals. Metro line 14, RER B with Orlyval and tram T7 connect the airport with Paris; check your terminal and route before travelling."
+      "Paris-Orly is a single terminal organised into four areas: Orly 1, 2, 3 and 4. Metro line 14, RER B with Orlyval and tram T7 connect the airport with Paris; check your area and route before travelling."
     ]
   },
   "paris-beauvais": {
