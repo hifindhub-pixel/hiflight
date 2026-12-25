@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { createPriceCollector, quotaDelay } from '../lib/price-collector.ts';
+const url=new URL('https://fixture.invalid/matrix');
+const ok=(data)=>new Response(JSON.stringify({success:true,data}));
+const fixture=(outputs, opts={})=>{let time=0;const starts=[];let n=0;const collect=createPriceCollector({now:()=>time,wait:async ms=>{await new Promise(setImmediate);time+=ms;},fetcher:async()=>{starts.push(time);let r=outputs[Math.min(n++,outputs.length-1)];if(r instanceof Error)throw r;return r;},...opts});return {collect,starts};};
+const single=async(response)=>{let f=fixture([response]);return (await f.collect(url,'fixture')).kind;};
+assert.equal(await single(ok([])),'empty');
+assert.equal(await single(new Response('{bad json')),'invalid-json');
+assert.equal(await single(new Response(JSON.stringify({success:false,data:[]}))),'invalid-payload');
+assert.equal(await single(new Response('{}')),'invalid-payload');
+assert.equal(await single(ok([null,{value:0}])),'invalid-offers');
+let f=fixture([ok([null,{value:0},{value:123,depart_date:'2027-01-10'}])]);assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[{value:123,depart_date:'2027-01-10'}]});
+f=fixture([new Response('',{status:401})]);assert.equal((await f.collect(url,'fixture')).kind,'http-401');assert.equal(f.starts.length,1);
+f=fixture([new Response('',{status:503}),new Response('',{status:503})]);assert.equal((await f.collect(url,'fixture')).kind,'http-503');assert.deepEqual(f.starts,[0,1000]);
+f=fixture([new Error('fixture'),ok([])]);assert.equal((await f.collect(url,'fixture')).kind,'empty');assert.deepEqual(f.starts,[0,1000]);
+f=fixture([new Response('',{status:429,headers:{'retry-after':'1','x-rate-limit-reset':'2'}}),ok([])]);assert.equal((await f.collect(url,'fixture')).kind,'empty');assert.deepEqual(f.starts,[0,3000]);
+f=fixture([new Response('',{status:429,headers:{'retry-after':'120'}}),ok([])],{maxWaitMs:90000});assert.equal((await f.collect(url,'fixture')).kind,'http-429');assert.deepEqual(f.starts,[0]);
+f=fixture([ok([]),ok([]),ok([])]);await Promise.all([f.collect(url,'fixture'),f.collect(url,'fixture'),f.collect(url,'fixture')]);assert.deepEqual(f.starts,[0,250,500]);
+// Cold Paris departure hub: 92 routes x 6 months. No silent deadline truncation.
+f=fixture(Array.from({length:552},()=>ok([])));const hub=await Promise.all(Array.from({length:552},()=>f.collect(url,'fixture')));assert.equal(hub.length,552);assert.ok(hub.every(x=>x.kind==='empty'));assert.equal(f.starts.at(-1),551*250);
+f=fixture([new Response(JSON.stringify({data:[]}),{headers:{'x-rate-limit-remaining':'0','retry-after':'1'}}),ok([])]);await f.collect(url,'fixture');await f.collect(url,'fixture');assert.deepEqual(f.starts,[0,2000]);
+assert.equal(quotaDelay(new Headers({'retry-after':new Date(3000).toUTCString()}),0),4000);assert.equal(quotaDelay(new Headers(),0),61000);
+console.log('OK : price-collector (observations, retries, quota, pacing)');
