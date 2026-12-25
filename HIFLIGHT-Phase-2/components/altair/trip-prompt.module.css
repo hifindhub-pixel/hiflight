@@ -1,0 +1,15 @@
+.card { position: fixed; z-index: 48; right: 16px; bottom: 16px; display: grid; grid-template-columns: auto 1fr; gap: 14px; width: min(400px, calc(100vw - 32px)); padding: 20px; border-radius: 22px; color: var(--navy); background: #fff; box-shadow: 0 30px 80px rgba(3,12,29,.42), 0 0 0 1px rgba(7,22,47,.06); animation: in .4s cubic-bezier(.2,.8,.2,1) both; }
+.avatar { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--navy); }
+.text { min-width: 0; padding-right: 30px; }
+.text h2 { margin: 2px 0 6px; font-size: 19px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.text p { margin: 0; color: #5b6472; font-size: 14px; line-height: 1.45; }
+.close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #5b6472; background: none; cursor: pointer; }
+.close:hover { background: #f1f5f9; }
+.actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+.main, .other { flex: 1; display: grid; place-items: center; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+.main { flex: 1.5; color: var(--navy); background: var(--coral); }
+.other { color: var(--navy); background: #eef2f8; }
+.main:hover { filter: brightness(1.04); } .other:hover { background: #e1e8f2; }
+.main:focus-visible, .other:focus-visible, .close:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+@keyframes in { from { opacity: 0; transform: translateY(20px); } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

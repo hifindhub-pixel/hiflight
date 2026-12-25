@@ -6,12 +6,13 @@ import { FormEvent, MouseEvent, useCallback, useEffect, useId, useRef, useState 
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, MapPinned, ShieldCheck, X } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { wantsTripsAfterLogin } from "@/lib/trips";
 import styles from "./AuthExperience.module.css";
 
 function destinationAfterLogin() {
   const next = new URLSearchParams(window.location.search).get("next");
   // Only allow the protected destination, never an arbitrary redirect URL.
-  return next === "/world-map" || next === "/world-map?view=passport" ? next : "/";
+  return next === "/world-map" || next === "/world-map?view=passport" ? next : wantsTripsAfterLogin() ? "/compte/#mes-voyages" : "/";
 }
 
 type Mode = "signin" | "signup" | "forgot" | "reset";

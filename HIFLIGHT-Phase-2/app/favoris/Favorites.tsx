@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cityPhotoStyle, useCityPhoto } from "@/components/CityPhoto";
 import { useAuth } from "@/components/AuthProvider";
 import { loadFavs, saveFavs, setEmailAlerts, syncFromServer, type TestFav } from "@/lib/test-favorites";
+import { noteOpenedFlight } from "@/lib/trips";
 import styles from "./favoris.module.css";
 
 type Fav = TestFav;
@@ -276,7 +277,7 @@ export default function Favorites() {
                             <span><i style={{ width: `${reached ? 100 : pct}%` }} className={reached ? styles.full : ""} /></span>
                             <small>{reached ? "Seuil atteint, c'est le moment !" : `Encore ${gap} € avant ton seuil`}</small>
                           </div>
-                          <a href={f.link || "/"} {...(f.link ? { target: "_blank", rel: "noopener" } : {})} className={styles.cta}>Voir l&apos;offre<Icon d="M5 12h14M13 6l6 6-6 6" size={16} /></a>
+                          <a href={f.link || "/"} {...(f.link ? { target: "_blank", rel: "noopener" } : {})} className={styles.cta} onClick={() => { if (f.link) noteOpenedFlight([{ fromCode: f.fromCode, from: f.from, toCode: f.toCode, to: f.to, depart: f.date, price: f.now }]); }}>Voir l&apos;offre<Icon d="M5 12h14M13 6l6 6-6 6" size={16} /></a>
                         </div>
                       )}
                     </li>

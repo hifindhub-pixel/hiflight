@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, ChevronRight, CircleHelp, FileText, History, LogOut, Mail, MessageSquareText, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import MyTrips from "./MyTrips";
 import styles from "./AccountExperience.module.css";
 
 type SettingPanel = "login" | "history" | "account";
@@ -72,6 +73,8 @@ export default function AccountExperience() {
           </div>
         </section>
 
+        <MyTrips />
+
         <section className={styles.settings}>
           <div className={styles.settingsHeading}><h2>Gérer mon compte</h2></div>
           <div className={styles.settingsColumns}>
@@ -118,7 +121,7 @@ export default function AccountExperience() {
         <a className={styles.inspirationCard} href="https://blog.hiflight.fr"><img src="/account-landscape-v2.webp" alt="Lac et montagnes baignés de lumière" /><div><span>VOYAGER AUTREMENT</span><h2>De belles découvertes,<br />avec plus de sens.</h2><p>Conseils, inspirations et nouvelles façons d’imaginer vos prochains départs.</p><strong>Découvrir le blog <ArrowRight size={17} /></strong></div></a>
       </div>
 
-      {deleteOpen ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteOpen(false); }}><section className={styles.deleteModal} role="dialog" aria-modal="true" aria-labelledby="delete-account-title"><button className={styles.modalClose} aria-label="Fermer" onClick={() => setDeleteOpen(false)}><X size={20} /></button><span><Trash2 size={24} /></span><h2 id="delete-account-title">Supprimer définitivement votre compte ?</h2><p>Votre profil, vos pays visités, vos destinations et votre passeport seront effacés. Cette action est irréversible.</p><div><button onClick={() => setDeleteOpen(false)}>Annuler</button><button disabled={deleting} onClick={deleteAccount}>{deleting ? "Suppression…" : "Supprimer mon compte"}</button></div></section></div> : null}
+      {deleteOpen ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteOpen(false); }}><section className={styles.deleteModal} role="dialog" aria-modal="true" aria-labelledby="delete-account-title"><button className={styles.modalClose} aria-label="Fermer" onClick={() => setDeleteOpen(false)}><X size={20} /></button><span><Trash2 size={24} /></span><h2 id="delete-account-title">Supprimer définitivement votre compte ?</h2><p>Votre profil, vos voyages, vos pays visités, vos destinations et votre passeport seront effacés. Cette action est irréversible.</p><div><button onClick={() => setDeleteOpen(false)}>Annuler</button><button disabled={deleting} onClick={deleteAccount}>{deleting ? "Suppression…" : "Supprimer mon compte"}</button></div></section></div> : null}
     </main>
   );
 }

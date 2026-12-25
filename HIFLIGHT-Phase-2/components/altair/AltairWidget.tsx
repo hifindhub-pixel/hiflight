@@ -7,6 +7,7 @@ import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
 import { Choice, CityPick, type Option } from "./AltairFields";
 import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
+import { noteOpenedFlight } from "@/lib/trips";
 import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
@@ -307,7 +308,8 @@ export default function AltairWidget() {
           {!busy && offers.length > 0 && <p className={styles.count}>{info.includes("séjours les plus proches") ? `${offers.length} séjour${offers.length > 1 ? "s" : ""}, du plus proche de ta demande au plus éloigné` : f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
+              <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}
+                onClick={() => noteOpenedFlight([{ fromCode: lastSearch.current.origin, from: lastSearch.current.originName, toCode: o.destination, to: o.ville, depart: o.aller, back: o.retour, price: o.prix_eur }])}>
               <Thumb code={o.destination} name={o.ville} className={styles.thumb} />
               <div className={styles.route}>
                 {o.prix_eur === cheapest && <em>Le moins cher</em>}

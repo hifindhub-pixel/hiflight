@@ -6,6 +6,7 @@ import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { airportCities, AirportCity, findAirportCity } from "@/lib/airports";
 import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
 import { searchUrl } from "@/lib/content";
+import { noteOpenedFlight } from "@/lib/trips";
 import { trackPartnerClick, trackSearch } from "./Analytics";
 
 type Props = { origin?: string; destination?: string; originCode?: string; destinationCode?: string; compact?: boolean };
@@ -385,6 +386,10 @@ export default function SearchForm({ origin = "", destination = "", originCode =
 
     setError("");
     launchingRef.current = true;
+    const cityOf = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    noteOpenedFlight(tripType === "multicity"
+      ? multiLegs.map((leg) => ({ fromCode: leg.fromCode, from: cityOf(leg.from), toCode: leg.toCode, to: cityOf(leg.to), depart: leg.date }))
+      : [{ fromCode, from: cityOf(from), toCode, to: cityOf(to), depart: departure, back: tripType === "roundtrip" ? returnDate : undefined }]);
     setLaunching(true);
     // Ouverture immédiate, dans le geste de l'utilisateur, pour que le navigateur ne bloque pas le nouvel onglet.
     const flightTab = window.open(target.toString(), "_blank");

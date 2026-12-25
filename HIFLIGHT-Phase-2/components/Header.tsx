@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MouseEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { countDrops, loadFavs, onFavsChange, syncFromServer } from "@/lib/test-favorites";
+import { sendLocalTrips } from "@/lib/trips";
 
 const AuthExperience = dynamic(() => import("./AuthExperience"), { ssr: false });
 
@@ -25,7 +26,9 @@ export default function Header() {
 
   // Connecté : les favoris suivent le compte (si la table n'existe pas encore, on reste en local).
   useEffect(() => {
-    if (user?.id) void syncFromServer();
+    if (!user?.id) return;
+    void syncFromServer();
+    void sendLocalTrips();
   }, [user?.id]);
 
   useEffect(() => {
@@ -64,6 +67,7 @@ export default function Header() {
                     <div className="nav-menu" role="menu">
                       <div className="nav-menu-head"><strong>{displayName || "Mon compte"}</strong>{user?.email ? <small>{user.email}</small> : null}</div>
                       <Link role="menuitem" href="/compte" onClick={() => setMenuOpen(false)}>Mon compte</Link>
+                      <Link role="menuitem" href="/compte/#mes-voyages" onClick={() => setMenuOpen(false)}>Mes voyages</Link>
                       <Link role="menuitem" href="/favoris/" onClick={() => setMenuOpen(false)}>Mes vols favoris{drops ? <b>{drops}</b> : null}</Link>
                       <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void signOut(); }}>Se déconnecter</button>
                     </div>
