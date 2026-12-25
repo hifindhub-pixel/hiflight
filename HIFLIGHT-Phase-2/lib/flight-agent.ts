@@ -120,8 +120,11 @@ export async function searchFlights(input: Search, source: string) {
     const [list, ...extra] = await Promise.all([fetchPrices(undefined, period), ...destinations.map((d) => fetchPrices(d, period))]);
     if (!placeIndex || !list) return [list];
     // Pays entier : la première réponse donne une date par ville. Avec des filtres, ou peu de villes, on lit les dates de chaque ville.
-    const codes = [...new Set(list.filter(inCountry).map((o) => o.destination))].slice(0, 8);
-    if (!codes.length || (!narrow && codes.length >= 3)) return [list, ...extra];
+    const found = [...new Set(list.filter(inCountry).map((o) => o.destination))].filter((d) => !destinations.includes(d));
+    if (!narrow && found.length >= 3) return [list, ...extra];
+    // La liste générale s'arrête aux destinations les moins chères : pour un pays lointain, on interroge aussi ses villes principales.
+    const main = countrySet.size <= 3 ? (await Promise.all([...countrySet].map((c) => citiesOfCountry(c, [], countrySet.size > 1 ? 3 : 6)))).flat().map((c) => c.code) : [];
+    const codes = [...new Set([...found.slice(0, 8), ...main])].filter((d) => d !== origin).slice(0, 10);
     return [list, ...extra, ...(await Promise.all(codes.map((d) => fetchPrices(d, period))))];
   };
 
@@ -219,10 +222,9 @@ export async function searchFlights(input: Search, source: string) {
     lien: bookingLink(origin, o, maxStops === 0, source),
   }));
   const names = await cityNames([...new Set(offers.map((o) => o.destination))]);
-  if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, c.name); }
+  if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, displayName(o.destination, c.name)); }
   // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
-  const overseas: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", ZSE: "La Réunion (Saint-Pierre)", PMI: "Palma de Majorque" };
-  for (const code of Object.keys(overseas)) if (names.has(code) || offers.some((o) => o.destination === code)) names.set(code, overseas[code]);
+  for (const o of offers) names.set(o.destination, displayName(o.destination, names.get(o.destination) || o.destination));
   return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}), ...live };
 }
 
