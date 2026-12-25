@@ -10,6 +10,9 @@ export type RouteGuide = {
   checkedOn?: string;
   /** Titre de page orienté vers ce que les internautes cherchent ; {price} et {duration} sont remplacés. */
   searchTitle?: string;
+  /** Titre et description spécifiques si les relevés sont insuffisants. */
+  fallbackSearchTitle?: string;
+  fallbackSearchDescription?: string;
 };
 
 /** Date de vérification d’un repère : la sienne, sinon la date générale. */
@@ -131,6 +134,8 @@ export const routeGuides: Record<string, RouteGuide> = {
   "paris-washington": {
     checkedOn: "2026-12-09",
     searchTitle: "Vol Paris Washington dès {price} € · {duration}",
+    fallbackSearchTitle: "Vol Paris–Washington : durée et vols directs",
+    fallbackSearchDescription: "Comparez les vols Paris–Washington pour vos dates : durée du vol direct, aéroport Dulles (IAD), escales et transfert vers le centre-ville.",
     arrivalHeading: "De l’aéroport de Dulles au centre de Washington",
     arrival: [
       "Si votre vol atterrit à Dulles (IAD), la ligne Silver du métro de Washington dessert l’aéroport et traverse le centre-ville. Comptez environ une heure de trajet jusqu’à Metro Center, plus le temps de rejoindre la station depuis le terminal.",
@@ -145,6 +150,8 @@ export const routeGuides: Record<string, RouteGuide> = {
   "paris-la-reunion": {
     checkedOn: "2026-12-09",
     searchTitle: "Vol Paris La Réunion dès {price} € · {duration}",
+    fallbackSearchTitle: "Vol Paris–La Réunion : vols directs, Saint-Denis",
+    fallbackSearchDescription: "Comparez les vols Paris–La Réunion vers Saint-Denis (RUN) pour vos dates. Vol direct d’environ 11 h, départ Orly ou CDG, bagages à vérifier.",
     arrivalHeading: "De l’aéroport Roland-Garros à Saint-Denis et au reste de l’île",
     arrival: [
       "L’aéroport Roland-Garros se trouve à Sainte-Marie, à quelques kilomètres de Saint-Denis. Des lignes de car Car Jaune relient l’aéroport à Saint-Denis et à d’autres villes de l’île ; le site de l’aéroport annonce 2 € le trajet sur ces lignes.",

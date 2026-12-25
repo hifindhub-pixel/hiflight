@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const route = getRoute(slug);
   if (!route) return {};
   const stats = await getRouteStats(route);
-  const searchTitle = routeGuides[slug]?.searchTitle;
+  const guide = routeGuides[slug];
+  const searchTitle = guide?.searchTitle;
   const title = stats
     ? (searchTitle ? searchTitle.replace("{price}", String(stats.lowest.price)).replace("{duration}", route.duration) : `Vol ${route.origin} ${route.destination} dès ${stats.lowest.price} € : comparateur`)
-    : route.metaTitle;
-  const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : route.description;
+    : (guide?.fallbackSearchTitle ?? route.metaTitle);
+  const description = stats ? buildRouteDescription(`${route.origin} – ${route.destination}`, route.duration, stats.lowest.price) : (guide?.fallbackSearchDescription ?? route.description);
   return {
     title,
     description,
@@ -71,7 +72,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
             "@id": `${siteUrl}/vols/${route.slug}/#webpage`,
             url: `${siteUrl}/vols/${route.slug}/`,
             name: `${route.title} | HiFlight`,
-            description: route.description,
+            description: stats ? route.description : (guide?.fallbackSearchDescription ?? route.description),
             inLanguage: "fr-FR",
             dateModified: stats?.updatedAt ?? revisedOn,
             isPartOf: { "@type": "WebSite", url: `${siteUrl}/`, name: "HiFlight" },
