@@ -27,7 +27,10 @@ const securityHeaders = [
   },
 ];
 
+// Un seul worker pour que la cadence du collecteur soit commune au build avec jeton.
+const collectPrices = Boolean((process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim());
 const nextConfig: NextConfig = {
+  ...(collectPrices ? { staticPageGenerationTimeout: 300, experimental: { cpus: 1, staticGenerationMaxConcurrency: 1 } } : {}),
   trailingSlash: true,
   poweredByHeader: false,
   async headers() {
