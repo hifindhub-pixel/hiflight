@@ -1,5 +1,6 @@
 // Recherche de vols guidée HiFlight (sans IA) : page /assistant et application.
 import { airportCities } from "@/lib/airports";
+import { MAIN_CITIES } from "@/lib/regions";
 import { citiesOfCountry, displayName, getIndex } from "@/lib/places";
 
 const PRICE_API = process.env.TP_API_BASE || "https://api.travelpayouts.com";
@@ -172,7 +173,7 @@ export async function searchFlights(input: Search, source: string) {
   }
   // Aucun prix connu pour ce pays ou ces villes : on propose quand même leurs aéroports principaux, prix en direct.
   if (!filtered.length && !failed && (country || destinations.length)) {
-    const list = [...destinations, ...(country ? (await citiesOfCountry(country, [], 5)).map((c) => c.code) : [])].filter((d) => d !== origin).slice(0, 5);
+    const list = [...destinations, ...(country ? (await citiesOfCountry(country, [], countrySet.size > 1 ? 5 : Math.min(5, MAIN_CITIES[country]?.length || 3))).map((c) => c.code) : [])].filter((d) => d !== origin).slice(0, 5);
     if (!weekends.length) {
       const nights = input.min_nights ? Math.round((input.min_nights + (input.max_nights || input.min_nights)) / 2) : 7;
       const start = input.date || (input.month && input.month > today.slice(0, 7) ? `${input.month}-10` : new Date(Date.now() + 30 * dayMs).toISOString().slice(0, 10));
