@@ -79,22 +79,24 @@ export default async function AirportPage({ params }: { params: Promise<{ slug: 
         <ul>{guide.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
 
         <h2>Comparer les trois aéroports de Paris</h2>
-        <table className="price-table">
-          <thead><tr><th scope="col">Aéroport</th><th scope="col">Distance de Paris</th><th scope="col">Trajet vers le centre</th><th scope="col">Pour qui ?</th></tr></thead>
-          <tbody>
-            {airports.map((item) => {
-              const g = airportGuides[item.slug];
-              return (
-                <tr key={item.slug} className={item.slug === slug ? "is-low" : undefined}>
-                  <td><Link href={`/aeroports/${item.slug}`}>{item.name} ({item.code})</Link></td>
-                  <td>{g.distance}</td>
-                  <td>{g.toCentre}</td>
-                  <td>{g.bestFor}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-scroll" role="region" aria-label="Comparatif des aéroports de Paris" tabIndex={0}>
+          <table className="price-table">
+            <thead><tr><th scope="col">Aéroport</th><th scope="col">Distance de Paris</th><th scope="col">Trajet vers le centre</th><th scope="col">Pour qui ?</th></tr></thead>
+            <tbody>
+              {airports.map((item) => {
+                const g = airportGuides[item.slug];
+                return (
+                  <tr key={item.slug} className={item.slug === slug ? "is-low" : undefined}>
+                    <td><Link href={`/aeroports/${item.slug}`}>{item.name} ({item.code})</Link></td>
+                    <td>{g.distance}</td>
+                    <td>{g.toCentre}</td>
+                    <td>{g.bestFor}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <p className="price-note">Repères arrondis, à vérifier avant le départ : les horaires, tarifs et lignes de transport évoluent.</p>
 
         <h2>Questions fréquentes</h2>
