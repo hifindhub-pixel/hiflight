@@ -213,7 +213,7 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
       const inside = idx.cities.filter((c) => c.flightable && c.countryCode === named.code);
       return inside.length === 1 ? { kind: "city", city: inside[0] } : null;
     }
-    if (flightable?.length) return { kind: "city", city: bestCity(flightable) };
+    if (flightable?.length) { const own = named ? flightable.filter((c) => c.countryCode === named.code) : []; return { kind: "city", city: bestCity(own.length ? own : flightable) }; }
     if (exact?.length) {
       // Ville sans aéroport (Aix-en-Provence, Versailles…) : on propose l'aéroport le plus proche.
       const city = bestCity(exact);
@@ -342,8 +342,13 @@ export async function citiesOfCountry(code: string, first: string[] = [], limit 
 }
 
 /** Nom affiché pour les villes d'Outre-mer et quelques noms trompeurs (« Saint Denis » → « La Réunion (Saint-Denis) »). */
-const DISPLAY: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", ZSE: "La Réunion (Saint-Pierre)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", PMI: "Palma de Majorque" };
-export const displayName = (code: string, name: string) => DISPLAY[code] || name.replace(/^Ville de /, "");
+const DISPLAY: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", ZSE: "La Réunion (Saint-Pierre)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", PMI: "Palma de Majorque",
+  // Noms administratifs ou fautifs dans les données
+  BUD: "Budapest", JTR: "Santorin", LCA: "Larnaca", PFO: "Paphos", JER: "Jersey", SEZ: "Seychelles (Mahé)", CUR: "Curaçao", KWI: "Koweït", SBH: "Saint-Barthélemy", DOM: "Dominique", EIS: "Tortola", POS: "Trinité (Port-d'Espagne)", TAB: "Tobago", FAE: "Îles Féroé", GUM: "Guam", BOB: "Bora Bora",
+  LAX: "Los Angeles", SDQ: "Saint-Domingue", OSA: "Osaka", DAD: "Da Nang", BAH: "Bahreïn", EDI: "Édimbourg", FEZ: "Fès", BJM: "Bujumbura", SVD: "Saint-Vincent", BDA: "Bermudes", MLE: "Maldives (Malé)", MRU: "Île Maurice", ANU: "Antigua", GCI: "Guernesey", MLA: "Malte", IOM: "Île de Man", SFG: "Saint-Martin (Grand Case)",
+  SGN: "Hô Chi Minh-Ville", SAL: "San Salvador", GND: "La Grenade", SCL: "Santiago du Chili", SKB: "Saint-Kitts", PAP: "Port-au-Prince", GCM: "Grand Cayman", UVF: "Sainte-Lucie", SLU: "Sainte-Lucie (Castries)", BON: "Bonaire", AUA: "Aruba", KIN: "Kingston", PTY: "Panama", GPS: "Galápagos", IPC: "Île de Pâques", DAR: "Dar es Salaam", FPO: "Freeport", TBU: "Tonga", STT: "Saint-Thomas" };
+const DISPLAY_CURATED = new Map(airportCities.map((c) => [c.code, c.city]));
+export const displayName = (code: string, name: string) => DISPLAY[code] || DISPLAY_CURATED.get(code) || name.replace(/^Ville de /, "");
 export const isMajorCity = (code: string) => curated.has(code);
 
 export async function cityInfo(code: string) { return (await getIndex()).byCode.get(code); }
