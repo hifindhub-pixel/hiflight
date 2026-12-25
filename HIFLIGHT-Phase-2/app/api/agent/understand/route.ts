@@ -13,6 +13,30 @@ type AI = { run: (model: string, input: unknown) => Promise<AIResult> };
 
 const clean = (value: unknown, max = 60) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
+// Envies et mots courants qui ressemblent à un nom de ville sans en être un.
+const NOT_A_PLACE = new Set("soleil plage plages mer montagne neige ski chaud chaude froid calme fete fetes vacances sejour sejours escapade evasion tour monde europe afrique asie idee idees bon bons plan plans promo promos offre offres trop tres plus moins cher chere petit petite grand grande beau belle nuit nuits jour jours matin soir quelque part ailleurs loin pres rapide vite famille amis couple amoureux romantique lune miel".split(" "));
+
+/** Destination citée sans mot de liaison (« Week-end Londres depuis Marseille ») : on ne la garde que si le lieu existe. */
+async function looseDestination(leftover: string): Promise<string> {
+  const pretty = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
+  const find = async (part: string) => {
+    if (await matchPlace(part, { exact: true })) return NOT_A_PLACE.has(part) ? "" : part;
+    const words = part.split(" ").filter(Boolean).slice(0, 10);
+    for (let len = Math.min(words.length - 1, 4); len >= 1; len--) {
+      for (let i = 0; i + len <= words.length; i++) {
+        const gram = words.slice(i, i + len).join(" ");
+        if (gram.length < 4 || NOT_A_PLACE.has(gram)) continue;
+        if (await matchPlace(gram, { exact: true })) return gram;
+      }
+    }
+    // Faute de frappe (« Londre ») : seulement si le reste de la phrase est court et ne contient pas d'envie.
+    if (part.length >= 5 && words.length <= 3 && !words.some((w) => NOT_A_PLACE.has(w)) && await matchPlace(part)) return part;
+    return "";
+  };
+  const found = await Promise.all(leftover.split(/\s+(?:et|ou)\s+/).filter(Boolean).slice(0, 6).map(find));
+  return found.filter(Boolean).map(pretty).join(", ");
+}
+
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("cf-connecting-ip") || "local";
   if (!allowed(`u:${ip}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
@@ -21,9 +45,15 @@ export async function POST(request: NextRequest) {
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
   const today = new Date().toISOString().slice(0, 10);
   // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
-  const extra: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
+  const extra: { dest_only?: string; rest?: string; leftover?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
   const quick = parseSearch(text, today, extra);
-  if (quick) return NextResponse.json(quick);
+  if (quick) {
+    if (quick.anywhere && extra.leftover) {
+      const destination = await looseDestination(extra.leftover);
+      if (destination) return NextResponse.json({ ...quick, destination, anywhere: false });
+    }
+    return NextResponse.json(quick);
+  }
   // Salutations et bavardage : pas la peine de réveiller l'IA.
   if (/^\s*(?:bonjour|bonsoir|salut|coucou|hello|hey|merci|ca va|ça va|test|ok)\b[\s\S]{0,25}$/i.test(text) && !/vol|paris|depuis|vers/i.test(text)) return NextResponse.json({ error: "smalltalk" }, { status: 422 });
   // Seule la destination est donnée (« aller à Rome ») : on garde la destination, le client demandera le départ.

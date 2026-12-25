@@ -109,7 +109,7 @@ function toFrench(input: string) {
   return t.replace(/\s+/g, " ").trim();
 }
 
-export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
+export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; leftover?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
   let t = simplify(` ${toFrench(norm(input))} `);
   let date = "", month = "";
 
@@ -216,15 +216,21 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   t = t.replace(/\s(partout|n'importe ou|nimporte ou|destination libre|peu importe)(?=\s)/g, " ");
   const clean = (v?: string, article = false) => { const w = (v || "").replace(/\s+(?:s'il|svp).*$/, "").trim(); return article ? w.replace(/^(?:l'|la |le |les |en |au |aux )/, "") : w; };
   const stopAhead = `(?=\\s+(?:${STOP})(?:\\s|'|$)|\\s*$)`;
+  // « départ vendredi » : une fois la date lue, le mot « départ » resté seul ne sert plus à rien.
+  t = t.replace(/\s+/g, " ").replace(/\s(?:au )?depart(?=\s*$|\s(?:depuis|vers|pour)\s)/g, " ").replace(/\s+/g, " ");
   let origin = "";
   const originStop = `(?=\\s+(?:${STOP}|et|puis|mais|car|je|j'|on|nous|ou)(?:\\s|'|$)|\\s*$)`;
-  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|partant de|de)\\s+(.+?)${originStop}`));
+  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|en partance de|partant de|a partir de|depart de|depart(?! (?:depuis|de|d.|le|la|en|avant|apres|ce|cet|cette|vers|pour|a|au|matin|soir|\\d))|de)\\s+(.+?)${originStop}`));
   // « de » seul n'est un départ que s'il ouvre la phrase (« un vol de Nice… »), pas dans « Rio de Janeiro ».
   if (o && /^\s(?:de)\s/.test(o[0]) && trimNoise(t.slice(0, o.index)).length > 0) o = null;
   if (o) { origin = clean(o[1]); t = t.replace(o[0], " "); }
   let destination = "";
   const d = t.match(new RegExp(`\\s(?:vers|pour|direction|a destination de|a|au|aux|en|dans)\\s+(.+?)${stopAhead}`));
   if (d) destination = clean(d[1], true);
+  // « pour un week-end » ne laisse que des mots de remplissage : ce n'est pas une destination.
+  if (!trimNoise(destination)) destination = "";
+  // « Week-end Londres depuis Marseille » : le lieu est cité sans « vers ». On le transmet pour qu'il soit vérifié.
+  if (origin && !destination && !anywhereWords && out) out.leftover = trimNoise(t);
   if (anywhereWords || MONTHS.includes(destination)) destination = "";
   if (destination && !origin) { /* traité plus bas */ }
 

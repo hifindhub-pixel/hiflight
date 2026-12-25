@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { airportCities } from "@/lib/airports";
 import styles from "./altair.module.css";
 
-export type Place = { id?: string; code: string; name: string; countryName?: string; type?: "city" | "airport"; distanceKm?: number; referenceCity?: string };
+export type Place = { id?: string; code: string; name: string; countryName?: string; type?: "city" | "airport" | "country"; countryCode?: string; distanceKm?: number; referenceCity?: string };
 
 const popular: Place[] = airportCities.slice(0, 8).map((c) => ({ code: c.code, name: c.city, countryName: c.country, type: "city" }));
 
@@ -17,8 +17,8 @@ function useOutsideClose(ref: React.RefObject<HTMLElement | null>, close: () => 
 }
 
 /** Champ ville / aéroport : même logique que la barre de recherche du site. */
-export function CityPick({ label, text, setText, code, onPick }: {
-  label: string; text: string; setText: (v: string) => void; code: string; onPick: (code: string, name: string) => void;
+export function CityPick({ label, text, setText, code, onPick, countries = false }: {
+  label: string; text: string; setText: (v: string) => void; code: string; onPick: (code: string, name: string, countryCode?: string) => void; countries?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -38,10 +38,10 @@ export function CityPick({ label, text, setText, code, onPick }: {
     const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/cities/?mode=flight&q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const res = await fetch(`/api/cities/?mode=flight&q=${encodeURIComponent(query)}${countries ? "&country=1" : ""}`, { signal: controller.signal });
         if (!res.ok) throw new Error("unavailable");
         const data = (await res.json()) as { cities?: Place[] };
-        setMatches((data.cities || []).filter((c) => c.code).slice(0, 8));
+        setMatches((data.cities || []).filter((c) => c.code || c.type === "country").slice(0, 8));
         setActive(0);
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -50,9 +50,9 @@ export function CityPick({ label, text, setText, code, onPick }: {
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }, 220);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [open, query]);
+  }, [open, query, countries]);
 
-  function choose(p: Place) { onPick(p.code, p.name); setText(`${p.name} (${p.code})`); setOpen(false); setActive(0); }
+  function choose(p: Place) { if (p.type === "country") { onPick("", p.name, p.countryCode); setText(p.name); } else { onPick(p.code, p.name); setText(`${p.name} (${p.code})`); } setOpen(false); setActive(0); }
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else setActive((a) => Math.min(a + 1, matches.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
@@ -66,7 +66,7 @@ export function CityPick({ label, text, setText, code, onPick }: {
       <span>{label}</span>
       <div className={styles.inputWrap}>
         <input
-          value={text} autoComplete="off" placeholder="Ville ou aéroport" role="combobox" aria-label={label}
+          value={text} autoComplete="off" placeholder={countries ? "Pays, ville ou aéroport" : "Ville ou aéroport"} role="combobox" aria-label={label}
           aria-expanded={open} aria-autocomplete="list" aria-controls={listId}
           onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
           onChange={(e) => { setText(e.target.value); onPick("", ""); setOpen(true); setActive(0); }}
@@ -81,14 +81,14 @@ export function CityPick({ label, text, setText, code, onPick }: {
             <button key={`${p.id || p.code}-${i}`} type="button" role="option" aria-selected={i === active} className={i === active ? styles.active : ""}
               onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => choose(p)}>
               <span className={styles.cityCopy}>
-                <small>{p.type === "airport" ? "Aéroport" : "Ville"}</small>
+                <small>{p.type === "country" ? "Pays" : p.type === "airport" ? "Aéroport" : "Ville"}</small>
                 <strong>{p.name}</strong>
                 <em>{p.type === "airport" && p.distanceKm !== undefined && p.referenceCity ? `${p.distanceKm} km de ${p.referenceCity}` : p.countryName}</em>
               </span>
-              <b>{p.code}</b>
+              {p.code && <b>{p.code}</b>}
             </button>
           ))}
-          {!loading && !matches.length && <span className={styles.none}>Aucune ville trouvée. Essaie un code IATA.</span>}
+          {!loading && !matches.length && <span className={styles.none}>{countries ? "Aucun pays ni ville à ce nom. Vérifie l'orthographe." : "Aucune ville à ce nom. Vérifie l'orthographe."}</span>}
         </div>
       )}
     </div>
