@@ -1,6 +1,7 @@
 // Reconnaît villes et pays sous toutes leurs écritures (français, anglais, sans accent, fautes de frappe, surnoms courants).
 // Source : les listes de villes et de pays de Travelpayouts (noms français et anglais), mises en cache.
 import { airportCities } from "@/lib/airports";
+import { COUNTRY_KEYS, COUNTRY_NAMES, MAIN_CITIES, NO_AIRPORT, REGIONS } from "@/lib/regions";
 
 type RawCity = { code: string; name?: string | null; name_translations?: Record<string, string>; country_code?: string; has_flightable_airport?: boolean; coordinates?: { lat?: number; lon?: number } };
 type RawCountry = { code: string; name?: string | null; name_translations?: Record<string, string> };
@@ -19,12 +20,12 @@ export const stripArticle = (key: string) => key.replace(/^(?:l'|le |la |les |el
 // Surnoms et écritures que les listes officielles ne couvrent pas. « city: » = code ville, « pays: » = code pays.
 const ALIASES: Record<string, string> = {
   // Villes françaises sans aéroport (ou absentes des données) : l'aéroport où l'on part en pratique.
-  "versailles": "city:PAR", "cergy": "city:PAR", "cergy pontoise": "city:PAR", "marne la vallee": "city:PAR", "disneyland": "city:PAR", "disneyland paris": "city:PAR", "disney": "city:PAR", "chessy": "city:PAR", "roissy": "city:PAR", "roissy charles de gaulle": "city:PAR", "charles de gaulle": "city:PAR", "evry": "city:PAR", "boulogne billancourt": "city:PAR", "nanterre": "city:PAR", "creteil": "city:PAR", "argenteuil": "city:PAR", "montreuil": "city:PAR", "vincennes": "city:PAR", "meaux": "city:PAR", "melun": "city:PAR", "fontainebleau": "city:PAR", "chartres": "city:PAR", "troyes": "city:PAR", "reims": "city:PAR", "amiens": "city:PAR", "compiegne": "city:PAR", "saint quentin": "city:PAR", "le havre": "city:PAR", "blois": "city:PAR", "bourges": "city:PAR", "nevers": "city:PAR", "sens": "city:PAR", "auxerre": "city:PAR", "evreux": "city:PAR", "mantes la jolie": "city:PAR", "pontoise": "city:PAR", "saint germain en laye": "city:PAR", "ile de france": "city:PAR", "region parisienne": "city:PAR", "lens": "city:LIL", "arras": "city:LIL", "roubaix": "city:LIL", "tourcoing": "city:LIL", "villeneuve d'ascq": "city:LIL", "dunkerque": "city:LIL", "calais": "city:LIL", "boulogne sur mer": "city:LIL", "valenciennes": "city:LIL", "douai": "city:LIL", "cambrai": "city:LIL", "maubeuge": "city:LIL", "bethune": "city:LIL", "le touquet": "city:LIL", "mulhouse": "city:EAP", "bale mulhouse": "city:EAP", "euroairport": "city:EAP", "colmar": "city:EAP", "besancon": "city:EAP", "belfort": "city:EAP", "montbeliard": "city:EAP", "thionville": "city:LUX", "epinal": "city:ETZ", "verdun": "city:ETZ", "cannes": "city:NCE", "grasse": "city:NCE", "frejus": "city:NCE", "saint raphael": "city:NCE", "menton": "city:NCE", "monaco": "city:NCE", "monte carlo": "city:NCE", "antibes": "city:NCE", "juan les pins": "city:NCE", "cagnes sur mer": "city:NCE", "saint tropez": "city:NCE", "sainte maxime": "city:NCE", "draguignan": "city:NCE", "cote d'azur": "city:NCE", "hyeres": "city:TLN", "la seyne sur mer": "city:TLN", "sanary": "city:TLN", "aix en provence": "city:MRS", "aix": "city:MRS", "aubagne": "city:MRS", "la ciotat": "city:MRS", "martigues": "city:MRS", "salon de provence": "city:MRS", "arles": "city:MRS", "avignon": "city:MRS", "orange": "city:MRS", "carpentras": "city:MRS", "cassis": "city:MRS", "istres": "city:MRS", "marignane": "city:MRS", "provence": "city:MRS", "montelimar": "city:LYS", "bourg en bresse": "city:LYS", "macon": "city:LYS", "villefranche sur saone": "city:LYS", "vienne isere": "city:LYS", "roanne": "city:LYS", "annecy": "city:GVA", "thonon les bains": "city:GVA", "thonon": "city:GVA", "annemasse": "city:GVA", "chamonix": "city:GVA", "evian": "city:GVA", "evian les bains": "city:GVA", "megeve": "city:GVA", "morzine": "city:GVA", "haute savoie": "city:GVA", "aix les bains": "city:CMF", "albertville": "city:CMF", "courchevel": "city:CMF", "val d'isere": "city:CMF", "val thorens": "city:CMF", "tignes": "city:CMF", "les arcs": "city:CMF", "la plagne": "city:CMF", "meribel": "city:CMF", "savoie": "city:CMF", "narbonne": "city:MPL", "sete": "city:MPL", "ales": "city:MPL", "lunel": "city:MPL", "agde": "city:MPL", "cap d'agde": "city:MPL", "la grande motte": "city:MPL", "palavas": "city:MPL", "tarbes": "city:LDE", "lourdes": "city:LDE", "bagneres de bigorre": "city:LDE", "montauban": "city:TLS", "albi": "city:TLS", "auch": "city:TLS", "cahors": "city:TLS", "foix": "city:TLS", "castelnaudary": "city:TLS", "bayonne": "city:BIQ", "anglet": "city:BIQ", "saint jean de luz": "city:BIQ", "hendaye": "city:BIQ", "dax": "city:BIQ", "pays basque": "city:BIQ", "hossegor": "city:BIQ", "capbreton": "city:BIQ", "arcachon": "city:BOD", "libourne": "city:BOD", "mont de marsan": "city:BOD", "cognac": "city:BOD", "saintes": "city:BOD", "royan": "city:BOD", "angouleme": "city:BOD", "lacanau": "city:BOD", "bassin d'arcachon": "city:BOD", "la roche sur yon": "city:NTE", "cholet": "city:NTE", "vannes": "city:NTE", "les sables d'olonne": "city:NTE", "saint nazaire": "city:NTE", "la baule": "city:NTE", "pornic": "city:NTE", "noirmoutier": "city:NTE", "vendee": "city:NTE", "saint malo": "city:RNS", "dinard": "city:RNS", "saint brieuc": "city:RNS", "fougeres": "city:RNS", "vitre": "city:RNS", "porto vecchio": "city:FSC", "bonifacio": "city:FSC", "propriano": "city:FSC", "corte": "city:BIA", "l'ile rousse": "city:CLY", "ile rousse": "city:CLY", "vichy": "city:CFE", "moulins": "city:CFE", "le puy en velay": "city:CFE", "issoire": "city:CFE", "le mans": "city:TUF", "saumur": "city:TUF", "amboise": "city:TUF", "chinon": "city:TUF",
+  "versailles": "city:PAR", "cergy": "city:PAR", "cergy pontoise": "city:PAR", "marne la vallee": "city:PAR", "disneyland": "city:PAR", "disneyland paris": "city:PAR", "disney": "city:PAR", "chessy": "city:PAR", "roissy": "city:PAR", "roissy charles de gaulle": "city:PAR", "charles de gaulle": "city:PAR", "evry": "city:PAR", "boulogne billancourt": "city:PAR", "nanterre": "city:PAR", "creteil": "city:PAR", "argenteuil": "city:PAR", "montreuil": "city:PAR", "vincennes": "city:PAR", "meaux": "city:PAR", "melun": "city:PAR", "fontainebleau": "city:PAR", "chartres": "city:PAR", "troyes": "city:PAR", "reims": "city:PAR", "amiens": "city:PAR", "compiegne": "city:PAR", "saint quentin": "city:PAR", "le havre": "city:PAR", "blois": "city:PAR", "bourges": "city:PAR", "nevers": "city:PAR", "sens": "city:PAR", "auxerre": "city:PAR", "evreux": "city:PAR", "mantes la jolie": "city:PAR", "pontoise": "city:PAR", "saint germain en laye": "city:PAR", "ile de france": "city:PAR", "region parisienne": "city:PAR", "lens": "city:LIL", "arras": "city:LIL", "roubaix": "city:LIL", "tourcoing": "city:LIL", "villeneuve d'ascq": "city:LIL", "dunkerque": "city:LIL", "calais": "city:LIL", "boulogne sur mer": "city:LIL", "valenciennes": "city:LIL", "douai": "city:LIL", "cambrai": "city:LIL", "maubeuge": "city:LIL", "bethune": "city:LIL", "le touquet": "city:LIL", "mulhouse": "city:EAP", "bale mulhouse": "city:EAP", "euroairport": "city:EAP", "colmar": "city:EAP", "besancon": "city:EAP", "belfort": "city:EAP", "montbeliard": "city:EAP", "thionville": "city:LUX", "epinal": "city:ETZ", "verdun": "city:ETZ", "cannes": "city:NCE", "grasse": "city:NCE", "frejus": "city:NCE", "saint raphael": "city:NCE", "menton": "city:NCE", "monaco": "city:NCE", "monte carlo": "city:NCE", "antibes": "city:NCE", "juan les pins": "city:NCE", "cagnes sur mer": "city:NCE", "saint tropez": "city:NCE", "sainte maxime": "city:NCE", "draguignan": "city:NCE", "hyeres": "city:TLN", "la seyne sur mer": "city:TLN", "sanary": "city:TLN", "aix en provence": "city:MRS", "aix": "city:MRS", "aubagne": "city:MRS", "la ciotat": "city:MRS", "martigues": "city:MRS", "salon de provence": "city:MRS", "arles": "city:MRS", "avignon": "city:MRS", "orange": "city:MRS", "carpentras": "city:MRS", "cassis": "city:MRS", "istres": "city:MRS", "marignane": "city:MRS", "montelimar": "city:LYS", "bourg en bresse": "city:LYS", "macon": "city:LYS", "villefranche sur saone": "city:LYS", "vienne isere": "city:LYS", "roanne": "city:LYS", "annecy": "city:GVA", "thonon les bains": "city:GVA", "thonon": "city:GVA", "annemasse": "city:GVA", "chamonix": "city:GVA", "evian": "city:GVA", "evian les bains": "city:GVA", "megeve": "city:GVA", "morzine": "city:GVA", "haute savoie": "city:GVA", "aix les bains": "city:CMF", "albertville": "city:CMF", "courchevel": "city:CMF", "val d'isere": "city:CMF", "val thorens": "city:CMF", "tignes": "city:CMF", "les arcs": "city:CMF", "la plagne": "city:CMF", "meribel": "city:CMF", "savoie": "city:CMF", "narbonne": "city:MPL", "sete": "city:MPL", "ales": "city:MPL", "lunel": "city:MPL", "agde": "city:MPL", "cap d'agde": "city:MPL", "la grande motte": "city:MPL", "palavas": "city:MPL", "tarbes": "city:LDE", "lourdes": "city:LDE", "bagneres de bigorre": "city:LDE", "montauban": "city:TLS", "albi": "city:TLS", "auch": "city:TLS", "cahors": "city:TLS", "foix": "city:TLS", "castelnaudary": "city:TLS", "bayonne": "city:BIQ", "anglet": "city:BIQ", "saint jean de luz": "city:BIQ", "hendaye": "city:BIQ", "dax": "city:BIQ", "pays basque": "city:BIQ", "hossegor": "city:BIQ", "capbreton": "city:BIQ", "arcachon": "city:BOD", "libourne": "city:BOD", "mont de marsan": "city:BOD", "cognac": "city:BOD", "saintes": "city:BOD", "royan": "city:BOD", "angouleme": "city:BOD", "lacanau": "city:BOD", "bassin d'arcachon": "city:BOD", "la roche sur yon": "city:NTE", "cholet": "city:NTE", "vannes": "city:NTE", "les sables d'olonne": "city:NTE", "saint nazaire": "city:NTE", "la baule": "city:NTE", "pornic": "city:NTE", "noirmoutier": "city:NTE", "vendee": "city:NTE", "saint malo": "city:RNS", "dinard": "city:RNS", "saint brieuc": "city:RNS", "fougeres": "city:RNS", "vitre": "city:RNS", "porto vecchio": "city:FSC", "bonifacio": "city:FSC", "propriano": "city:FSC", "corte": "city:BIA", "l'ile rousse": "city:CLY", "ile rousse": "city:CLY", "vichy": "city:CFE", "moulins": "city:CFE", "le puy en velay": "city:CFE", "issoire": "city:CFE", "le mans": "city:TUF", "saumur": "city:TUF", "amboise": "city:TUF", "chinon": "city:TUF",
   // Îles et régions touristiques citées comme une ville, et homonymes étrangers à écarter (Montpelier aux États-Unis…)
   "bali": "city:DPS", "ile de bali": "city:DPS", "montpelier": "city:MPL", "marseilles": "city:MRS", "lyons": "city:LYS",
   "zanzibar": "city:ZNZ", "seychelles": "city:SEZ", "maurice": "city:MRU", "ile maurice": "city:MRU", "sicile": "city:PMO", "sardaigne": "city:CAG",
   "crete": "city:HER", "baleares": "city:PMI", "canaries": "city:TCI", "iles canaries": "city:TCI",
-  "tenerif": "city:TCI", "gran canaria": "city:LPA", "grande canarie": "city:LPA", "madere": "city:FNC", "acores": "city:PDL",
+  "tenerif": "city:TCI", "gran canaria": "city:LPA", "grande canarie": "city:LPA", "madere": "city:FNC", "cap": "city:CPT", "le cap": "city:CPT", "cape town": "city:CPT", "kuala lumpur": "city:KUL", "acores": "city:PDL",
   "sharm el sheikh": "city:SSH", "charm el cheikh": "city:SSH", "santorin": "city:JTR", "santorini": "city:JTR",
   "mykonos": "city:JMK", "corfou": "city:CFU", "rhodes": "city:RHO", "zante": "city:ZTH", "zakynthos": "city:ZTH", "phuket": "city:HKT", "maldives": "city:MLE",
   "la mecque": "city:JED", "mecque": "city:JED", "mecca": "city:JED", "makkah": "city:JED", "medine": "city:MED", "madinah": "city:MED", "al madinah": "city:MED", "medina": "city:MED",
@@ -44,17 +45,19 @@ const ALIASES: Record<string, string> = {
   "tel aviv": "city:TLV", "jerusalem": "city:JRS", "beyrouth": "city:BEY", "beirut": "city:BEY", "amman": "city:AMM", "bagdad": "city:BGW", "baghdad": "city:BGW", "teheran": "city:THR", "tehran": "city:THR",
   "bangkok": "city:BKK", "singapour": "city:SIN", "singapore": "city:SIN", "tokyo": "city:TYO", "osaka": "city:OSA", "seoul": "city:SEL", "shanghai": "city:SHA", "hong kong": "city:HKG", "hongkong": "city:HKG", "katmandou": "city:KTM", "kathmandu": "city:KTM",
   "reunion": "city:RUN", "la reunion": "city:RUN", "guadeloupe": "city:PTP", "martinique": "city:FDF", "guyane": "city:CAY", "tahiti": "city:PPT", "polynesie": "city:PPT", "nouvelle caledonie": "city:NOU", "mayotte": "city:DZA", "corse": "city:AJA", "jfk": "city:NYC", "cdg": "city:PAR", "orly": "city:PAR", "beauvais": "city:PAR",
-  "usa": "pays:US", "us": "pays:US", "etats unis": "pays:US", "etats unis d'amerique": "pays:US", "amerique": "pays:US", "uk": "pays:GB", "angleterre": "pays:GB", "grande bretagne": "pays:GB", "royaume uni": "pays:GB", "ecosse": "pays:GB", "pays de galles": "pays:GB",
-  "emirats": "pays:AE", "emirats arabes unis": "pays:AE", "eau": "pays:AE", "hollande": "pays:NL", "pays bas": "pays:NL", "tchequie": "pays:CZ", "republique tcheque": "pays:CZ", "coree": "pays:KR", "coree du sud": "pays:KR",
-  "birmanie": "pays:MM", "myanmar": "pays:MM", "turquie": "pays:TR", "turkey": "pays:TR", "turkiye": "pays:TR", "arabie saoudite": "pays:SA", "saudi arabia": "pays:SA", "ksa": "pays:SA",
-  "rd congo": "pays:CD", "rdc": "pays:CD", "cote d'ivoire": "pays:CI", "ivory coast": "pays:CI", "swaziland": "pays:SZ", "birmanie ": "pays:MM",
+  // Régions et États cités comme une destination : leur aéroport principal.
+  "ecosse": "city:EDI", "scotland": "city:EDI", "pays de galles": "city:CWL", "irlande du nord": "city:BFS", "hawai": "city:HNL", "hawaii": "city:HNL", "floride": "city:MIA", "florida": "city:MIA", "californie": "city:LAX", "california": "city:LAX", "texas": "city:DFW",
+  "alaska": "city:ANC", "toscane": "city:FLR", "pouilles": "city:BRI", "andalousie": "city:AGP", "catalogne": "city:BCN", "algarve": "city:FAO", "baviere": "city:MUC", "laponie": "city:RVN", "cappadoce": "city:ASR", "patagonie": "city:FTE",
+  "bretagne": "city:RNS", "provence": "city:MRS", "cote d'azur": "city:NCE", "alsace": "city:SXB", "normandie": "city:DOL", "cornouailles": "city:NQY", "kerala": "city:COK", "costa del sol": "city:AGP", "costa brava": "city:GRO", "dalmatie": "city:SPU",
+  "grenade": "city:GRX", "granada": "city:GRX", "salvador de bahia": "city:SSA", "bahia": "city:SSA", "panama city": "city:PTY", "lebanon": "pays:LB", "armenia": "pays:AM", "georgia": "pays:GE", "rio": "city:RIO", "rio de janeiro": "city:RIO",
+  "saint barth": "city:SBH", "st barth": "city:SBH", "saint barthelemy": "city:SBH", "saint martin": "city:SXM", "sint maarten": "city:SXM", "guyane francaise": "city:CAY", "bruxelle": "city:BRU",
 };// Clés passées par la même normalisation que les recherches (« saint » → « st », tirets → espaces).
 let aliasMap: Map<string, string> | null = null;
 const aliasTable = () => (aliasMap ??= new Map(Object.entries(ALIASES).map(([k, v]) => [norm(k), v])));
 
 
 let cache: { at: number; promise: Promise<Index> } | null = null;
-type Index = { airportCity: Map<string, string>; cities: CityEntry[]; byCode: Map<string, CityEntry>; countries: CountryEntry[]; byCountry: Map<string, CountryEntry>; cityKeys: Map<string, CityEntry[]>; countryKeys: Map<string, CountryEntry> };
+type Index = { airportCity: Map<string, string>; cities: CityEntry[]; byCode: Map<string, CityEntry>; countries: CountryEntry[]; byCountry: Map<string, CountryEntry>; cityKeys: Map<string, CityEntry[]>; countryKeys: Map<string, CountryEntry>; served: Set<string>; compounds: Set<string> };
 
 async function load(url: string): Promise<unknown[]> {
   try {
@@ -82,13 +85,22 @@ async function build(): Promise<Index> {
     const keys = [...new Set([name, ...Object.values(c.name_translations || {})].map(norm).filter(Boolean))];
     return { code: c.code, name, en, countryCode: c.country_code!, flightable: c.has_flightable_airport !== false, lat: c.coordinates?.lat, lon: c.coordinates?.lon, keys };
   });
+  for (const c of countries) { c.keys = [...new Set([...c.keys, ...(COUNTRY_KEYS[c.code] || []).map(norm)])]; if (COUNTRY_NAMES[c.code]) { c.name = COUNTRY_NAMES[c.code]; if (!c.keys.includes(norm(c.name))) c.keys.push(norm(c.name)); } }
   const byCode = new Map(cities.map((c) => [c.code, c]));
   const byCountry = new Map(countries.map((c) => [c.code, c]));
   const cityKeys = new Map<string, CityEntry[]>();
   for (const city of cities) for (const key of city.keys) { const list = cityKeys.get(key); if (list) list.push(city); else cityKeys.set(key, [city]); }
   const countryKeys = new Map<string, CountryEntry>();
   for (const country of countries) for (const key of country.keys) countryKeys.set(key, country);
-  return { airportCity, cities, byCode, countries, byCountry, cityKeys, countryKeys };
+  // « Congo », « Irlande »… : l'écriture choisie à la main l'emporte sur un nom officiel identique.
+  for (const [code, keys] of Object.entries(COUNTRY_KEYS)) { const country = byCountry.get(code); if (country) for (const key of keys) countryKeys.set(norm(key), country); }
+  const served = new Set(cities.filter((c) => c.flightable).map((c) => c.countryCode));
+  // Noms composés avec un mot de liaison (« Rio de Janeiro », « Corée du Nord », « Trinité-et-Tobago ») : à garder d'un bloc dans une phrase.
+  const LINK = /\s(?:de|du|des|d'|et|e|and|of|la|le|les|en|au|aux|a|y|sur|sous|ou|the)\s|\s(?:d'|l')/;
+  const compounds = new Set<string>();
+  for (const key of [...countryKeys.keys(), ...aliasTable().keys(), ...REGIONS.flatMap((r) => r.keys)]) if (LINK.test(key)) compounds.add(key);
+  for (const city of cities) if (city.flightable) for (const key of city.keys) if (LINK.test(key)) compounds.add(key);
+  return { airportCity, cities, byCode, countries, byCountry, cityKeys, countryKeys, served, compounds };
 }
 
 export function getIndex(): Promise<Index> {
@@ -145,13 +157,32 @@ function nearestAirport(idx: Index, from: CityEntry): CityEntry | null {
 const NEAR_FR = new Set(["BE", "CH", "LU", "MC", "MA", "DZ", "TN", "RE", "GP", "MQ", "GF", "YT", "PF", "NC"]);
 const rank = (c: CityEntry) => (c.flightable ? 0 : 4) + (curated.has(c.code) ? 0 : 2) + (c.countryCode === "FR" ? 0 : NEAR_FR.has(c.countryCode) ? 0.25 : 0.5);
 
+const regionByKey = new Map(REGIONS.flatMap((r) => r.keys.map((k) => [norm(k), { code: r.codes.split(" ").join(","), name: r.name, keys: r.keys } as CountryEntry])));
+
+/** Garde d'un bloc les noms composés d'une phrase : « Rio de Janeiro depuis Lyon » → « Rio-de-Janeiro depuis Lyon ». */
+export async function protectNames(text: string): Promise<string> {
+  const { compounds } = await getIndex();
+  const words = [...text.matchAll(/[\p{L}\p{M}]+/gu)].map((m) => ({ at: m.index!, end: m.index! + m[0].length }));
+  let out = "", from = 0;
+  for (let i = 0; i < words.length; i++) {
+    for (let n = Math.min(8, words.length - i); n >= 2; n--) {
+      const at = words[i].at, end = words[i + n - 1].end, raw = text.slice(at, end);
+      if (/[^\p{L}\p{M}\s'’`´-]/u.test(raw) || !compounds.has(norm(raw))) continue;
+      out += text.slice(from, at) + raw.replace(/\s+/g, "-");
+      from = end; i += n - 1;
+      break;
+    }
+  }
+  return out + text.slice(from);
+}
+
 /** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
-export async function matchPlace(query: string, opts: { strictCity?: boolean; exact?: boolean } = {}): Promise<PlaceMatch | null> {
+export async function matchPlace(query: string, opts: { strictCity?: boolean; exact?: boolean; whole?: boolean } = {}): Promise<PlaceMatch | null> {
   const key = norm(query);
   if (key.length < 2) return null;
   const idx = await getIndex();
   const bare = stripArticle(key);
-  const tries = [...new Set([key, bare])];
+  const tries = opts.whole ? [key] : [...new Set([key, bare])];
 
   const aliasOf = (k: string) => {
     const a = aliasTable().get(k);
@@ -167,12 +198,22 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
     // Les correspondances choisies à la main passent avant tout (Montpelier → Montpellier, Bali → Denpasar).
     const alias = aliasOf(k);
     if (alias?.kind === "city") return alias;
+    const region = regionByKey.get(k);
+    if (region) return opts.strictCity ? null : { kind: "country", country: region };
     const exact = idx.cityKeys.get(k);
     const flightable = exact?.filter((c) => c.flightable);
+    // Nom de pays : il passe avant une ville étrangère du même nom (Panama et Panama City en Floride, Liberia au Costa Rica).
+    const named = idx.countryKeys.get(k) || (alias?.kind === "country" ? alias.country : undefined);
+    if (named && !flightable?.some((c) => c.countryCode === named.code)) {
+      const hub = idx.served.has(named.code) ? undefined : idx.byCode.get(NO_AIRPORT[named.code] || "");
+      if (hub) return { kind: "city", city: hub, near: named.name };
+      if (!idx.served.has(named.code)) return null;
+      // Pays donné comme départ (« depuis la Belgique ») : on demandera la ville, sauf s'il n'y a qu'un aéroport.
+      if (!opts.strictCity) return { kind: "country", country: named };
+      const inside = idx.cities.filter((c) => c.flightable && c.countryCode === named.code);
+      return inside.length === 1 ? { kind: "city", city: inside[0] } : null;
+    }
     if (flightable?.length) return { kind: "city", city: bestCity(flightable) };
-    if (alias && !(opts.strictCity && alias.kind === "country")) return alias;
-    const country = idx.countryKeys.get(k);
-    if (country && !opts.strictCity) return { kind: "country", country };
     if (exact?.length) {
       // Ville sans aéroport (Aix-en-Provence, Versailles…) : on propose l'aéroport le plus proche.
       const city = bestCity(exact);
@@ -193,7 +234,7 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
     const starts: CityEntry[] = [];
     for (const [k, list] of idx.cityKeys) if (k.startsWith(bare) || k.split(" ").some((w) => w.length >= 3 && w.startsWith(bare) && bare.length >= 4)) for (const c of list) if (c.flightable) starts.push(c);
     if (starts.length) return { kind: "city", city: bestCity(starts) };
-    if (!opts.strictCity) for (const [k, c] of idx.countryKeys) if (k.startsWith(bare)) return { kind: "country", country: c };
+    if (!opts.strictCity) for (const [k, c] of idx.countryKeys) if (k.startsWith(bare) && idx.served.has(c.code)) return { kind: "country", country: c };
   }
 
   // 3. Fautes de frappe : 1 erreur jusqu'à 6 lettres, 2 au-delà (villes et pays)
@@ -205,13 +246,16 @@ export async function matchPlace(query: string, opts: { strictCity?: boolean; ex
       const d = distance(bare, stripArticle(k), max);
       if (d > max) continue;
       const city = bestCity(list.filter((c) => c.flightable));
-      if (!city) continue;
+      // Deux erreurs et une première lettre différente : ce n'est plus une faute de frappe (Maghreb / Zagreb).
+      if (!city || (d >= 2 && k[0] !== bare[0])) continue;
       near.push({ d, city });
       if (!best || d < best.d || (d === best.d && best.city && rank(city) < rank(best.city))) best = { d, city };
     }
     if (!opts.strictCity) for (const [k, country] of idx.countryKeys) {
+      if (!idx.served.has(country.code)) continue;
       const d = distance(bare, stripArticle(k), max);
-      if (d <= max && (!best || d < best.d)) best = { d, country };
+      // À égalité, le pays l'emporte sur une ville peu connue (« Angletere », « Itali »).
+      if (d <= max && (!best || d < best.d || (d === best.d && best.city && !curated.has(best.city.code)))) best = { d, country };
     }
     for (const [k] of aliasTable()) {
       const d = distance(bare, k, max);
@@ -265,31 +309,35 @@ export async function suggestCountries(query: string, limit = 2): Promise<{ coun
   const idx = await getIndex();
   const found = new Map<string, { country: CountryEntry; s: number }>();
   const push = (country: CountryEntry | undefined, s: number) => { if (country && s < (found.get(country.code)?.s ?? 99)) found.set(country.code, { country, s }); };
-  for (const [k, target] of aliasTable()) {
-    if (!target.startsWith("pays:")) continue;
-    if (k === key || k === bare) push(idx.byCountry.get(target.slice(5)), 0);
-    else if (bare.length >= 4 && k.startsWith(bare)) push(idx.byCountry.get(target.slice(5)), 1);
+  for (const [k, region] of regionByKey) {
+    if (k === key || k === bare) push(region, 0);
+    else if (bare.length >= 4 && k.startsWith(bare)) push(region, 1.5);
   }
   for (const [k, country] of idx.countryKeys) {
     const kk = stripArticle(k);
-    if (kk === bare) push(country, 0);
+    if (!idx.served.has(country.code) && !NO_AIRPORT[country.code]) continue;
+    if (kk === bare || k === key) push(country, 0);
     else if (bare.length >= 3 && kk.startsWith(bare)) push(country, bare.length >= 4 ? 1 : 2);
   }
   // Faute de frappe (« Tailande »), seulement si aucune ville ne porte ce nom.
   if (!found.size && bare.length >= 5 && !idx.cityKeys.has(bare)) {
     const max = Math.min(2, tolerance(bare.length));
-    for (const [k, country] of idx.countryKeys) { const d = distance(bare, stripArticle(k), max); if (d <= max) push(country, 2 + d); }
+    for (const [k, country] of idx.countryKeys) { if (!idx.served.has(country.code)) continue; const d = distance(bare, stripArticle(k), max); if (d <= max && (d < 2 || k[0] === bare[0])) push(country, 2 + d); }
   }
   return [...found.values()].sort((a, b) => a.s - b.s || a.country.name.length - b.country.name.length).slice(0, limit)
-    .map(({ country, s }) => ({ country, strong: s <= 1 || !idx.cityKeys.has(bare) && s > 2 }));
+    .map(({ country, s }) => ({ country, strong: s <= 1.5 || !idx.cityKeys.has(bare) && s > 2 }));
 }
 
 /** Villes desservies d'un pays, les grandes destinations d'abord (`first` : codes déjà classés par popularité). */
 export async function citiesOfCountry(code: string, first: string[] = [], limit = 7): Promise<CityEntry[]> {
   const idx = await getIndex();
-  const order = [...airportCities.map((c) => c.code), ...first];
+  const codes = new Set(code.split(","));
+  const main = [...codes].flatMap((c) => (codes.size > 1 ? (MAIN_CITIES[c] || []).slice(0, 1) : MAIN_CITIES[c] || []));
+  // Une région : une grande ville par pays, les plus demandées du site d'abord.
+  const order = codes.size > 1 ? [...airportCities.map((c) => c.code).filter((c) => main.includes(c)), ...main] : [...main, ...first, ...airportCities.map((c) => c.code)];
   const pos = (c: CityEntry) => { const i = order.indexOf(c.code); return i < 0 ? 9999 : i; };
-  const known = idx.cities.filter((c) => c.countryCode === code && c.flightable).sort((a, b) => pos(a) - pos(b) || a.name.localeCompare(b.name, "fr"));
+  const known = idx.cities.filter((c) => codes.has(c.countryCode) && c.flightable).sort((a, b) => pos(a) - pos(b) || a.name.localeCompare(b.name, "fr"));
+  if (!known.length) { const hub = idx.byCode.get(NO_AIRPORT[code] || ""); return hub ? [hub] : []; }
   return known.slice(0, limit);
 }
 

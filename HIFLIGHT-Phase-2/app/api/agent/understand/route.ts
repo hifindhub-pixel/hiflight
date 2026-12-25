@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { allowed } from "@/lib/flight-agent";
 import { extractWhen, parseSearch, type ParsedSearch } from "@/lib/parse-search";
-import { matchPlace } from "@/lib/places";
+import { matchPlace, norm, protectNames } from "@/lib/places";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
@@ -14,7 +14,9 @@ type AI = { run: (model: string, input: unknown) => Promise<AIResult> };
 const clean = (value: unknown, max = 60) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 // Envies et mots courants qui ressemblent à un nom de ville sans en être un.
-const NOT_A_PLACE = new Set("soleil plage plages mer montagne neige ski chaud chaude froid calme fete fetes vacances sejour sejours escapade evasion tour monde europe afrique asie idee idees bon bons plan plans promo promos offre offres trop tres plus moins cher chere petit petite grand grande beau belle nuit nuits jour jours matin soir quelque part ailleurs loin pres rapide vite famille amis couple amoureux romantique lune miel".split(" "));
+const NOT_A_PLACE = new Set("soleil plage plages mer montagne neige ski chaud chaude froid calme fete fetes vacances sejour sejours escapade evasion tour monde idee idees bon bons plan plans promo promos offre offres trop tres plus moins cher chers chere cheres petit petite grand grande beau belle nuit nuits jour jours matin soir quelque part ailleurs loin pres rapide vite famille amis couple amoureux romantique amoureuse nature lune miel".split(" "));
+
+const FILLER = new Set("pas peu bien tout tous toute toutes sympa sympas cool top super genial geniale meilleur meilleure meilleurs meilleures bas basse basses dernier derniere derniers minute dispo disponible disponibles possible possibles rapidement vite bientot prochain prochaine prochainement urgent urgence ouvert ouverte flexible flexibles dates date environ vers autour alentours comme genre style type sorte truc quelque chose nimporte importe surprise surprises surprends moi toi lui elle nous vous eux ils elles que qui quoi dont est sont ete etre avoir fait faire fais ferait peut peux pourrait pouvez veut veux voudrais envie besoin cherche recherche trouve trouver propose proposer montre montrer donne donner destination destinations endroit endroits ville villes pays lieu lieux ile iles vol vols avion billet billets ticket voyage voyages voyager partir aller decouvrir visiter changer air reposer detente detendre bronzer baigner surf surfer plongee randonnee culture nature camping hotel tarif tarifs prix economique economiques budget max maximum minimum euros mais avec sans pour par sur dans chez les des une aux ces cette ses mes tes nos vos leur leurs son sa mon ton notre votre apres avant pendant durant entre jusqu jusque depart arrivee retour aller-retour simple semaine semaines mois annee week-end weekend jour jours nuit nuits janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche printemps automne hiver famille enfants enfant bebe adulte adultes personne personnes merci bonjour salut svp stp please allo coucou hello direct directs escale escales".split(" "));
 
 /** Destination citée sans mot de liaison (« Week-end Londres depuis Marseille ») : on ne la garde que si le lieu existe. */
 async function looseDestination(leftover: string): Promise<string> {
@@ -37,6 +39,33 @@ async function looseDestination(leftover: string): Promise<string> {
   return found.filter(Boolean).map(pretty).join(", ");
 }
 
+const ORIGIN_MARK = /(?:^|\s)(?:depuis|depart|partant|partance|from|desde|partir de|pars de|part de|partons de|decollage|decoller|decolle|habite|suis a|suis sur)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
+const DEST_MARK = /(?:^|\s)(?:vers|pour|destination|direction|to|aller|visiter|voir|en|aux|arrivee)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
+/** Repère tous les lieux cités dans la phrase et devine lequel est le départ. Filet de sécurité quand la lecture mot à mot est douteuse. */
+async function scanPlaces(phrase: string): Promise<{ origin: string; destinations: string[] } | null> {
+  const words = norm(phrase).replace(/[^\p{L}\d' ]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 40);
+  const hits: { name: string; at: number; city: boolean; mark: "o" | "w" | "d" | "p" | "" }[] = [];
+  for (let i = 0; i < words.length; i++) {
+    for (let len = Math.min(8, words.length - i); len >= 1; len--) {
+      const gram = words.slice(i, i + len).join(" ");
+      if (/\d/.test(gram) || (len === 1 && (gram.length < 3 || NOT_A_PLACE.has(gram) || FILLER.has(gram))) || /^(?:la|le|les|l'|de|du|des|en|au|aux|a|et|ou|un|une)\s/.test(gram) && len > 1 && !(await matchPlace(gram, { exact: true, whole: true }))) continue;
+      const m = await matchPlace(gram, { exact: true });
+      if (!m) continue;
+      const before = words.slice(Math.max(0, i - 4), i).join(" ");
+      // « de » seul est un indice faible (« Londres de Marseille »), et « envie de Tokyo » n'en est pas un.
+      const bare = /(?:^|\s)de$/.test(before) && !/(?:destination|envie|idee|ile|iles|cote|reve|prix|tarif|direction) de$/.test(before);
+      hits.push({ name: gram, at: i, city: m.kind === "city", mark: ORIGIN_MARK.test(before) ? "o" : bare ? "w" : /(?:^|\s)pour(?: (?:la|le|les|l))?$/.test(before) && !hits.length ? "p" : DEST_MARK.test(before) ? "d" : "" });
+      i += len - 1;
+      break;
+    }
+  }
+  if (hits.length < 2) return null;
+  const from = hits.find((h) => h.mark === "o" && h.city) || hits.find((h) => h.mark === "w" && h.city) || hits.find((h) => h.mark !== "d" && h.city) || hits.find((h) => h.city);
+  if (!from) return null;
+  const destinations = hits.filter((h) => h !== from).map((h) => h.name);
+  return { origin: from.name, destinations };
+}
+
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("cf-connecting-ip") || "local";
   if (!allowed(`u:${ip}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
@@ -44,13 +73,42 @@ export async function POST(request: NextRequest) {
   try { text = clean(((await request.json()) as { text?: string }).text, 240); } catch { /* corps invalide */ }
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
   const today = new Date().toISOString().slice(0, 10);
+  // Noms composés gardés d'un bloc avant la lecture (« Rio de Janeiro », « Corée du Nord », « Trinité-et-Tobago »).
+  const phrase = await protectNames(text).catch(() => text);
   // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
   const extra: { dest_only?: string; rest?: string; leftover?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> } = {};
-  const quick = parseSearch(text, today, extra);
+  const quick = parseSearch(phrase, today, extra);
+  const cap = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
+  const exact = async (v: string, strictCity = false) => !!(await matchPlace(v, { strictCity, exact: true }));
+  // La lecture est sûre si le départ et chaque destination sont des lieux connus ; sinon on repart des lieux cités.
+  const sure = !!quick && (await exact(quick.origin, true)) && (quick.anywhere ? !extra.leftover || (await Promise.all(extra.leftover.split(/\s+(?:et|ou)\s+|\s*,\s*/).filter(Boolean).map((d) => exact(d)))).every(Boolean) : (await Promise.all(quick.destination.split(", ").map((d) => exact(d)))).every(Boolean));
+  if (!sure) {
+    const seen = await scanPlaces(phrase);
+    const base = quick || extra.base;
+    if (seen && quick?.other_origin) seen.destinations = seen.destinations.filter((d) => d !== norm(quick.other_origin!));
+    if (seen && seen.destinations.length && base) return NextResponse.json({ ...base, origin: cap(seen.origin), destination: seen.destinations.map(cap).join(", "), anywhere: false });
+  }
   if (quick) {
+    // « depuis Marseille, Londres en août » : les deux villes se suivent sans mot de liaison.
+    if (!extra.leftover) {
+      const w = quick.origin.split(" ");
+      if (w.length >= 2 && !(await matchPlace(quick.origin, { strictCity: true, exact: true }))) {
+        for (let i = 1; i < w.length; i++) {
+          const left = w.slice(0, i).join(" "), right = w.slice(i).join(" ");
+          if (!(await matchPlace(left, { strictCity: true, exact: true }))) continue;
+          const destination = await looseDestination(right.toLowerCase());
+          if (destination) return NextResponse.json({ ...quick, origin: left, destination: [destination, quick.destination].filter(Boolean).join(", "), anywhere: false });
+        }
+      }
+    }
+    // « partir au soleil », « à la mer » : une envie, pas une ville.
+    if (quick.destination && quick.destination.toLowerCase().split(/[\s,]+/).every((w) => NOT_A_PLACE.has(w) || FILLER.has(w))) return NextResponse.json({ ...quick, destination: "", anywhere: true });
     if (quick.anywhere && extra.leftover) {
       const destination = await looseDestination(extra.leftover);
       if (destination) return NextResponse.json({ ...quick, destination, anywhere: false });
+      // Un lieu cité mais inconnu : on le dit au client, on ne lance surtout pas une recherche au hasard.
+      const unknown = extra.leftover.split(/[\s,]+/).filter((w) => /\p{L}{3}/u.test(w) && !NOT_A_PLACE.has(w) && !FILLER.has(w));
+      if (unknown.length && unknown.length <= 4) return NextResponse.json({ ...quick, destination: unknown.join(" ").replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), anywhere: false });
     }
     return NextResponse.json(quick);
   }
@@ -64,6 +122,7 @@ export async function POST(request: NextRequest) {
     const ok = (o: string, d: string) => NextResponse.json({ origin: pretty(o), destination: pretty(d), anywhere: false, ...extra.base });
     // La destination peut être une liste : « Paris Londres ou Rome », « Lyon Alger et Oran »
     const dests = async (right: string, exact: boolean) => {
+      if (await matchPlace(right, { exact: true })) return right;
       const parts = right.split(/\s+(?:et|ou)\s+/).filter(Boolean);
       if (parts.length > 1) {
         const all = await Promise.all(parts.map((x) => matchPlace(x, { exact })));
@@ -80,6 +139,9 @@ export async function POST(request: NextRequest) {
       }
       return null;
     };
+    // « Londres de Marseille » : destination puis départ.
+    const of = extra.rest.match(/^(.+?)\s(?:de\s|d')(.+)$/);
+    if (of && (await matchPlace(of[1], { exact: true })) && (await matchPlace(of[2], { strictCity: true, exact: true }))) return ok(of[2], of[1]);
     if (words.length >= 2 && words.length <= 7) {
       const hit = await trySplit(words, false);
       if (hit) return ok(hit[0], hit[1]);
@@ -93,7 +155,11 @@ export async function POST(request: NextRequest) {
         }
       }
     }
-    // Une seule ville citée : c'est le départ, destination libre (« Marseille demain »).
+    // Un seul lieu cité. Une ville française est le départ (« Marseille demain ») ; un pays ou une ville étrangère, la destination (« Thaïlande », « Londres en février »).
+    if (words.length >= 1 && words.length <= 8) {
+      const place = await matchPlace(extra.rest, { exact: words.length > 3 });
+      if (place && (place.kind === "country" || place.city.countryCode !== "FR")) return NextResponse.json({ origin: "", destination: pretty(extra.rest), anywhere: false, ...extra.base });
+    }
     if (words.length >= 1 && words.length <= 3) {
       const only = await matchPlace(extra.rest, { strictCity: true });
       if (only) return NextResponse.json({ origin: pretty(extra.rest), destination: "", anywhere: true, ...extra.base });

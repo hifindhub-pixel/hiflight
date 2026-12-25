@@ -1,6 +1,6 @@
 // Recherche de vols guidée HiFlight (sans IA) : page /assistant et application.
 import { airportCities } from "@/lib/airports";
-import { getIndex } from "@/lib/places";
+import { citiesOfCountry, displayName, getIndex } from "@/lib/places";
 
 const PRICE_API = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 const SEARCH_URL = process.env.NEXT_PUBLIC_SEARCH_URL || "https://vols.hiflight.fr";
@@ -57,10 +57,13 @@ export async function searchFlights(input: Search, source: string) {
   const validDay = (iso: string) => { const t = Date.parse(`${iso}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === iso; };
   if (input.date && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !validDay(input.date))) return { error: "Date invalide." };
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
-  const country = /^[A-Za-z]{2}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
-  const anywhere = destinations.length === 0;
+  // Un pays (« TH »), plusieurs (« TH,VN ») ou une région entière. Peut se combiner à des villes (« Thaïlande ou Dubaï »).
+  const country = /^[A-Za-z]{2}(?:,[A-Za-z]{2}){0,70}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
+  if (input.country && !country) return { error: "Pays invalide." };
+  const countrySet = new Set(country ? country.split(",") : []);
+  const anywhere = destinations.length === 0 || !!country;
   // « Week-end » = 1 à 3 nuits : on cherche un vrai week-end (départ vendredi ou samedi, retour dimanche ou lundi).
-  const realWeekend = input.min_nights === 1 && input.max_nights === 3 && !input.date && !input.one_way;
+  const realWeekend = input.min_nights === 1 && input.max_nights === 3 && !input.one_way;
   // Filtres appliqués après réception : il faut alors beaucoup plus de dates que la seule moins chère de chaque ville.
   const narrow = !!(input.min_nights || input.max_nights || input.weekend || input.max_stops !== undefined || input.max_hours);
   const placeIndex = country ? await getIndex() : null;
@@ -111,15 +114,15 @@ export async function searchFlights(input: Search, source: string) {
     const dow = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay();
     return [5, 6].includes(dow(o.departure_at)) && [0, 1].includes(dow(o.return_at));
   };
-  const inCountry = (o: Offer) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country;
+  const inCountry = (o: Offer) => !placeIndex || countrySet.has(placeIndex.byCode.get(o.destination)?.countryCode || "") || destinations.includes(o.destination);
   const fetchPeriod = async (period?: string): Promise<(Offer[] | null)[]> => {
     if (!anywhere) return Promise.all(destinations.map((d) => fetchPrices(d, period)));
-    const list = await fetchPrices(undefined, period);
+    const [list, ...extra] = await Promise.all([fetchPrices(undefined, period), ...destinations.map((d) => fetchPrices(d, period))]);
     if (!placeIndex || !list) return [list];
     // Pays entier : la première réponse donne une date par ville. Avec des filtres, ou peu de villes, on lit les dates de chaque ville.
     const codes = [...new Set(list.filter(inCountry).map((o) => o.destination))].slice(0, 8);
-    if (!codes.length || (!narrow && codes.length >= 3)) return [list];
-    return [list, ...(await Promise.all(codes.map((d) => fetchPrices(d, period))))];
+    if (!codes.length || (!narrow && codes.length >= 3)) return [list, ...extra];
+    return [list, ...extra, ...(await Promise.all(codes.map((d) => fetchPrices(d, period))))];
   };
 
   // On essaie d'abord la recherche exacte, puis on élargit (mois, puis toutes dates) en le disant au client.
@@ -151,13 +154,29 @@ export async function searchFlights(input: Search, source: string) {
     usedIndex = i;
   }
   // Vrais week-ends du mois demandé, à vérifier en direct quand aucun prix n'est connu pour eux.
-  const weekends: { aller: string; retour: string; lien: string }[] = [];
-  if (realWeekend && input.month && destinations.length === 1 && (shortStay || otherStay || usedIndex > 0 || !filtered.length)) {
-    for (let t = Date.parse(`${input.month}-01T12:00:00Z`); new Date(t).toISOString().slice(0, 7) === input.month; t += dayMs) {
+  const weekends: { aller: string; retour: string; lien: string; ville?: string }[] = [];
+  if (realWeekend && (input.month || input.date) && destinations.length === 1 && !country && (shortStay || otherStay || usedIndex > 0 || !filtered.length)) {
+    if (input.date) {
+      const dow = new Date(`${input.date}T12:00:00Z`).getUTCDay();
+      const retour = new Date(Date.parse(input.date) + (dow === 5 ? 2 : dow === 6 ? 1 : 2) * dayMs).toISOString().slice(0, 10);
+      weekends.push({ aller: input.date, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: input.date, return_at: retour }, maxStops === 0, source) });
+    } else if (input.month) for (let t = Date.parse(`${input.month}-01T12:00:00Z`); new Date(t).toISOString().slice(0, 7) === input.month; t += dayMs) {
       const aller = new Date(t).toISOString().slice(0, 10);
       if (new Date(t).getUTCDay() !== 5 || aller <= today) continue;
       const retour = new Date(t + 2 * dayMs).toISOString().slice(0, 10);
       weekends.push({ aller, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source) });
+    }
+  }
+  // Aucun prix connu pour ce pays ou ces villes : on propose quand même leurs aéroports principaux, prix en direct.
+  if (!filtered.length && !failed && (country || destinations.length)) {
+    const list = [...destinations, ...(country ? (await citiesOfCountry(country, [], 5)).map((c) => c.code) : [])].filter((d) => d !== origin).slice(0, 5);
+    if (!weekends.length) {
+      const nights = input.min_nights ? Math.round((input.min_nights + (input.max_nights || input.min_nights)) / 2) : 7;
+      const start = input.date || (input.month && input.month > today.slice(0, 7) ? `${input.month}-10` : new Date(Date.now() + 30 * dayMs).toISOString().slice(0, 10));
+      const aller = start > today ? start : today;
+      const retour = input.one_way ? undefined : new Date(Date.parse(aller) + nights * dayMs).toISOString().slice(0, 10);
+      const labels = await cityNames(list);
+      for (const d of list) weekends.push({ aller, retour: retour || "", ville: (placeIndex?.byCode.get(d) && displayName(d, placeIndex.byCode.get(d)!.name)) || labels.get(d) || d, lien: bookingLink(origin, { destination: d, price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source) });
     }
   }
   const live = weekends.length ? { weekends } : {};
@@ -184,7 +203,7 @@ export async function searchFlights(input: Search, source: string) {
   // Une seule offre par destination et par date d'aller/retour (les doublons viennent de plusieurs compagnies).
   const seen = new Set<string>();
   // « N'importe où » et pays entier : une ligne par ville, la moins chère (sauf si le pays n'a qu'une ou deux villes connues).
-  const perCity = anywhere && (!country || new Set(filtered.map((o) => o.destination)).size >= 3);
+  const perCity = anywhere && (!country || destinations.length > 0 || countrySet.size > 1 || new Set(filtered.map((o) => o.destination)).size >= 3);
   const unique = filtered.filter((o) => { const k = perCity ? o.destination : `${o.destination}|${o.departure_at.slice(0, 10)}|${o.return_at?.slice(0, 10) || ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
   // Pays avec deux villes connues : trois dates par ville au plus, pour que Bangkok ne cache pas Phuket.
   const twoCities = !!country && new Set(unique.map((o) => o.destination)).size === 2;

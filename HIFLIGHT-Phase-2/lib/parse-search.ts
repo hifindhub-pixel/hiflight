@@ -2,7 +2,7 @@
 // instantané, gratuit et précis. L'IA ne sert qu'en secours quand la phrase est inhabituelle.
 export type ParsedSearch = {
   origin: string; destination: string; anywhere: boolean;
-  month: string; date: string; stops: 0 | 1 | null; max_price: number | null; stay: string; weekend: boolean; one_way?: boolean;
+  month: string; date: string; stops: 0 | 1 | null; max_price: number | null; stay: string; weekend: boolean; one_way?: boolean; other_origin?: string;
 };
 
 const MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
@@ -35,6 +35,8 @@ function simplify(t: string) {
     // Phrases d'intention : « je voudrais partir de Bordeaux pour aller à Oran », « on veut aller de Lille à… »
     [/\s(?:(?:je|on|nous|il|elle) (?:veux|veut|voudrais|voudrait|voulons|aimerais|souhaite|souhaiterais|dois|vais|compte) )?(?:partir|decoller|m'envoler|s'envoler|voyager|aller|prendre l'avion) (?:depuis\s|de\s|d')\s*/g, " depuis "],
     [/\s(?:pour |et |puis )?(?:aller|partir|voyager|me rendre|nous rendre|m'envoler|s'envoler|atterrir) (?:a|au|aux|en|vers|pour|sur)\s/g, " vers "],
+    // « le sud de l'Espagne », « au nord de l'Italie » : on cherche dans le pays
+    [/\s(?:le |la |au |dans le |dans la )?(?:nord|sud|est|ouest|centre|cote|sud-est|sud-ouest|nord-est|nord-ouest) (?:de la |de l'|du |des |de )(?=\p{L})/gu, " vers "],
     // Questions et précisions sans effet sur la recherche
     [/^\s*(?:est-ce qu'il y a|est ce qu'il y a|est-ce qu'il existe|il y a|y a-t-il|y'a|ya|existe-t-il|auriez-vous|avez-vous|as-tu|t'as) /, " "],
     [/^\s*pour (?:mes|ma|mon|nos|notre|leur|leurs|un|une) \p{L}+(?: et (?:mes|ma|mon|moi|\p{L}+))?(?=\s)/u, " "],
@@ -113,10 +115,30 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   let t = simplify(` ${toFrench(norm(input))} `);
   let date = "", month = "";
 
+  // Dates d'aller et de retour : « du 10 au 17 mars », « du 28 février au 7 mars », « du 10/03 au 17/03 »
+  let rangeStay = "";
+  const span = t.match(new RegExp(`\\s(?:du|entre le|le) (\\d{1,2})(?:er)?(?: (${MONTHS.join("|")}))?(?: \\d{4})? (?:au|et le|a|retour le) (\\d{1,2})(?:er)? (${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
+  const spanNum = span ? null : t.match(/\s(?:du|le) (\d{1,2})[\/.-](\d{1,2})(?:[\/.-]\d{2,4})? (?:au|retour le) (\d{1,2})[\/.-](\d{1,2})(?:[\/.-]\d{2,4})?(?=\s)/);
+  if (span || spanNum) {
+    const [d1, m1, d2, m2] = span ? [Number(span[1]), MONTHS.indexOf(span[2] || span[4]) + 1, Number(span[3]), MONTHS.indexOf(span[4]) + 1] : [1, 2, 3, 4].map((i) => Number(spanNum![i]));
+    const go = upcoming(d1, m1, today, span?.[5] && m1 <= m2 ? Number(span[5]) : undefined);
+    const back = go ? upcoming(d2, m2, go) : "";
+    const n = back ? Math.round((Date.parse(back) - Date.parse(go)) / 86400000) : 0;
+    if (go) { date = go; if (n >= 1 && n <= 60) rangeStay = `${Math.max(1, n - 1)}-${n + 1}`; t = t.replace((span || spanNum)![0], " "); }
+  }
+  // « ce week-end », « le week-end prochain » : une vraie date, pas n'importe quel week-end de l'année
+  const thisWe = date ? null : t.match(/\s(?:(ce|cet) week-?end(?! du)|(?:le )?week-?end prochain|le prochain week-?end)(?=\s)/);
+  if (thisWe) {
+    const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
+    date = dow === 6 && thisWe[1] ? today : addDays(today, ((5 - dow + 7) % 7) + (thisWe[1] || dow === 6 || dow === 0 ? 0 : 7));
+    rangeStay = "1-3";
+    t = t.replace(thisWe[0], " ");
+  }
+
   // Date précise : « le 27 décembre », « 27/12 », « 27/12/2026 », « demain »
   const named = t.match(new RegExp(`\\s(?:le |du )?(\\d{1,2})(?:er)? (${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
   const slash = t.match(/\s(?:le |du )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?(?=\s)/);
-  if (named) {
+  if (date) { /* déjà lue */ } else if (named) {
     date = upcoming(Number(named[1]), MONTHS.indexOf(named[2]) + 1, today, named[3] ? Number(named[3]) : undefined);
     t = t.replace(named[0], " ");
   } else if (slash) {
@@ -189,6 +211,11 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
       t = t.replace(m[0], " ");
     }
   }
+  // Deuxième indication de date dans la phrase (« en mars … au printemps ») : déjà lue, elle ne doit pas passer pour une ville.
+  t = t.replace(new RegExp(`\\s(?:(?:en|au mois de|mois de|courant|fin|debut|mi|le|du|au|a) )*(?:\\d{1,2}(?:er)? )?(?:${MONTHS.join("|")})(?: \\d{4})?(?=\\s)`, "g"), " ")
+    .replace(/\s(?:le |du |au )?\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?(?=\s)/g, " ")
+    .replace(/\s(?:au |a |a la |en |cet |l'|cet |pour |ce )*(?:printemps|ete|automne|hiver|noel|paques|toussaint|nouvel an|demain|apres-demain)(?: prochain)?(?=\s)/g, " ")
+    .replace(new RegExp(`\\s(?:ce |le |la )?(?:${WEEKDAYS.join("|")})(?: prochain)?(?=\\s)`, "g"), " ");
   if (date && date < today) { date = ""; }
   if (date) month = date.slice(0, 7);
 
@@ -207,9 +234,9 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   const days = t.match(/\s(?:pour |de |sur |pendant )?(\d{1,2}|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|vingt) (?:jours?|nuits?)(?=\s)/);
   const nDays = days ? Number(days[1]) || NUMBERS[days[1]] || 0 : 0;
   if (days) t = t.replace(days[0], " ");
-  const stay = nDays >= 2 && nDays <= 60 ? `${Math.max(1, nDays - 2)}-${nDays + 1}` : /\b(2|deux) semaines\b/.test(t) ? "8-15" : /\b(3|trois) semaines\b/.test(t) ? "15-22" : /\b(1 |une )?semaine\b/.test(t) ? "4-7" : /\bweek-?end\b/.test(t) && !date ? "1-3" : "";
+  const stay = rangeStay || (nDays >= 2 && nDays <= 60 ? `${Math.max(1, nDays - 2)}-${nDays + 1}` : /\b(2|deux) semaines\b/.test(t) ? "8-15" : /\b(3|trois) semaines\b/.test(t) ? "15-22" : /\b(1 |une )?semaine\b/.test(t) ? "4-7" : /\bweek-?end\b/.test(t) ? "1-3" : "");
 
-  t = t.replace(/\s(?:pour |de |d')?(?:(?:1|une|2|deux|trois|3) )?semaines?(?=\s)/g, " ").replace(/\s(?:un |le )?week-?end(?=\s)/g, " ");
+  t = t.replace(/\s(?:pour |de |d')?(?:(?:1|une|2|deux|trois|3) )?semaines?(?=\s)/g, " ").replace(/\s(?:un |le |ce |du |cet )*week-?ends?(?: du| de)?(?=\s)/g, " ");
 
   // Origine puis destination
   const anywhereWords = /\s(partout|n'importe ou|nimporte ou|destination libre|peu importe)(?=\s)/.test(t);
@@ -219,10 +246,14 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   // « départ vendredi » : une fois la date lue, le mot « départ » resté seul ne sert plus à rien.
   t = t.replace(/\s+/g, " ").replace(/\s(?:au )?depart(?=\s*$|\s(?:depuis|vers|pour)\s)/g, " ").replace(/\s+/g, " ");
   let origin = "";
-  const originStop = `(?=\\s+(?:${STOP}|et|puis|mais|car|je|j'|on|nous|ou)(?:\\s|'|$)|\\s*$)`;
-  let o = t.match(new RegExp(`\\s(?:depuis|au depart de|en partance de|partant de|a partir de|depart de|depart(?! (?:depuis|de|d.|le|la|en|avant|apres|ce|cet|cette|vers|pour|a|au|matin|soir|\\d))|de)\\s+(.+?)${originStop}`));
-  // « de » seul n'est un départ que s'il ouvre la phrase (« un vol de Nice… »), pas dans « Rio de Janeiro ».
-  if (o && /^\s(?:de)\s/.test(o[0]) && trimNoise(t.slice(0, o.index)).length > 0) o = null;
+  const originStop = `(?=\\s+(?:${STOP}|et|puis|mais|car|je|j'|on|nous|ou|ce|cet|cette|cherche|recherche|juste|environ)(?:\\s|'|$)|\\s*$)`;
+  const MARK = "depuis|au depart de|en partance de|partant de|a partir de|depart de|depart(?! (?:depuis|de|d.|le|la|en|avant|apres|ce|cet|cette|vers|pour|a|au|matin|soir|\\d))";
+  let o = t.match(new RegExp(`\\s(?:${MARK})\\s+(.+?)${originStop}`));
+  // « de » seul n'est un départ que s'il ouvre la phrase (« un vol de Nice… »), pas dans « idée de voyage » ou « Rio de Janeiro ».
+  if (!o) { o = t.match(new RegExp(`\\s(?:de)\\s+(.+?)${originStop}`)); if (o && trimNoise(t.slice(0, o.index)).length > 0) o = null; }
+  // « Londres depuis Marseille ou Nice » : une seule ville de départ à la fois, la première.
+  let otherOrigin = "";
+  if (o && trimNoise(t.slice(0, o.index))) { const two = t.slice(o.index! + o[0].length).match(/^\s+ou\s+(\S+)/); if (two) { otherOrigin = two[1]; t = t.slice(0, o.index! + o[0].length) + t.slice(o.index! + o[0].length + two[0].length); } }
   if (o) { origin = clean(o[1]); t = t.replace(o[0], " "); }
   let destination = "";
   const d = t.match(new RegExp(`\\s(?:vers|pour|direction|a destination de|a|au|aux|en|dans)\\s+(.+?)${stopAhead}`));
@@ -249,6 +280,6 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
   const pretty = (v: string) => v.replace(/(^|[\s',-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
   return {
     origin: pretty(origin), destination: pretty(destination), anywhere: !destination, month, date,
-    stops, max_price, stay, weekend: weekend && !date, ...(oneWay ? { one_way: true } : {}),
+    stops, max_price, stay, weekend: weekend && !date, ...(oneWay ? { one_way: true } : {}), ...(otherOrigin ? { other_origin: pretty(otherOrigin) } : {}),
   };
 }
