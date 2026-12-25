@@ -304,7 +304,7 @@ export default function AltairWidget() {
               <div>{weekends.map((w) => <a key={w.aller} href={w.lien} target="_blank" rel="noopener">{day(w.aller)} → {day(w.retour)}</a>)}</div>
             </div>
           )}
-          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.length > 0 && <p className={styles.count}>{info.includes("séjours les plus proches") ? `${offers.length} séjour${offers.length > 1 ? "s" : ""}, du plus proche de ta demande au plus éloigné` : f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
