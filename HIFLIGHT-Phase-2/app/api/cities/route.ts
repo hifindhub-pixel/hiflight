@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { citiesOfCountry, countryName, displayName, isMajorCity, matchPlace, norm, suggestCities, suggestCountries } from "@/lib/places";
+import { citiesOfCountry, countryName, displayName, getIndex, isMajorCity, matchPlace, norm, suggestCities, suggestCountries } from "@/lib/places";
 
 type TravelpayoutsPlace = {
   id?: string;
@@ -111,7 +111,9 @@ export async function GET(request: NextRequest) {
     // Pays tapé en entier ou presque (« Thaïlande ») : le pays, puis ses villes. `country=1` : le champ accepte un pays entier.
     const wantsCountry = request.nextUrl.searchParams.get("country") === "1";
     const countries = mode === "flight" ? await suggestCountries(query).catch(() => []) : [];
-    const countryRows = wantsCountry ? countries.map(({ country }) => ({ id: `country-${country.code}`, type: "country", name: country.name, countryName: "Toutes les villes du pays", countryCode: country.code, stateCode: "", code: "" })) : [];
+    // Un pays sans aéroport (Andorre, Monaco…) n'est pas cherchable en entier : on propose directement l'aéroport utilisé.
+    const { served } = await getIndex();
+    const countryRows = wantsCountry ? countries.filter(({ country }) => country.code.includes(",") || served.has(country.code)).map(({ country }) => ({ id: `country-${country.code}`, type: "country", name: country.name, countryName: country.code.includes(",") ? "Tous les pays de la région" : "Toutes les villes du pays", countryCode: country.code, stateCode: "", code: "" })) : [];
     if (countries[0]?.strong) {
       const code = countries[0].country.code;
       const popularFirst = places.filter((p) => p.type === "city" && p.country_code === code && p.code).map((p) => p.code!);
@@ -121,9 +123,10 @@ export async function GET(request: NextRequest) {
       const fromPlace = (p: TravelpayoutsPlace) => ({ code: p.code!, name: p.name || p.code!, countryCode: p.country_code || "", countryName: p.country_name!, lat: p.coordinates?.lat, lon: p.coordinates?.lon });
       const rows = [
         ...sameName.filter((p) => relevance(p, query) === 0).slice(0, 2).map(fromPlace),
-        ...inside.map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, countryName: countries[0].country.name, lat: c.lat, lon: c.lon })),
+        ...inside.map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, countryName: c.countryCode === code ? countries[0].country.name : code.includes(",") ? "" : `Aéroport le plus proche : ${countries[0].country.name}`, lat: c.lat, lon: c.lon })),
         ...sameName.slice(0, 2).map(fromPlace),
       ].filter((c, i, all) => all.findIndex((x) => x.code === c.code) === i).slice(0, 7);
+      for (const r of rows) if (!r.countryName) r.countryName = await countryName(r.countryCode);
       if (rows.length || countryRows.length) return NextResponse.json({
         cities: [...countryRows, ...rows.map((c) => ({ id: `local-${c.code}`, type: "city", name: displayName(c.code, c.name), countryName: c.countryName, countryCode: c.countryCode, stateCode: "", code: c.code, latitude: c.lat, longitude: c.lon }))],
       }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
