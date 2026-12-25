@@ -57,6 +57,7 @@ export default function AltairWidget() {
   const [note, setNote] = useState("");
   const [info, setInfo] = useState("");
   const [offers, setOffers] = useState<Offer[]>([]);
+  const [weekends, setWeekends] = useState<{ aller: string; retour: string; lien: string }[]>([]);
   const [favIds, setFavIds] = useState<string[]>([]);
   const lastSearch = useRef({ origin: "", originName: "" });
   const [months, setMonths] = useState<{ value: string; label: string }[]>([]);
@@ -108,7 +109,7 @@ export default function AltairWidget() {
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
   async function run(x: Filters, originName?: string) {
-    setOffers([]); setInfo(""); setSearched(true);
+    setOffers([]); setWeekends([]); setInfo(""); setSearched(true);
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination && !x.country) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote("");
@@ -123,9 +124,10 @@ export default function AltairWidget() {
     if (x.stay) { const [a, b] = x.stay.split("-"); q.set("minNights", a); q.set("maxNights", b); }
     if (x.weekend) q.set("weekend", "true");
     try {
-      const data = (await (await fetch(`/api/agent/?${q}`)).json()) as { offres?: Offer[]; error?: string; info?: string };
+      const data = (await (await fetch(`/api/agent/?${q}`)).json()) as { offres?: Offer[]; error?: string; info?: string; weekends?: { aller: string; retour: string; lien: string }[] };
       setOffers(data.offres || []);
       setInfo(data.info || "");
+      setWeekends(data.weekends || []);
       if (!data.offres) setNote(data.error?.startsWith("Aucun tarif") ? "Je n'ai trouvé aucun prix. Essaie un autre mois ou assouplis les filtres." : data.error || "Recherche impossible.");
     } catch { setNote("Connexion impossible, réessaie."); }
     setBusy(false);
@@ -171,7 +173,7 @@ export default function AltairWidget() {
     const text = (override ?? phrase).trim();
     if (override) setPhrase(override);
     if (text.length < 3) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
-    setBusy(true); setNote(""); setInfo(""); setOffers([]); setSearched(true);
+    setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(true);
     let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean; one_way?: boolean } | null = null;
     try {
       const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
@@ -296,6 +298,12 @@ export default function AltairWidget() {
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
+          {!busy && weekends.length > 0 && (
+            <div className={styles.weekends}>
+              <p className={styles.count}>Tes week-ends, prix en direct</p>
+              <div>{weekends.map((w) => <a key={w.aller} href={w.lien} target="_blank" rel="noopener">{day(w.aller)} → {day(w.retour)}</a>)}</div>
+            </div>
+          )}
           {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
