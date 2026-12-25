@@ -59,13 +59,17 @@ export async function searchFlights(input: Search, source: string) {
   const token = (process.env.TP_TOKEN || process.env.TRAVELPAYOUTS_TOKEN || "").trim();
   const country = /^[A-Za-z]{2}$/.test(input.country || "") ? (input.country as string).toUpperCase() : "";
   const anywhere = destinations.length === 0;
+  // « Week-end » = 1 à 3 nuits : on cherche un vrai week-end (départ vendredi ou samedi, retour dimanche ou lundi).
+  const realWeekend = input.min_nights === 1 && input.max_nights === 3 && !input.date && !input.one_way;
+  // Filtres appliqués après réception : il faut alors beaucoup plus de dates que la seule moins chère de chaque ville.
+  const narrow = !!(input.min_nights || input.max_nights || input.weekend || input.max_stops !== undefined || input.max_hours);
   const placeIndex = country ? await getIndex() : null;
 
   const fetchPrices = async (destination: string | undefined, period: string | undefined): Promise<Offer[] | null> => {
     const url = new URL("/aviasales/v3/prices_for_dates", PRICE_API);
     const params: Record<string, string> = {
-      origin, currency: "eur", market: "fr", sorting: "price", limit: destination ? "50" : country ? "1000" : "100",
-      direct: String(!!input.direct), one_way: String(!!input.one_way), unique: String(!destination),
+      origin, currency: "eur", market: "fr", sorting: "price", limit: destination ? (narrow ? "1000" : "50") : country || narrow ? "1000" : "100",
+      direct: String(!!input.direct), one_way: String(!!input.one_way), unique: String(!destination && (!!country || !narrow)),
     };
     if (destination) params.destination = destination;
     if (period) params.departure_at = period;
@@ -101,6 +105,22 @@ export async function searchFlights(input: Search, source: string) {
     return true;
   };
 
+  const isWeekend = (o: Offer) => {
+    if (!o.return_at) return false;
+    const dow = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay();
+    return [5, 6].includes(dow(o.departure_at)) && [0, 1].includes(dow(o.return_at));
+  };
+  const inCountry = (o: Offer) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country;
+  const fetchPeriod = async (period?: string): Promise<(Offer[] | null)[]> => {
+    if (!anywhere) return Promise.all(destinations.map((d) => fetchPrices(d, period)));
+    const list = await fetchPrices(undefined, period);
+    if (!placeIndex || !list) return [list];
+    // Pays entier : la première réponse donne une date par ville. Avec des filtres, ou peu de villes, on lit les dates de chaque ville.
+    const codes = [...new Set(list.filter(inCountry).map((o) => o.destination))].slice(0, 8);
+    if (!codes.length || (!narrow && codes.length >= 3)) return [list];
+    return [list, ...(await Promise.all(codes.map((d) => fetchPrices(d, period))))];
+  };
+
   // On essaie d'abord la recherche exacte, puis on élargit (mois, puis toutes dates) en le disant au client.
   const periods: (string | undefined)[] = [];
   if (input.date) periods.push(input.date, input.date.slice(0, 7));
@@ -113,12 +133,14 @@ export async function searchFlights(input: Search, source: string) {
   let usedIndex = -1;
   let failed = 0;
   let cheapestAny = 0;
+  let shortStay = false;
   for (let i = 0; i < periods.length && !filtered.length; i++) {
-    const lists = await Promise.all((anywhere ? [undefined] : destinations).map((d) => fetchPrices(d, periods[i])));
+    const lists = await fetchPeriod(periods[i]);
     failed += lists.filter((l) => l === null).length;
-    const all = lists.flatMap((l) => l || []).filter((o) => keep(o, true)).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
+    const all = lists.flatMap((l) => l || []).filter((o) => keep(o, true)).filter(inCountry);
     if (all.length) cheapestAny = Math.min(cheapestAny || Infinity, ...all.map((o) => o.price));
-    filtered = lists.flatMap((l) => l || []).filter((o) => keep(o)).filter((o) => !placeIndex || placeIndex.byCode.get(o.destination)?.countryCode === country);
+    filtered = lists.flatMap((l) => l || []).filter((o) => keep(o)).filter(inCountry);
+    if (realWeekend && filtered.length) { const exact = filtered.filter(isWeekend); shortStay = !exact.length; if (exact.length) filtered = exact; }
     usedIndex = i;
   }
   if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.` };
@@ -130,6 +152,8 @@ export async function searchFlights(input: Search, source: string) {
     else if (input.month) info = `Pas de prix connu en ${monthName(input.month)} : voici les prochaines dates les moins chères.`;
   }
 
+  if (shortStay) info = `${info ? `${info} ` : ""}Pas de prix connu du vendredi au lundi : voici des séjours de 1 à 3 nuits.`;
+
   const target = input.date ? Date.parse(input.date) : 0;
   const near = (o: Offer) => Math.abs(Date.parse(o.departure_at.slice(0, 10)) - target);
   filtered.sort((a, b) => {
@@ -138,7 +162,9 @@ export async function searchFlights(input: Search, source: string) {
   });
   // Une seule offre par destination et par date d'aller/retour (les doublons viennent de plusieurs compagnies).
   const seen = new Set<string>();
-  const unique = filtered.filter((o) => { const k = `${o.destination}|${o.departure_at.slice(0, 10)}|${o.return_at?.slice(0, 10) || ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  // « N'importe où » et pays entier : une ligne par ville, la moins chère (sauf si le pays n'a qu'une ou deux villes connues).
+  const perCity = anywhere && (!country || new Set(filtered.map((o) => o.destination)).size >= 3);
+  const unique = filtered.filter((o) => { const k = perCity ? o.destination : `${o.destination}|${o.departure_at.slice(0, 10)}|${o.return_at?.slice(0, 10) || ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const offers = unique.slice(0, 10).map((o) => ({
     destination: o.destination,
     prix_eur: o.price,
