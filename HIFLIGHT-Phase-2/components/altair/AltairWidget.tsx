@@ -6,6 +6,7 @@ import AltairIcon from "./AltairIcon";
 import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
 import { Choice, CityPick, type Option } from "./AltairFields";
+import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
 import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
@@ -99,8 +100,6 @@ export default function AltairWidget() {
     }));
   }, []);
 
-  if (pathname?.startsWith("/assistant")) return null;
-
   const monthOptions: Option[] = [
     { value: "", label: "Peu importe", detail: "Tous les mois", group: "Flexible" },
     ...(f.month && !months.some((m) => m.value === f.month) ? [{ value: f.month, label: cap(monthLabel(f.month)), group: "Autre" }] : []),
@@ -131,6 +130,42 @@ export default function AltairWidget() {
     } catch { setNote("Connexion impossible, réessaie."); }
     setBusy(false);
   }
+
+  /** Nom tapé sans choisir dans la liste (« Thaïlande » puis Rechercher) : on le reconnaît quand même. */
+  async function submitFields() {
+    const next = { ...f };
+    const typed = (t: string) => t.replace(/\([^)]*\)/g, "").trim();
+    let originName: string | undefined;
+    if ((!next.origin && typed(originText)) || (!next.anywhere && !next.destination && !next.country && typed(destText))) {
+      setBusy(true);
+      const [from, to] = await Promise.all([
+        next.origin ? null : findPlace(typed(originText), true),
+        next.anywhere || next.destination || next.country ? null : findPlace(typed(destText)),
+      ]);
+      if (from?.kind === "city" && from.code) { next.origin = from.code; originName = from.name; setOriginText(`${from.name} (${from.code})`); }
+      if (to?.kind === "city" && to.code) { next.destination = to.code; setDestText(`${to.name} (${to.code})`); }
+      if (to?.kind === "country" && to.countryCode) { next.country = to.countryCode; setDestText(to.name || destText); }
+      setBusy(false);
+      setF(next);
+    }
+    await run(next, originName);
+  }
+
+  // Pays entier choisi dans la barre de recherche principale : Altaïr s'ouvre avec les villes du pays et leurs prix.
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    const onCountry = (event: Event) => {
+      const d = (event as CustomEvent<CountrySearch>).detail;
+      if (!d?.origin || !d.country) return;
+      const next: Filters = { origin: d.origin, destination: "", country: d.country, oneWay: d.oneWay, anywhere: false, month: d.date?.slice(0, 7) || "", date: d.date || "", stops: d.direct ? "0" : "", maxPrice: "", stay: d.stay || "", weekend: false };
+      setOpen(true); setMode("champs"); setF(next);
+      setOriginText(`${d.originName} (${d.origin})`); setDestText(d.countryName);
+      void runRef.current(next, d.originName);
+    };
+    window.addEventListener(COUNTRY_SEARCH, onCountry);
+    return () => window.removeEventListener(COUNTRY_SEARCH, onCountry);
+  }, []);
 
   async function ask(override?: string) {
     const text = (override ?? phrase).trim();
@@ -191,6 +226,8 @@ export default function AltairWidget() {
     await run(next, from.name);
   }
 
+  if (pathname?.startsWith("/assistant")) return null;
+
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
   const cheapest = offers.length ? Math.min(...offers.map((o) => o.prix_eur)) : 0;
 
@@ -234,14 +271,14 @@ export default function AltairWidget() {
             </form>
           </>
         ) : (
-          <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); run(f); }}>
+          <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); void submitFields(); }}>
             <CityPick label="Départ" text={originText} setText={setOriginText} code={f.origin} onPick={(code) => set({ origin: code })} />
             <div className={`${styles.seg} ${styles.wide}`} role="group" aria-label="Destination">
               <button type="button" aria-pressed={f.anywhere} onClick={() => set({ anywhere: true })}>N&apos;importe où</button>
               <button type="button" aria-pressed={!f.anywhere} onClick={() => set({ anywhere: false })}>Une destination</button>
             </div>
-            {!f.anywhere && <CityPick label="Destination" text={destText} setText={setDestText} code={f.destination} onPick={(code) => set({ destination: code, country: "" })} />}
-            <Choice label="Mois" grid value={f.month} onChange={(v) => set({ month: v })} options={monthOptions} />
+            {!f.anywhere && <CityPick label="Destination" text={destText} setText={setDestText} countries code={f.country ? "Pays" : f.destination} onPick={(code, _name, country) => set({ destination: code, country: country || "" })} />}
+            <Choice label="Mois" grid value={f.month} onChange={(v) => set({ month: v, date: "" })} options={monthOptions} />
             <Choice label="Escales" value={f.stops} onChange={(v) => set({ stops: v })} options={STOPS} />
             <Choice label="Séjour" value={f.stay} onChange={(v) => set({ stay: v })} options={STAY} />
             <label className={styles.field}><span>Budget max (€)</span>
@@ -282,7 +319,7 @@ export default function AltairWidget() {
           ))}
           {!busy && searched && !offers.length && !note && <p className={styles.note}>Aucun vol trouvé.</p>}
           {!busy && searched && !offers.length && (f.stops || f.maxPrice || f.stay || f.weekend || f.month) && f.origin && (
-            <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "" }; setF(next); void run(next); }}>
+            <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "", date: "" }; setF(next); void run(next); }}>
               Relancer sans les filtres
             </button>
           )}

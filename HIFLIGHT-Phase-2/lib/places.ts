@@ -257,6 +257,42 @@ export async function suggestCities(query: string, limit = 8): Promise<CityEntry
   return scored.sort((a, b) => a.s - b.s || a.c.name.length - b.c.name.length).slice(0, limit).map((x) => x.c);
 }
 
+/** Pays correspondant à une saisie (« Thaï », « Thaïlande », « USA »). `strong` : c'est clairement le pays que l'on tape. */
+export async function suggestCountries(query: string, limit = 2): Promise<{ country: CountryEntry; strong: boolean }[]> {
+  const key = norm(query);
+  const bare = stripArticle(key);
+  if (bare.length < 2) return [];
+  const idx = await getIndex();
+  const found = new Map<string, { country: CountryEntry; s: number }>();
+  const push = (country: CountryEntry | undefined, s: number) => { if (country && s < (found.get(country.code)?.s ?? 99)) found.set(country.code, { country, s }); };
+  for (const [k, target] of aliasTable()) {
+    if (!target.startsWith("pays:")) continue;
+    if (k === key || k === bare) push(idx.byCountry.get(target.slice(5)), 0);
+    else if (bare.length >= 4 && k.startsWith(bare)) push(idx.byCountry.get(target.slice(5)), 1);
+  }
+  for (const [k, country] of idx.countryKeys) {
+    const kk = stripArticle(k);
+    if (kk === bare) push(country, 0);
+    else if (bare.length >= 3 && kk.startsWith(bare)) push(country, bare.length >= 4 ? 1 : 2);
+  }
+  // Faute de frappe (« Tailande »), seulement si aucune ville ne porte ce nom.
+  if (!found.size && bare.length >= 5 && !idx.cityKeys.has(bare)) {
+    const max = Math.min(2, tolerance(bare.length));
+    for (const [k, country] of idx.countryKeys) { const d = distance(bare, stripArticle(k), max); if (d <= max) push(country, 2 + d); }
+  }
+  return [...found.values()].sort((a, b) => a.s - b.s || a.country.name.length - b.country.name.length).slice(0, limit)
+    .map(({ country, s }) => ({ country, strong: s <= 1 || !idx.cityKeys.has(bare) && s > 2 }));
+}
+
+/** Villes desservies d'un pays, les grandes destinations d'abord (`first` : codes déjà classés par popularité). */
+export async function citiesOfCountry(code: string, first: string[] = [], limit = 7): Promise<CityEntry[]> {
+  const idx = await getIndex();
+  const order = [...airportCities.map((c) => c.code), ...first];
+  const pos = (c: CityEntry) => { const i = order.indexOf(c.code); return i < 0 ? 9999 : i; };
+  const known = idx.cities.filter((c) => c.countryCode === code && c.flightable).sort((a, b) => pos(a) - pos(b) || a.name.localeCompare(b.name, "fr"));
+  return known.slice(0, limit);
+}
+
 /** Nom affiché pour les villes d'Outre-mer et quelques noms trompeurs (« Saint Denis » → « La Réunion (Saint-Denis) »). */
 const DISPLAY: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", ZSE: "La Réunion (Saint-Pierre)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", PMI: "Palma de Majorque" };
 export const displayName = (code: string, name: string) => DISPLAY[code] || name.replace(/^Ville de /, "");
