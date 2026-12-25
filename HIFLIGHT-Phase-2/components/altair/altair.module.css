@@ -155,3 +155,7 @@
 @media (prefers-reduced-motion: reduce) { .offerWrap { animation: none; } }
 
 .info { margin: 0; padding: 10px 14px; border-radius: 14px; color: var(--navy); background: #eaf2ff; border: 1px solid #c9dcf7; font-size: 14px; line-height: 1.4; }
+
+.weekends > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.weekends a { padding: 11px 14px; border: 1px solid #ff6b6b; border-radius: 999px; background: #fff; color: #07152b; font-size: 14px; font-weight: 700; text-decoration: none; }
+.weekends a:focus-visible, .weekends a:hover { background: #fff0f0; }
