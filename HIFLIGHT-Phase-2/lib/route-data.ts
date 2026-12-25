@@ -1,6 +1,26 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { FlightRoute } from "./content";
-import { buildStats, type Offer, type RouteStats } from "./route-stats";
+import { buildStats, type RouteStats } from "./route-stats";
+import { createPriceCollector, type MonthResult } from "./price-collector";
+
+const collectMonth = createPriceCollector();
+const cacheable = (value: MonthResult) => value.kind === "data" || value.kind === "empty";
+class InvalidMonth extends Error { constructor(readonly kind: string) { super(kind); } }
+async function collectValidatedMonth(url: URL, token: string): Promise<MonthResult> {
+  // Cache only a validated result, never an HTTP 200 error envelope or malformed JSON.
+  // The explicit Next cache scope keeps the uncached upstream fetch inside a static-safe boundary.
+  try {
+    return await unstable_cache(async () => {
+      const result = await collectMonth(url, token);
+      if (!cacheable(result)) throw new InvalidMonth(result.kind);
+      return result;
+    }, ["flight-month-validated-v1", url.toString()], { revalidate: 86400 })();
+  } catch (error) {
+    return { offers: [], kind: error instanceof InvalidMonth ? error.kind : "cache-error" };
+  }
+}
+const buildMonthCache = new Map<string, { at: number; promise: Promise<MonthResult> }>();
 
 const MONTHS_AHEAD = 6;
 // Surcharge réservée aux tests (serveur factice). En production, l’API officielle est utilisée.
@@ -8,7 +28,7 @@ const API_BASE = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
-async function fetchMonth(token: string, route: FlightRoute, key: string): Promise<Offer[]> {
+async function fetchMonth(token: string, route: FlightRoute, key: string): Promise<MonthResult> {
   const url = new URL(`${API_BASE}/v2/prices/month-matrix`);
   url.searchParams.set("currency", "eur");
   url.searchParams.set("origin", route.originCode);
@@ -18,20 +38,19 @@ async function fetchMonth(token: string, route: FlightRoute, key: string): Promi
   url.searchParams.set("one_way", "false");
   url.searchParams.set("show_to_affiliates", "true");
   url.searchParams.set("limit", "31");
-  // Deux tentatives : une erreur passagère de l’API ne doit pas faire disparaître les prix d’une page.
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    try {
-      const response = await fetch(url, { headers: { "X-Access-Token": token, Accept: "application/json" }, next: { revalidate: 86400 }, signal: AbortSignal.timeout(8000) });
-      if (response.ok) {
-        const payload = (await response.json()) as { data?: Offer[] };
-        return Array.isArray(payload.data) ? payload.data : [];
-      }
-      console.warn(`[prix] ${route.slug} ${key} : réponse HTTP ${response.status} (tentative ${attempt}/2)`);
-    } catch (error) {
-      console.warn(`[prix] ${route.slug} ${key} : ${error instanceof Error ? error.message : "erreur"} (tentative ${attempt}/2)`);
-    }
-  }
-  return [];
+  // Les fiches, hubs et articles peuvent demander les mêmes données durant un build.
+  // Partager le résultat (y compris vide) au sein du worker, jamais une erreur.
+  if (process.env.NEXT_PHASE !== "phase-production-build") return collectValidatedMonth(url, token);
+  const cacheKey = url.toString();
+  const cached = buildMonthCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 86400000) return cached.promise;
+  const promise = collectValidatedMonth(url, token);
+  const entry = { at: Date.now(), promise };
+  buildMonthCache.set(cacheKey, entry);
+  void promise.then((result) => {
+    if (!cacheable(result) && buildMonthCache.get(cacheKey) === entry) buildMonthCache.delete(cacheKey);
+  });
+  return promise;
 }
 
 let missingTokenReported = false;
@@ -57,6 +76,10 @@ export const getRouteStats = cache(async (route: FlightRoute): Promise<RouteStat
   }
   const start = new Date();
   const keys = Array.from({ length: MONTHS_AHEAD }, (_, index) => monthKey(new Date(start.getFullYear(), start.getMonth() + index, 1)));
-  const byMonth = await Promise.all(keys.map(async (key) => ({ key, offers: await fetchMonth(token, route, key) })));
-  return buildStats(byMonth, start);
+  const results = await Promise.all(keys.map((key) => fetchMonth(token, route, key)));
+  const stats = buildStats(keys.map((key, index) => ({ key, offers: results[index].offers })), start);
+  if (!stats || results.some((item) => item.kind !== "data" && item.kind !== "empty")) {
+    console.warn(`[prix] ${route.slug}: ${keys.map((key, index) => `${key}=${results[index].kind}:${results[index].offers.length}`).join(" ")}`);
+  }
+  return stats;
 });
