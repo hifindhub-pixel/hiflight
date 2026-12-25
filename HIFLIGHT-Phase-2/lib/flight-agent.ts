@@ -91,15 +91,16 @@ export async function searchFlights(input: Search, source: string) {
     const minutes = o.duration_to ?? (o.duration ? (o.return_at ? o.duration / 2 : o.duration) : undefined);
     return minutes ? minutes / 60 : undefined;
   };
-  const keep = (o: Offer, ignorePrice = false) => {
+  const nightsOf = (o: Offer) => (o.return_at ? Math.round((Date.parse(o.return_at.slice(0, 10)) - Date.parse(o.departure_at.slice(0, 10))) / dayMs) : 0);
+  const keep = (o: Offer, ignorePrice = false, extraNights = 0) => {
     if (!o.destination || !(o.price > 0) || !(o.departure_at?.slice(0, 10) >= today)) return false;
     if (maxStops !== undefined && ((o.transfers || 0) > maxStops || (o.return_transfers || 0) > maxStops)) return false;
     if (!ignorePrice && input.max_price && o.price > input.max_price) return false;
     if (input.max_hours) { const h = hoursOf(o); if (h !== undefined && h > input.max_hours) return false; }
     if (o.return_at && (input.min_nights || input.max_nights)) {
-      const nights = Math.round((Date.parse(o.return_at.slice(0, 10)) - Date.parse(o.departure_at.slice(0, 10))) / dayMs);
-      if (input.min_nights && nights < input.min_nights) return false;
-      if (input.max_nights && nights > input.max_nights) return false;
+      const nights = nightsOf(o);
+      if (input.min_nights && nights < Math.max(1, input.min_nights - extraNights)) return false;
+      if (input.max_nights && nights > input.max_nights + extraNights) return false;
     }
     if (input.weekend) { const d = new Date(`${o.departure_at.slice(0, 10)}T12:00:00Z`).getUTCDay(); if (![5, 6, 0].includes(d)) return false; }
     return true;
@@ -134,6 +135,7 @@ export async function searchFlights(input: Search, source: string) {
   let failed = 0;
   let cheapestAny = 0;
   let shortStay = false;
+  let otherStay = false;
   for (let i = 0; i < periods.length && !filtered.length; i++) {
     const lists = await fetchPeriod(periods[i]);
     failed += lists.filter((l) => l === null).length;
@@ -141,10 +143,26 @@ export async function searchFlights(input: Search, source: string) {
     if (all.length) cheapestAny = Math.min(cheapestAny || Infinity, ...all.map((o) => o.price));
     filtered = lists.flatMap((l) => l || []).filter((o) => keep(o)).filter(inCountry);
     if (realWeekend && filtered.length) { const exact = filtered.filter(isWeekend); shortStay = !exact.length; if (exact.length) filtered = exact; }
+    // Rien pour cette durée dans le mois demandé : on reste sur le mois et on propose les durées les plus proches, avant de changer de mois.
+    if (!filtered.length && periods[i] && (input.min_nights || input.max_nights)) {
+      filtered = lists.flatMap((l) => l || []).filter((o) => keep(o, false, 4)).filter(inCountry);
+      otherStay = filtered.length > 0;
+    }
     usedIndex = i;
   }
-  if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.` };
-  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres." };
+  // Vrais week-ends du mois demandé, à vérifier en direct quand aucun prix n'est connu pour eux.
+  const weekends: { aller: string; retour: string; lien: string }[] = [];
+  if (realWeekend && input.month && destinations.length === 1 && (shortStay || otherStay || usedIndex > 0 || !filtered.length)) {
+    for (let t = Date.parse(`${input.month}-01T12:00:00Z`); new Date(t).toISOString().slice(0, 7) === input.month; t += dayMs) {
+      const aller = new Date(t).toISOString().slice(0, 10);
+      if (new Date(t).getUTCDay() !== 5 || aller <= today) continue;
+      const retour = new Date(t + 2 * dayMs).toISOString().slice(0, 10);
+      weekends.push({ aller, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source) });
+    }
+  }
+  const live = weekends.length ? { weekends } : {};
+  if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.`, ...live };
+  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres.", ...live };
 
   let info = "";
   if (usedIndex > 0) {
@@ -152,11 +170,14 @@ export async function searchFlights(input: Search, source: string) {
     else if (input.month) info = `Pas de prix connu en ${monthName(input.month)} : voici les prochaines dates les moins chères.`;
   }
 
+  if (otherStay) { shortStay = false; info = `${info ? `${info} ` : ""}${realWeekend ? "Pas de prix connu pour un week-end" : "Pas de prix connu pour cette durée"} : voici les séjours les plus proches.`; }
   if (shortStay) info = `${info ? `${info} ` : ""}Pas de prix connu du vendredi au lundi : voici des séjours de 1 à 3 nuits.`;
 
   const target = input.date ? Date.parse(input.date) : 0;
   const near = (o: Offer) => Math.abs(Date.parse(o.departure_at.slice(0, 10)) - target);
+  const gap = (o: Offer) => { const n = nightsOf(o); return Math.max(0, (input.min_nights || 0) - n, input.max_nights ? n - input.max_nights : 0); };
   filtered.sort((a, b) => {
+    if (otherStay && gap(a) !== gap(b)) return gap(a) - gap(b);
     if (input.date && usedIndex > 0 && near(a) !== near(b)) return near(a) - near(b);
     return input.sort === "duration" ? (hoursOf(a) ?? 99) - (hoursOf(b) ?? 99) || a.price - b.price : a.price - b.price;
   });
@@ -179,7 +200,7 @@ export async function searchFlights(input: Search, source: string) {
   // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
   const overseas: Record<string, string> = { RUN: "La Réunion (Saint-Denis)", PTP: "Guadeloupe (Pointe-à-Pitre)", FDF: "Martinique (Fort-de-France)", CAY: "Guyane (Cayenne)", DZA: "Mayotte", PPT: "Tahiti (Papeete)", NOU: "Nouvelle-Calédonie (Nouméa)", ZSE: "La Réunion (Saint-Pierre)", PMI: "Palma de Majorque" };
   for (const code of Object.keys(overseas)) if (names.has(code) || offers.some((o) => o.destination === code)) names.set(code, overseas[code]);
-  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}) };
+  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}), ...live };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.
