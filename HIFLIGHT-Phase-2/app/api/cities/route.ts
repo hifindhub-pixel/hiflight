@@ -120,11 +120,12 @@ export async function GET(request: NextRequest) {
       const inside = await citiesOfCountry(code, popularFirst);
       // Une ville qui commence pareil reste proposée (« Luxembourg », « Mexico », « Alger » pour « alge »).
       const sameName = relevantPlaces.filter((p) => p.type === "city" && p.code && p.country_name && relevance(p, query) <= 1);
+      const exactCountry = countries[0].country.keys.some((k) => k === norm(query));
       const fromPlace = (p: TravelpayoutsPlace) => ({ code: p.code!, name: p.name || p.code!, countryCode: p.country_code || "", countryName: p.country_name!, lat: p.coordinates?.lat, lon: p.coordinates?.lon });
       const rows = [
-        ...sameName.filter((p) => relevance(p, query) === 0).slice(0, 2).map(fromPlace),
         ...inside.map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, countryName: c.countryCode === code ? countries[0].country.name : code.includes(",") ? "" : `Aéroport le plus proche : ${countries[0].country.name}`, lat: c.lat, lon: c.lon })),
-        ...sameName.slice(0, 2).map(fromPlace),
+        // Ville étrangère du même nom (« Grenade » en Espagne), ou qui commence pareil tant que le pays n'est pas tapé en entier.
+        ...sameName.filter((p) => !exactCountry || relevance(p, query) === 0).slice(0, exactCountry ? 1 : 2).map(fromPlace),
       ].filter((c, i, all) => all.findIndex((x) => x.code === c.code) === i).slice(0, 7);
       for (const r of rows) if (!r.countryName) r.countryName = await countryName(r.countryCode);
       if (rows.length || countryRows.length) return NextResponse.json({
