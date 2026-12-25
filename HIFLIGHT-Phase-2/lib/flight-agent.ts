@@ -186,7 +186,11 @@ export async function searchFlights(input: Search, source: string) {
   // « N'importe où » et pays entier : une ligne par ville, la moins chère (sauf si le pays n'a qu'une ou deux villes connues).
   const perCity = anywhere && (!country || new Set(filtered.map((o) => o.destination)).size >= 3);
   const unique = filtered.filter((o) => { const k = perCity ? o.destination : `${o.destination}|${o.departure_at.slice(0, 10)}|${o.return_at?.slice(0, 10) || ""}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  const offers = unique.slice(0, 10).map((o) => ({
+  // Pays avec deux villes connues : trois dates par ville au plus, pour que Bangkok ne cache pas Phuket.
+  const twoCities = !!country && new Set(unique.map((o) => o.destination)).size === 2;
+  const perPlace = new Map<string, number>();
+  const shown = twoCities ? unique.filter((o) => { const n = (perPlace.get(o.destination) || 0) + 1; perPlace.set(o.destination, n); return n <= 3; }) : unique;
+  const offers = shown.slice(0, 10).map((o) => ({
     destination: o.destination,
     prix_eur: o.price,
     aller: o.departure_at.slice(0, 10),
