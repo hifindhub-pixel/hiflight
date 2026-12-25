@@ -38,3 +38,5 @@ assert.equal(small.cheapestWeekday, null);
 assert.equal(small.directShare, null, "number_of_changes absent = part de directs inconnue");
 
 console.log("OK : route-stats");
+
+await import("./test-price-collector.mjs");
