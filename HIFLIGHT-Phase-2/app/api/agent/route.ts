@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
       max_nights: Math.min(Number(q.get("maxNights")) || 0, 90) || undefined,
       max_hours: Math.min(Number(q.get("maxHours")) || 0, 48) || undefined,
       weekend: q.get("weekend") === "true",
+      passengers: q.get("pax") || undefined,
       sort: q.get("sort") === "duration" ? "duration" : "price",
     }, q.get("source") === "app" ? "app" : "site");
     // Les tarifs changent peu : on laisse le navigateur garder une réponse réussie une minute.

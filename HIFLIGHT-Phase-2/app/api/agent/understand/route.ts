@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { allowed } from "@/lib/flight-agent";
-import { extractWhen, parseSearch, type ParsedSearch } from "@/lib/parse-search";
-import { matchPlace, norm, protectNames } from "@/lib/places";
+import { extractWhen, parseSearch, readPassengers, type ParsedSearch } from "@/lib/parse-search";
+import { displayName, matchPlace, norm, protectNames } from "@/lib/places";
 
 // La loutre comprend une phrase libre et la transforme en filtres (aucune recherche ici).
 // Utilise le quota gratuit Workers AI ; sans IA disponible, le client remplit les champs.
@@ -16,7 +16,7 @@ const clean = (value: unknown, max = 60) => (typeof value === "string" ? value.t
 // Envies et mots courants qui ressemblent à un nom de ville sans en être un.
 const NOT_A_PLACE = new Set("soleil plage plages mer montagne neige ski chaud chaude froid calme fete fetes vacances sejour sejours escapade evasion tour monde idee idees bon bons plan plans promo promos offre offres trop tres plus moins cher chers chere cheres petit petite grand grande beau belle nuit nuits jour jours matin soir quelque part ailleurs loin pres rapide vite famille amis couple amoureux romantique amoureuse nature lune miel".split(" "));
 
-const FILLER = new Set("pas peu bien tout tous toute toutes sympa sympas cool top super genial geniale meilleur meilleure meilleurs meilleures bas basse basses dernier derniere derniers minute dispo disponible disponibles possible possibles rapidement vite bientot prochain prochaine prochainement urgent urgence ouvert ouverte flexible flexibles dates date environ vers autour alentours comme genre style type sorte truc quelque chose nimporte importe surprise surprises surprends moi toi lui elle nous vous eux ils elles que qui quoi dont est sont ete etre avoir fait faire fais ferait peut peux pourrait pouvez veut veux voudrais envie besoin cherche recherche trouve trouver propose proposer montre montrer donne donner destination destinations endroit endroits ville villes pays lieu lieux ile iles vol vols avion billet billets ticket voyage voyages voyager partir aller decouvrir visiter changer air reposer detente detendre bronzer baigner surf surfer plongee randonnee culture nature camping hotel tarif tarifs prix economique economiques budget max maximum minimum euros mais avec sans pour par sur dans chez les des une aux ces cette ses mes tes nos vos leur leurs son sa mon ton notre votre apres avant pendant durant entre jusqu jusque depart arrivee retour aller-retour simple semaine semaines mois annee week-end weekend jour jours nuit nuits janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche printemps automne hiver famille enfants enfant bebe adulte adultes personne personnes merci bonjour salut svp stp please allo coucou hello direct directs escale escales".split(" "));
+const FILLER = new Set("week end weekend plutot sinon finalement alors encore aussi seulement uniquement juste merci oui non partait pars partirait pas peu bien tout tous toute toutes sympa sympas cool top super genial geniale meilleur meilleure meilleurs meilleures bas basse basses dernier derniere derniers minute dispo disponible disponibles possible possibles rapidement vite bientot prochain prochaine prochainement urgent urgence ouvert ouverte flexible flexibles dates date environ vers autour alentours comme genre style type sorte truc quelque chose nimporte importe surprise surprises surprends moi toi lui elle nous vous eux ils elles que qui quoi dont est sont ete etre avoir fait faire fais ferait peut peux pourrait pouvez veut veux voudrais envie besoin cherche recherche trouve trouver propose proposer montre montrer donne donner destination destinations endroit endroits ville villes pays lieu lieux ile iles vol vols avion billet billets ticket voyage voyages voyager partir aller decouvrir visiter changer air reposer detente detendre bronzer baigner surf surfer plongee randonnee culture nature camping hotel tarif tarifs prix economique economiques budget max maximum minimum euros mais avec sans pour par sur dans chez les des une aux ces cette ses mes tes nos vos leur leurs son sa mon ton notre votre apres avant pendant durant entre jusqu jusque depart arrivee retour aller-retour simple semaine semaines mois annee week-end weekend jour jours nuit nuits janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche printemps automne hiver famille enfants enfant bebe adulte adultes personne personnes merci bonjour salut svp stp please allo coucou hello direct directs escale escales".split(" "));
 
 /** Destination citée sans mot de liaison (« Week-end Londres depuis Marseille ») : on ne la garde que si le lieu existe. */
 async function looseDestination(leftover: string): Promise<string> {
@@ -42,9 +42,10 @@ async function looseDestination(leftover: string): Promise<string> {
 const ORIGIN_MARK = /(?:^|\s)(?:depuis|depart|partant|partance|from|desde|partir de|pars de|part de|partons de|decollage|decoller|decolle|habite|suis a|suis sur)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
 const DEST_MARK = /(?:^|\s)(?:vers|pour|destination|direction|to|aller|visiter|voir|en|aux|arrivee)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
 /** Repère tous les lieux cités dans la phrase et devine lequel est le départ. Filet de sécurité quand la lecture mot à mot est douteuse. */
-async function scanPlaces(phrase: string): Promise<{ origin: string; destinations: string[] } | null> {
+type Hit = { name: string; at: number; city: boolean; fr: boolean; mark: "o" | "w" | "d" | "p" | "" };
+async function findHits(phrase: string): Promise<Hit[]> {
   const words = norm(phrase).replace(/[^\p{L}\d' ]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 40);
-  const hits: { name: string; at: number; city: boolean; mark: "o" | "w" | "d" | "p" | "" }[] = [];
+  const hits: Hit[] = [];
   for (let i = 0; i < words.length; i++) {
     for (let len = Math.min(8, words.length - i); len >= 1; len--) {
       const gram = words.slice(i, i + len).join(" ");
@@ -54,11 +55,15 @@ async function scanPlaces(phrase: string): Promise<{ origin: string; destination
       const before = words.slice(Math.max(0, i - 4), i).join(" ");
       // « de » seul est un indice faible (« Londres de Marseille »), et « envie de Tokyo » n'en est pas un.
       const bare = /(?:^|\s)de$/.test(before) && !/(?:destination|envie|idee|ile|iles|cote|reve|prix|tarif|direction) de$/.test(before);
-      hits.push({ name: gram, at: i, city: m.kind === "city", mark: ORIGIN_MARK.test(before) ? "o" : bare ? "w" : /(?:^|\s)pour(?: (?:la|le|les|l))?$/.test(before) && !hits.length ? "p" : DEST_MARK.test(before) ? "d" : "" });
+      hits.push({ name: gram, at: i, city: m.kind === "city", fr: m.kind === "city" && m.city.countryCode === "FR", mark: ORIGIN_MARK.test(before) ? "o" : bare ? "w" : /(?:^|\s)pour(?: (?:la|le|les|l))?$/.test(before) && !hits.length ? "p" : DEST_MARK.test(before) ? "d" : "" });
       i += len - 1;
       break;
     }
   }
+  return hits;
+}
+async function scanPlaces(phrase: string): Promise<{ origin: string; destinations: string[] } | null> {
+  const hits = await findHits(phrase);
   if (hits.length < 2) return null;
   const from = hits.find((h) => h.mark === "o" && h.city) || hits.find((h) => h.mark === "w" && h.city) || hits.find((h) => h.mark !== "d" && h.city) || hits.find((h) => h.city);
   if (!from) return null;
@@ -66,7 +71,61 @@ async function scanPlaces(phrase: string): Promise<{ origin: string; destination
   return { origin: from.name, destinations };
 }
 
+type Context = { need?: "origin" | "destination" | ""; destFR?: boolean };
+/** Suite de conversation : « et en mars ? », « plutôt direct », « et depuis Lyon ? », « Lyon » en réponse à « d'où pars-tu ? ». */
+async function followUp(text: string, ctx: Context) {
+  const phrase = await protectNames(text);
+  const t = ` ${norm(phrase).replace(/[?!.,;]/g, " ").replace(/\s+/g, " ").trim()} `;
+  const count = t.trim().split(" ").length;
+  if (count > 14) return null;
+  const hits = await findHits(phrase);
+  if (hits.length > 1) return null;
+  const marker = /^ (?:et|ou|sinon|plutot|finalement|en fait|non|alors|ok|mais|pareil|meme|idem|la meme|si|oui|d'accord) /.test(t);
+  const widen = /(?:moins cher|trop cher|peu importe (?:la date|les dates|quand)|n'importe quand|toutes les dates|dates? flexibles?)/.test(t);
+  const anywhere = !hits.length && !widen && /(?:n'importe ou|partout|ailleurs|autre destination|peu importe la destination)/.test(t);
+  const shift = /(?:mois|semaine) (?:d'apres|suivante?|apres)|plus tard/.test(t) ? 1 : /mois d'avant|plus tot|mois precedent/.test(t) ? -1 : 0;
+  const reset = { stops: /(?:avec (?:une |des )?escales?|escales? ok|peu importe les escales)/.test(t) };
+  const pax = readPassengers(text);
+  const words = hits[0] ? t.replace(` ${hits[0].name} `, " ") : t;
+  const p = parseSearch(`depuis paris vers rome ${words.replace(/^ (?:et|ou|sinon|plutot|mais|alors) /, " ")}`);
+  const base = { month: p?.month || "", date: p?.date || "", stops: p?.stops ?? null, max_price: p?.max_price ?? null, stay: p?.stay || "", weekend: !!p?.weekend, ...(p?.one_way ? { one_way: true } : {}) };
+  const changed = !!(base.month || base.stops !== null || base.max_price || base.stay || base.weekend || p?.one_way || pax || widen || anywhere || shift || reset.stops);
+  const cap = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
+  const common = { follow: true, ...base, ...(widen ? { widen } : {}), ...(shift ? { shift } : {}), ...(reset.stops ? { any_stops: true } : {}) };
+  if (!hits.length) return changed && !ctx.need ? { ...common, origin: "", destination: "", anywhere } : null;
+  const h = hits[0];
+  const isOrigin = ctx.need === "origin" ? h.city : ctx.need === "destination" ? false : h.mark === "o" || h.mark === "w" || (h.fr && h.mark !== "d" && !ctx.destFR);
+  if (isOrigin) return ctx.need || marker || count <= 4 ? { ...common, origin: cap(h.name), destination: "", anywhere: false } : null;
+  return { ...common, origin: "", destination: cap(h.name), anywhere: false, ...(marker || ctx.need ? {} : { fresh: true }) };
+}
+
+/** Lit la phrase puis reconnaît tout de suite les lieux : le navigateur n'a plus qu'à lancer la recherche. */
 export async function POST(request: NextRequest) {
+  const body = (await request.clone().json().catch(() => ({}))) as { text?: unknown; context?: Context };
+  const text = clean(body.text, 240);
+  let data: Record<string, unknown> | null = null;
+  if (body.context && text.length > 1) {
+    if (!allowed(`follow:${request.headers.get("cf-connecting-ip") || "local"}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+    data = await followUp(text, body.context).catch(() => null);
+  }
+  if (!data) {
+    const response = await readPhrase(request);
+    if (!response.ok) return response;
+    data = (await response.json()) as Record<string, unknown>;
+  }
+  const pax = readPassengers(text);
+  const place = async (q: string, strictCity = false) => {
+    const m = q ? await matchPlace(q, { strictCity }) : null;
+    // Plusieurs villes possibles pour une faute de frappe : le navigateur demandera au service qui connaît leur popularité.
+    if (!m || (m.kind === "city" && (m.candidates?.length || 0) > 1)) return null;
+    return m.kind === "country" ? { kind: "country", name: m.country.name, countryCode: m.country.code } : { kind: "city", name: displayName(m.city.code, m.city.name), code: m.city.code, countryCode: m.city.countryCode, ...(m.near ? { near: m.near } : {}) };
+  };
+  const parts = data.anywhere ? [] : String(data.destination || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6);
+  const [from, ...to] = await Promise.all([place(String(data.origin || ""), true), ...parts.map((x) => place(x))]).catch(() => [null]);
+  return NextResponse.json({ ...data, ...(pax ? { pax } : {}), places: { from, to } });
+}
+
+async function readPhrase(request: NextRequest) {
   const ip = request.headers.get("cf-connecting-ip") || "local";
   if (!allowed(`u:${ip}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   let text = "";
