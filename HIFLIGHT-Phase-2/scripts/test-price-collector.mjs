@@ -11,6 +11,8 @@ assert.equal(await single(new Response('{}')),'invalid-payload');
 assert.equal(await single(ok([null,{value:0}])),'invalid-offers');
 let f=fixture([ok([null,{value:0},{value:123,depart_date:'2027-01-10'}])]);assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[{value:123,depart_date:'2027-01-10'}]});
 f=fixture([new Response('',{status:401})]);assert.equal((await f.collect(url,'fixture')).kind,'http-401');assert.equal(f.starts.length,1);
+// One rejected credential must not generate hundreds of upstream calls. A new token is not blocked.
+f=fixture([new Response('',{status:401}),ok([])]);const rejected=await Promise.all(Array.from({length:20},()=>f.collect(url,'fixture')));assert.ok(rejected.every(x=>x.kind==='http-401'));assert.equal(f.starts.length,1);assert.equal((await f.collect(url,'replacement')).kind,'empty');assert.equal(f.starts.length,2);
 f=fixture([new Response('',{status:503}),new Response('',{status:503})]);assert.equal((await f.collect(url,'fixture')).kind,'http-503');assert.deepEqual(f.starts,[0,1000]);
 f=fixture([new Error('fixture'),ok([])]);assert.equal((await f.collect(url,'fixture')).kind,'empty');assert.deepEqual(f.starts,[0,1000]);
 f=fixture([new Response('',{status:429,headers:{'retry-after':'1','x-rate-limit-reset':'2'}}),ok([])]);assert.equal((await f.collect(url,'fixture')).kind,'empty');assert.deepEqual(f.starts,[0,3000]);

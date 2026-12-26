@@ -74,7 +74,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
             name: `${route.title} | HiFlight`,
             description: stats ? route.description : (guide?.fallbackSearchDescription ?? route.description),
             inLanguage: "fr-FR",
-            dateModified: stats?.updatedAt ?? revisedOn,
+            dateModified: revisedOn,
             isPartOf: { "@type": "WebSite", url: `${siteUrl}/`, name: "HiFlight" },
             breadcrumb: { "@id": `${siteUrl}/vols/${route.slug}/#breadcrumb` },
           },
@@ -100,7 +100,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <h1>{route.title}</h1>
           <p>{route.intro}</p>
 
-          {stats ? <p className="hero-price">À partir de <strong>{stats.lowest.price} €</strong> aller-retour · relevé récent en {stats.lowest.monthLabel}</p> : null}
+          {stats ? <p className="hero-price">À partir de <strong>{stats.lowest.price} €</strong> aller-retour · départ en {stats.lowest.monthLabel}</p> : null}
         </div>
       </section>
       <section className="section route-search" id="comparer">
@@ -111,11 +111,11 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <aside className="key-points quick-answer" aria-label="Réponse rapide">
             <strong>Réponse rapide</strong>
             <p>
-              {`Le vol ${pair} est le moins cher pour un départ en ${stats.lowest.monthLabel} : dès ${stats.lowest.price} € aller-retour. `}
+              {`Parmi les dates analysées, le prix le plus bas du vol ${pair} correspond à un départ en ${stats.lowest.monthLabel} : dès ${stats.lowest.price} € aller-retour. `}
               {stats.directLowest ? `Le vol direct le moins cher relevé est à ${stats.directLowest} €. ` : ""}
               {stats.cheapestWeekday ? `Le jour de départ le moins cher est le ${stats.cheapestWeekday.label} (environ ${stats.cheapestWeekday.avg} €). ` : ""}
               {stats.directShare !== null ? `${stats.directShare} % des offres relevées sont des vols directs. ` : ""}
-              {`Relevé du ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${stats.updatedAt}T00:00:00Z`))} sur ${stats.sample} dates de départ ; prix indicatifs.`}
+              {`Calcul du ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${stats.updatedAt}T00:00:00Z`))} sur ${stats.sample} dates de départ ; prix indicatifs.`}
             </p>
           </aside>
         ) : null}

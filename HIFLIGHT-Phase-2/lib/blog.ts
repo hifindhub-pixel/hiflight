@@ -1699,7 +1699,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les prix de référence HiFlight, pour juger une offre",
         "paragraphs": [
-          "Pour savoir si une offre est vraiment intéressante, il faut un point de comparaison. Pour 12 trajets très demandés depuis Paris, le tableau ci-dessous donne le prix aller-retour le plus bas relevé récemment, le mois le moins cher et le jour de départ le moins cher. Gardez ces chiffres sous la main : si une offre du Travel Tuesday ne passe pas sous ce plancher, ce n’est pas forcément une bonne affaire."
+          "Les prix de référence, lorsqu’ils sont disponibles, donnent un ordre de grandeur pour des allers-retours au départ de Paris. Pour juger une remise du Travel Tuesday, comparez le même trajet, aux mêmes dates, avec les mêmes bagages et conditions. Un prix minimum sur plusieurs mois ne suffit pas à mesurer la remise."
         ],
         "routeTable": [
           "paris-marrakech",
@@ -2069,7 +2069,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Le vol, côté HiFlight",
         "paragraphs": [
-          "Si une vente vous tente, regardez d’abord ce que coûte le vol. Voici le prix le plus bas relevé aujourd’hui sur HiFlight pour quelques destinations populaires au départ de Paris : de quoi juger le prix total d’un séjour avec vol."
+          "Avant de réserver un séjour en promotion, vérifiez le coût du vol pour vos dates, bagages compris. Les prix de référence, lorsqu’ils sont disponibles, donnent un ordre de grandeur pour quelques destinations au départ de Paris."
         ],
         "routeTable": [
           "paris-barcelone",

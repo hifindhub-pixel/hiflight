@@ -26,7 +26,7 @@ const MONTHS_AHEAD = 6;
 // Surcharge réservée aux tests (serveur factice). En production, l’API officielle est utilisée.
 const API_BASE = process.env.TP_API_BASE || "https://api.travelpayouts.com";
 
-const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+const monthKey = (date: Date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 
 async function fetchMonth(token: string, route: FlightRoute, key: string): Promise<MonthResult> {
   const url = new URL(`${API_BASE}/v2/prices/month-matrix`);
@@ -75,8 +75,11 @@ export const getRouteStats = cache(async (route: FlightRoute): Promise<RouteStat
     return null;
   }
   const start = new Date();
-  const keys = Array.from({ length: MONTHS_AHEAD }, (_, index) => monthKey(new Date(start.getFullYear(), start.getMonth() + index, 1)));
+  const keys = Array.from({ length: MONTHS_AHEAD }, (_, index) => monthKey(new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + index, 1))));
   const results = await Promise.all(keys.map((key) => fetchMonth(token, route, key)));
+  if (process.env.REQUIRE_PRICES === "1" && results.some((item) => item.kind === "http-401")) {
+    throw new Error("[prix] Authentification Travelpayouts refusée (HTTP 401). Vérifiez TP_TOKEN dans les variables de BUILD ; publication annulée.");
+  }
   const stats = buildStats(keys.map((key, index) => ({ key, offers: results[index].offers })), start);
   if (!stats || results.some((item) => item.kind !== "data" && item.kind !== "empty")) {
     console.warn(`[prix] ${route.slug}: ${keys.map((key, index) => `${key}=${results[index].kind}:${results[index].offers.length}`).join(" ")}`);

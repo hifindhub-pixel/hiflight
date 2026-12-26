@@ -30,14 +30,18 @@ export function createPriceCollector(options: {
   const maxWait = options.maxWaitMs ?? 240_000;
   const timeout = options.timeoutMs ?? 8_000;
   let nextStart = 0, pausedUntil = 0;
+  // A 401 rejects authentication, not a price route. Prevent repeated upstream
+  // requests with the same rejected token for the lifetime of this worker.
+  let rejectedToken: string | undefined;
   let queue: Promise<void> = Promise.resolve();
-  async function reserveStart(deadline: number): Promise<boolean> {
+  async function reserveStart(deadline: number, token: string): Promise<boolean> {
     const previous = queue;
     let release!: () => void;
     queue = new Promise<void>(resolve => { release = resolve; });
     await previous;
     try {
       while (true) {
+        if (rejectedToken === token) return false;
         const time = now(), target = Math.max(nextStart, pausedUntil, time);
         if (target >= deadline) return false;
         if (target === time) { nextStart = time + spacing; return true; }
@@ -50,11 +54,14 @@ export function createPriceCollector(options: {
     const deadline = now() + maxWait;
     let last = 'deadline', transientFailures = 0;
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (!await reserveStart(deadline)) return result(last);
+      if (rejectedToken === token) return result("http-401");
+      if (!await reserveStart(deadline, token)) return result(rejectedToken === token ? "http-401" : last);
+      if (rejectedToken === token) return result("http-401");
       const remaining = deadline - now();
       if (remaining <= 0) return result(last);
       try {
         const response = await fetcher(url, { headers: { 'X-Access-Token': token, Accept: 'application/json' }, cache: "no-store", signal: AbortSignal.timeout(Math.max(1, Math.min(timeout, remaining))) });
+        if (response.status === 401) { rejectedToken = token; return result("http-401"); }
         if (response.status === 429) { last = 'http-429'; pause(response.headers); continue; }
         if (response.headers.get('x-rate-limit-remaining') === '0') pause(response.headers);
         if (!response.ok) {
