@@ -80,7 +80,7 @@ export async function searchFlights(input: Search, source: string) {
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(7000) });
+        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500) });
         if (response.ok) return ((await response.json()) as { data?: Offer[] }).data || [];
         if (response.status < 500 && response.status !== 429) return null;
       } catch { /* nouvelle tentative */ }
