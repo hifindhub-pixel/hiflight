@@ -159,3 +159,12 @@
 .weekends > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .weekends a { padding: 11px 14px; border: 1px solid #ff6b6b; border-radius: 999px; background: #fff; color: #07152b; font-size: 14px; font-weight: 700; text-decoration: none; }
 .weekends a:focus-visible, .weekends a:hover { background: #fff0f0; }
+
+.talk { display: grid; gap: 6px; justify-items: end; }
+.me { max-width: 86%; margin: 0; padding: 11px 14px; border-radius: 18px 18px 4px 18px; color: #fff; background: var(--navy); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.heard { margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; text-align: right; }
+.sorts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: #eef1f7; }
+.sorts button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 9px; color: var(--muted); background: none; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.sorts button[aria-pressed=true] { color: var(--navy); background: #fff; box-shadow: 0 1px 4px rgba(3,12,29,.18); }
+.sorts button:focus-visible { outline: 3px solid var(--coral); outline-offset: 1px; }
+.route em.best { color: #fff; background: var(--navy); }

@@ -14,20 +14,43 @@ type Search = {
   max_hours?: number;      // durée max du trajet aller, en heures
   weekend?: boolean;       // départ le vendredi, samedi ou dimanche
   sort?: "price" | "duration";
+  passengers?: string;     // « 1 », « 21 » (2 adultes, 1 enfant), « 211 » (+ 1 bébé), comme la barre de recherche
   strict?: boolean;        // pas d'élargissement de dates (alertes de prix : on compare toujours la même recherche)
 };
 type Offer = { destination: string; price: number; departure_at: string; return_at?: string; transfers?: number; return_transfers?: number; duration?: number; duration_to?: number; duration_back?: number };
 
 const ddmm = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);
 
-export function bookingLink(origin: string, offer: Offer, direct: boolean, source: string) {
+export function bookingLink(origin: string, offer: Offer, direct: boolean, source: string, passengers = "1") {
   const url = new URL(SEARCH_URL);
-  url.searchParams.set("flightSearch", `${origin}${ddmm(offer.departure_at)}${offer.destination}${offer.return_at ? ddmm(offer.return_at) : ""}1`);
+  url.searchParams.set("flightSearch", `${origin}${ddmm(offer.departure_at)}${offer.destination}${offer.return_at ? ddmm(offer.return_at) : ""}${passengers}`);
   if (direct) url.searchParams.set("direct", "true");
   url.searchParams.set("utm_source", "hiflight");
   url.searchParams.set("utm_medium", "agent");
   url.searchParams.set("utm_campaign", source);
   return url.toString();
+}
+
+// Réponses gardées 10 minutes (mémoire du serveur, puis cache Cloudflare) : la même recherche répond presque tout de suite.
+const memory = new Map<string, { at: number; data: Offer[] }>();
+const CACHE_MS = 10 * 60_000;
+type EdgeCache = { match: (k: string) => Promise<Response | undefined>; put: (k: string, r: Response) => Promise<void> };
+const edge = () => (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
+async function readCache(key: string): Promise<Offer[] | null> {
+  const hit = memory.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+  try {
+    const r = await edge()?.match(key);
+    if (!r) return null;
+    const data = (await r.json()) as Offer[];
+    memory.set(key, { at: Date.now(), data });
+    return data;
+  } catch { return null; }
+}
+function writeCache(key: string, data: Offer[]) {
+  if (memory.size > 300) memory.clear();
+  memory.set(key, { at: Date.now(), data });
+  try { void edge()?.put(key, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_MS / 1000}` } })).catch(() => {}); } catch { /* sans cache */ }
 }
 
 let cities: Map<string, string> | null = null;
@@ -50,7 +73,8 @@ const monthName = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString
 const dayName = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
 // Sans destination : « n'importe où ». Avec une ou plusieurs destinations (ex. tous les aéroports d'un pays) : les dates les moins chères.
-export async function searchFlights(input: Search, source: string) {
+async function searchFrom(input: Search, source: string) {
+  const pax = /^[1-9](?:[0-8](?:[0-9])?)?$/.test(input.passengers || "") ? input.passengers! : "1";
   const origin = (input.origin || "").toUpperCase();
   const destinations = [...new Set([...(input.destinations || []), ...(input.destination ? [input.destination] : [])].map((d) => d.toUpperCase()))].slice(0, 8);
   if (!/^[A-Z]{3}$/.test(origin) || destinations.some((d) => !/^[A-Z]{3}$/.test(d))) return { error: "Code de ville invalide." };
@@ -78,10 +102,12 @@ export async function searchFlights(input: Search, source: string) {
     if (destination) params.destination = destination;
     if (period) params.departure_at = period;
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    const known = await readCache(url.toString());
+    if (known) return known;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500) });
-        if (response.ok) return ((await response.json()) as { data?: Offer[] }).data || [];
+        if (response.ok) { const data = ((await response.json()) as { data?: Offer[] }).data || []; writeCache(url.toString(), data); return data; }
         if (response.status < 500 && response.status !== 429) return null;
       } catch { /* nouvelle tentative */ }
     }
@@ -163,27 +189,36 @@ export async function searchFlights(input: Search, source: string) {
     if (input.date) {
       const dow = new Date(`${input.date}T12:00:00Z`).getUTCDay();
       const retour = new Date(Date.parse(input.date) + (dow === 5 ? 2 : dow === 6 ? 1 : 2) * dayMs).toISOString().slice(0, 10);
-      weekends.push({ aller: input.date, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: input.date, return_at: retour }, maxStops === 0, source) });
+      weekends.push({ aller: input.date, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: input.date, return_at: retour }, maxStops === 0, source, pax) });
     } else if (input.month) for (let t = Date.parse(`${input.month}-01T12:00:00Z`); new Date(t).toISOString().slice(0, 7) === input.month; t += dayMs) {
       const aller = new Date(t).toISOString().slice(0, 10);
       if (new Date(t).getUTCDay() !== 5 || aller <= today) continue;
       const retour = new Date(t + 2 * dayMs).toISOString().slice(0, 10);
-      weekends.push({ aller, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source) });
+      weekends.push({ aller, retour, lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source, pax) });
     }
+  }
+  // Dates précises sans prix connu : on propose exactement ces dates, prix en direct.
+  let titre = weekends.length ? "Tes week-ends, prix en direct" : "";
+  if (input.date && !realWeekend && usedIndex > 0 && filtered.length && destinations.length === 1 && !country && !input.strict) {
+    const nights = input.min_nights ? Math.round((input.min_nights + (input.max_nights || input.min_nights)) / 2) : 7;
+    const retour = input.one_way ? undefined : new Date(Date.parse(input.date) + nights * dayMs).toISOString().slice(0, 10);
+    weekends.push({ aller: input.date, retour: retour || "", lien: bookingLink(origin, { destination: destinations[0], price: 0, departure_at: input.date, return_at: retour }, maxStops === 0, source, pax) });
+    titre = "Tes dates exactes, prix en direct";
   }
   // Aucun prix connu pour ce pays ou ces villes : on propose quand même leurs aéroports principaux, prix en direct.
   if (!filtered.length && !failed && (country || destinations.length)) {
     const list = [...destinations, ...(country ? (await citiesOfCountry(country, [], countrySet.size > 1 ? 5 : Math.min(5, MAIN_CITIES[country]?.length || 3))).map((c) => c.code) : [])].filter((d) => d !== origin).slice(0, 5);
     if (!weekends.length) {
+      titre = "Voir les prix en direct";
       const nights = input.min_nights ? Math.round((input.min_nights + (input.max_nights || input.min_nights)) / 2) : 7;
       const start = input.date || (input.month && input.month > today.slice(0, 7) ? `${input.month}-10` : new Date(Date.now() + 30 * dayMs).toISOString().slice(0, 10));
       const aller = start > today ? start : today;
       const retour = input.one_way ? undefined : new Date(Date.parse(aller) + nights * dayMs).toISOString().slice(0, 10);
       const labels = await cityNames(list);
-      for (const d of list) weekends.push({ aller, retour: retour || "", ville: (placeIndex?.byCode.get(d) && displayName(d, placeIndex.byCode.get(d)!.name)) || labels.get(d) || d, lien: bookingLink(origin, { destination: d, price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source) });
+      for (const d of list) weekends.push({ aller, retour: retour || "", ville: (placeIndex?.byCode.get(d) && displayName(d, placeIndex.byCode.get(d)!.name)) || labels.get(d) || d, lien: bookingLink(origin, { destination: d, price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source, pax) });
     }
   }
-  const live = weekends.length ? { weekends } : {};
+  const live = weekends.length ? { weekends, titre } : {};
   if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.`, ...live };
   if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres.", ...live };
 
@@ -213,20 +248,50 @@ export async function searchFlights(input: Search, source: string) {
   const twoCities = !!country && new Set(unique.map((o) => o.destination)).size === 2;
   const perPlace = new Map<string, number>();
   const shown = twoCities ? unique.filter((o) => { const n = (perPlace.get(o.destination) || 0) + 1; perPlace.set(o.destination, n); return n <= 3; }) : unique;
-  const offers = shown.slice(0, 10).map((o) => ({
+  const top = shown.slice(0, 10);
+  // Meilleur choix pour une destination précise : le bon compromis entre prix, durée et escales (comme un voyageur choisirait).
+  let best: Offer | undefined;
+  if (destinations.length === 1 && !country && !otherStay && shown.length > 2) {
+    const score = (o: Offer) => o.price + (hoursOf(o) ?? 12) * 8 + Math.max(o.transfers || 0, o.return_transfers || 0) * 20;
+    best = shown.reduce((a, b) => (score(b) < score(a) ? b : a));
+    if (!top.includes(best)) top[top.length - 1] = best;
+  }
+  const offers = top.map((o) => ({
+    ...(o === best ? { meilleur: true } : {}),
     destination: o.destination,
     prix_eur: o.price,
     aller: o.departure_at.slice(0, 10),
     retour: o.return_at?.slice(0, 10),
     escales: Math.max(o.transfers || 0, o.return_transfers || 0), // le pire des deux sens, pas la somme
     duree_h: hoursOf(o) ? Math.round(hoursOf(o)! * 10) / 10 : undefined,
-    lien: bookingLink(origin, o, maxStops === 0, source),
+    lien: bookingLink(origin, o, maxStops === 0, source, pax),
   }));
   const names = await cityNames([...new Set(offers.map((o) => o.destination))]);
   if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, displayName(o.destination, c.name)); }
   // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
   for (const o of offers) names.set(o.destination, displayName(o.destination, names.get(o.destination) || o.destination));
   return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}), ...live };
+}
+
+// Grands aéroports où se rabattre quand rien n'est connu au départ de la ville demandée.
+const HUBS: [string, string, number, number][] = [["PAR", "Paris", 48.86, 2.35], ["LYS", "Lyon", 45.72, 5.08], ["MRS", "Marseille", 43.44, 5.22], ["NCE", "Nice", 43.66, 7.21], ["TLS", "Toulouse", 43.63, 1.36], ["BOD", "Bordeaux", 44.83, -0.72], ["NTE", "Nantes", 47.15, -1.61], ["GVA", "Genève", 46.24, 6.11], ["BSL", "Bâle-Mulhouse", 47.59, 7.53], ["BRU", "Bruxelles", 50.9, 4.48]];
+const km = (a: number, b: number, c: number, d: number) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+
+/** Recherche complète : si rien n'est connu depuis la ville demandée, on regarde l'aéroport voisin puis Paris, en le disant. */
+export async function searchFlights(input: Search, source: string): Promise<Awaited<ReturnType<typeof searchFrom>> & { depart?: { code: string; name: string } }> {
+  const own = await searchFrom(input, source);
+  if ("offres" in own || input.strict || !(input.country || input.destination || input.destinations?.length) || !own.error?.startsWith("Aucun tarif")) return own;
+  const origin = (input.origin || "").toUpperCase();
+  const at = (await getIndex()).byCode.get(origin);
+  if (at?.lat === undefined || at.lon === undefined) return own;
+  const near = HUBS.map(([code, name, lat, lon]) => ({ code, name, d: km(at.lat!, at.lon!, lat, lon) })).filter((h) => h.code !== origin && !(input.destinations || []).includes(h.code)).sort((a, b) => a.d - b.d);
+  const tries = [near.find((h) => h.d < 260), near.find((h) => h.code === "PAR" && h.d < 1100)].filter((h, i, all) => h && all.findIndex((x) => x?.code === h.code) === i) as typeof near;
+  const found = await Promise.all(tries.map((h) => searchFrom({ ...input, origin: h.code }, source)));
+  const i = found.findIndex((r) => "offres" in r);
+  if (i < 0) return own;
+  const r = found[i] as { offres: unknown[]; info?: string };
+  const live = own as { weekends?: unknown[]; titre?: string };
+  return { ...r, ...(live.weekends ? { weekends: live.weekends, titre: `Depuis ${displayName(origin, at.name)}, prix en direct` } : {}), depart: { code: tries[i].code, name: tries[i].name }, info: `Pas de prix récent au départ de ${displayName(origin, at.name)} : voici les vols depuis ${tries[i].name}.${r.info ? ` ${r.info}` : ""}` } as unknown as typeof own & { depart: { code: string; name: string } };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.
