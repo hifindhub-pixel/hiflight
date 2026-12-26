@@ -271,7 +271,7 @@ async function searchFrom(input: Search, source: string, budget: Budget = { left
   if (placeIndex) for (const o of offers) { const c = placeIndex.byCode.get(o.destination); if (c) names.set(o.destination, displayName(o.destination, c.name)); }
   // Outre-mer : on affiche le nom que les voyageurs cherchent (« La Réunion » plutôt que « Saint Denis »).
   for (const o of offers) names.set(o.destination, displayName(o.destination, names.get(o.destination) || o.destination));
-  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}), ...live };
+  return { offres: offers.map((o) => ({ ...o, ville: (names.get(o.destination) || o.destination).replace(/^Ville de /, "") })), ...(info ? { info } : {}), ...live, ...(usedIndex > 0 && !(input.date && usedIndex === 1) ? { ailleurs: true } : {}) };
 }
 
 // Grands aéroports où se rabattre quand rien n'est connu au départ de la ville demandée.
@@ -282,18 +282,20 @@ const km = (a: number, b: number, c: number, d: number) => { const r = Math.PI /
 export async function searchFlights(input: Search, source: string): Promise<Awaited<ReturnType<typeof searchFrom>> & { depart?: { code: string; name: string } }> {
   const budget: Budget = { left: 42 };
   const own = await searchFrom(input, source, budget);
-  if ("offres" in own || input.strict || !(input.country || input.destination || input.destinations?.length) || !own.error?.startsWith("Aucun tarif")) return own;
+  // « ailleurs » : des prix existent, mais pas au moment demandé. On regarde alors si l'aéroport voisin en a pour ces dates.
+  const missed = "offres" in own && (own as { ailleurs?: boolean }).ailleurs;
+  if (("offres" in own && !missed) || input.strict || !(input.country || input.destination || input.destinations?.length) || (!missed && !own.error?.startsWith("Aucun tarif"))) return own;
   const origin = (input.origin || "").toUpperCase();
   const at = (await getIndex()).byCode.get(origin);
   if (at?.lat === undefined || at.lon === undefined) return own;
   const near = HUBS.map(([code, name, lat, lon]) => ({ code, name, d: km(at.lat!, at.lon!, lat, lon) })).filter((h) => h.code !== origin && !(input.destinations || []).includes(h.code)).sort((a, b) => a.d - b.d);
   const tries = [near.find((h) => h.d < 260), near.find((h) => h.code === "PAR" && h.d < 1100)].filter((h, i, all) => h && all.findIndex((x) => x?.code === h.code) === i) as typeof near;
   const found = await Promise.all(tries.map((h) => searchFrom({ ...input, origin: h.code }, source, budget, true)));
-  const i = found.findIndex((r) => "offres" in r);
+  const i = found.findIndex((r) => "offres" in r && !(missed && (r as { ailleurs?: boolean }).ailleurs));
   if (i < 0) return own;
   const r = found[i] as { offres: unknown[]; info?: string };
   const live = own as { weekends?: unknown[]; titre?: string };
-  return { ...r, ...(live.weekends ? { weekends: live.weekends, titre: `Depuis ${displayName(origin, at.name)}, prix en direct` } : {}), depart: { code: tries[i].code, name: tries[i].name }, info: `Pas de prix récent au départ de ${displayName(origin, at.name)} : voici les vols depuis ${tries[i].name}.${r.info ? ` ${r.info}` : ""}` } as unknown as typeof own & { depart: { code: string; name: string } };
+  return { ...r, ...(live.weekends ? { weekends: live.weekends, titre: `Depuis ${displayName(origin, at.name)}, prix en direct` } : {}), depart: { code: tries[i].code, name: tries[i].name }, info: `Pas de prix ${missed ? "à ces dates" : "récent"} au départ de ${displayName(origin, at.name)} : voici les vols depuis ${tries[i].name}.${r.info ? ` ${r.info}` : ""}` } as unknown as typeof own & { depart: { code: string; name: string } };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.
