@@ -61,7 +61,7 @@ function recap(x: Filters, from: string, to: string) {
   const stay = STAY.find((v) => v.value && v.value === x.stay)?.label.toLowerCase() || (x.stay ? `${x.stay.replace("-", " à ")} nuits` : "");
   return [
     `${from || "?"} → ${x.anywhere ? "n'importe où" : to || "?"}`, x.date ? `le ${shortDay(x.date)}` : x.month ? monthLabel(x.month) : "toutes dates", stay,
-    x.oneWay ? "aller simple" : "", x.stops === "0" ? "direct" : x.stops === "1" ? "1 escale max" : "", x.maxPrice ? `${x.maxPrice} € max` : "", travellers(x.pax),
+    x.oneWay ? "aller simple" : "", x.stops === "0" ? "direct" : x.stops === "1" ? "1 escale max" : "", x.maxPrice ? `${x.maxPrice} € max` : "", travellers(x.pax) && `${travellers(x.pax)} (prix par personne)`,
   ].filter(Boolean).join(" · ");
 }
 
@@ -391,7 +391,7 @@ export default function AltairWidget() {
               {SORTS.map(([value, label]) => <button key={value} type="button" aria-pressed={sort === value} onClick={() => setSort(value)}>{label}</button>)}
             </div>
           )}
-          {!busy && offers.length > 0 && (sort === "price" || !canSort) && <p className={styles.count}>{info.includes("séjours les plus proches") ? `${offers.length} séjour${offers.length > 1 ? "s" : ""}, du plus proche de ta demande au plus éloigné` : f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && offers.length > 0 && (sort === "price" || !canSort) && <p className={styles.count}>{info.includes("séjours les plus proches") ? `${offers.length} séjour${offers.length > 1 ? "s" : ""}, du plus proche de ta demande au plus éloigné` : f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : offers.length === 1 ? "1 date trouvée": f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && listed.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
