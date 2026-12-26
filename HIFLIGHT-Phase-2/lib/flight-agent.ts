@@ -34,24 +34,16 @@ export function bookingLink(origin: string, offer: Offer, direct: boolean, sourc
 // Réponses gardées 10 minutes (mémoire du serveur, puis cache Cloudflare) : la même recherche répond presque tout de suite.
 const memory = new Map<string, { at: number; data: Offer[] }>();
 const CACHE_MS = 10 * 60_000;
-type EdgeCache = { match: (k: string) => Promise<Response | undefined>; put: (k: string, r: Response) => Promise<void> };
-const edge = () => (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
-async function readCache(key: string): Promise<Offer[] | null> {
+function readCache(key: string): Offer[] | null {
   const hit = memory.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
-  try {
-    const r = await edge()?.match(key);
-    if (!r) return null;
-    const data = (await r.json()) as Offer[];
-    memory.set(key, { at: Date.now(), data });
-    return data;
-  } catch { return null; }
+  return hit && Date.now() - hit.at < CACHE_MS ? hit.data : null;
 }
 function writeCache(key: string, data: Offer[]) {
   if (memory.size > 300) memory.clear();
   memory.set(key, { at: Date.now(), data });
-  try { void edge()?.put(key, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_MS / 1000}` } })).catch(() => {}); } catch { /* sans cache */ }
 }
+/** Cloudflare limite le nombre d'appels par demande (50) : au-delà de ce budget on répond avec ce qu'on a déjà. */
+type Budget = { left: number };
 
 let cities: Map<string, string> | null = null;
 async function cityNames(codes: string[]) {
@@ -73,7 +65,7 @@ const monthName = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString
 const dayName = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
 // Sans destination : « n'importe où ». Avec une ou plusieurs destinations (ex. tous les aéroports d'un pays) : les dates les moins chères.
-async function searchFrom(input: Search, source: string) {
+async function searchFrom(input: Search, source: string, budget: Budget = { left: 42 }, light = false) {
   const pax = /^[1-9](?:[0-8](?:[0-9])?)?$/.test(input.passengers || "") ? input.passengers! : "1";
   const origin = (input.origin || "").toUpperCase();
   const destinations = [...new Set([...(input.destinations || []), ...(input.destination ? [input.destination] : [])].map((d) => d.toUpperCase()))].slice(0, 8);
@@ -102,11 +94,13 @@ async function searchFrom(input: Search, source: string) {
     if (destination) params.destination = destination;
     if (period) params.departure_at = period;
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-    const known = await readCache(url.toString());
+    const known = readCache(url.toString());
     if (known) return known;
     for (let attempt = 0; attempt < 2; attempt++) {
+      if (budget.left <= 0) return [];
+      budget.left -= 1;
       try {
-        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500) });
+        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500), cf: { cacheTtl: CACHE_MS / 1000, cacheEverything: true } } as RequestInit);
         if (response.ok) { const data = ((await response.json()) as { data?: Offer[] }).data || []; writeCache(url.toString(), data); return data; }
         if (response.status < 500 && response.status !== 429) return null;
       } catch { /* nouvelle tentative */ }
@@ -151,7 +145,7 @@ async function searchFrom(input: Search, source: string) {
     if (!narrow && found.length >= 3) return [list, ...extra];
     // La liste générale s'arrête aux destinations les moins chères : pour un pays lointain, on interroge aussi ses villes principales.
     const main = countrySet.size <= 3 ? (await Promise.all([...countrySet].map((c) => citiesOfCountry(c, [], countrySet.size > 1 ? 3 : 6)))).flat().map((c) => c.code) : [];
-    const codes = [...new Set([...found.slice(0, 8), ...main])].filter((d) => d !== origin).slice(0, 10);
+    const codes = [...new Set([...found.slice(0, 6), ...main])].filter((d) => d !== origin).slice(0, light ? 4 : 7);
     return [list, ...extra, ...(await Promise.all(codes.map((d) => fetchPrices(d, period))))];
   };
 
@@ -162,6 +156,7 @@ async function searchFrom(input: Search, source: string) {
   if (input.strict) periods.splice(1);
   else periods.push(undefined);
   if (!periods.length) periods.push(undefined);
+  if (light && periods.length > 2) periods.splice(1, 1);
 
   let filtered: Offer[] = [];
   let usedIndex = -1;
@@ -279,14 +274,15 @@ const km = (a: number, b: number, c: number, d: number) => { const r = Math.PI /
 
 /** Recherche complète : si rien n'est connu depuis la ville demandée, on regarde l'aéroport voisin puis Paris, en le disant. */
 export async function searchFlights(input: Search, source: string): Promise<Awaited<ReturnType<typeof searchFrom>> & { depart?: { code: string; name: string } }> {
-  const own = await searchFrom(input, source);
+  const budget: Budget = { left: 42 };
+  const own = await searchFrom(input, source, budget);
   if ("offres" in own || input.strict || !(input.country || input.destination || input.destinations?.length) || !own.error?.startsWith("Aucun tarif")) return own;
   const origin = (input.origin || "").toUpperCase();
   const at = (await getIndex()).byCode.get(origin);
   if (at?.lat === undefined || at.lon === undefined) return own;
   const near = HUBS.map(([code, name, lat, lon]) => ({ code, name, d: km(at.lat!, at.lon!, lat, lon) })).filter((h) => h.code !== origin && !(input.destinations || []).includes(h.code)).sort((a, b) => a.d - b.d);
   const tries = [near.find((h) => h.d < 260), near.find((h) => h.code === "PAR" && h.d < 1100)].filter((h, i, all) => h && all.findIndex((x) => x?.code === h.code) === i) as typeof near;
-  const found = await Promise.all(tries.map((h) => searchFrom({ ...input, origin: h.code }, source)));
+  const found = await Promise.all(tries.map((h) => searchFrom({ ...input, origin: h.code }, source, budget, true)));
   const i = found.findIndex((r) => "offres" in r);
   if (i < 0) return own;
   const r = found[i] as { offres: unknown[]; info?: string };
