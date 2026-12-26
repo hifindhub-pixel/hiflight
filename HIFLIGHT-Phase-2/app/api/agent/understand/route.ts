@@ -86,7 +86,8 @@ async function followUp(text: string, ctx: Context) {
   const shift = /(?:mois|semaine) (?:d'apres|suivante?|apres)|plus tard/.test(t) ? 1 : /mois d'avant|plus tot|mois precedent/.test(t) ? -1 : 0;
   const reset = { stops: /(?:avec (?:une |des )?escales?|escales? ok|peu importe les escales)/.test(t) };
   const pax = readPassengers(text);
-  const words = hits[0] ? t.replace(` ${hits[0].name} `, " ") : t;
+  // La mise à plat a retiré les traits d'union et les « / » utiles aux dates : on les garde quand aucun lieu n'est cité.
+  const words = hits[0] ? t.replace(` ${hits[0].name} `, " ").replace(/week end/g, "week-end").replace(/apres demain/g, "apres-demain") : ` ${phrase.toLowerCase()}`;
   const p = parseSearch(`depuis paris vers rome ${words.replace(/^ (?:et|ou|sinon|plutot|mais|alors) /, " ")}`);
   const base = { month: p?.month || "", date: p?.date || "", stops: p?.stops ?? null, max_price: p?.max_price ?? null, stay: p?.stay || "", weekend: !!p?.weekend, ...(p?.one_way ? { one_way: true } : {}) };
   const changed = !!(base.month || base.stops !== null || base.max_price || base.stay || base.weekend || p?.one_way || pax || widen || anywhere || shift || reset.stops);
