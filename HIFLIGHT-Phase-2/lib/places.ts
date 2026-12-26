@@ -2,6 +2,7 @@
 // Source : les listes de villes et de pays de Travelpayouts (noms français et anglais), mises en cache.
 import { airportCities } from "@/lib/airports";
 import { COUNTRY_KEYS, COUNTRY_NAMES, MAIN_CITIES, NO_AIRPORT, REGIONS } from "@/lib/regions";
+import prepared from "@/lib/places-data.json"; // rempli à la publication par scripts/build-places.mjs
 
 type RawCity = { code: string; name?: string | null; name_translations?: Record<string, string>; country_code?: string; has_flightable_airport?: boolean; coordinates?: { lat?: number; lon?: number } };
 type RawCountry = { code: string; name?: string | null; name_translations?: Record<string, string> };
@@ -12,6 +13,7 @@ export type PlaceMatch =
   | { kind: "city"; city: CityEntry; candidates?: CityEntry[]; near?: string }
   | { kind: "country"; country: CountryEntry };
 
+// Même règle dans scripts/build-places.mjs : à modifier ensemble.
 export const norm = (value = "") =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`´]/g, "'").replace(/[-–—_.,/()]+/g, " ").replace(/\bsaint(e?)\b/g, "st$1").replace(/\s+/g, " ").trim();
 /** Même clé sans article d'introduction (« le Caire », « l'Algérie », « la Tunisie »). */
@@ -66,7 +68,20 @@ async function load(url: string): Promise<unknown[]> {
   } catch { return []; }
 }
 
-async function build(): Promise<Index> {
+type Lists = { airportCity: Map<string, string>; countries: CountryEntry[]; cities: CityEntry[]; linked?: Set<CityEntry> };
+/** Listes préparées à la publication : aucun téléchargement, presque aucun calcul. */
+function fromPrepared(): Lists {
+  const linked = new Set<CityEntry>();
+  const cities = prepared.cities.split("\n").map((row) => {
+    const [code, name, en, countryCode, f, lat, lon, keys] = row.split("|");
+    const city: CityEntry = { code, name, en, countryCode, flightable: f !== "0", lat: lat ? Number(lat) : undefined, lon: lon ? Number(lon) : undefined, keys: keys.split(";") };
+    if (f === "2") linked.add(city);
+    return city;
+  });
+  const countries = prepared.countries.split("\n").map((row) => { const [code, name, keys] = row.split("|"); return { code, name, keys: keys.split(";") }; });
+  return { airportCity: new Map(prepared.airports.split(" ").filter(Boolean).map((x) => x.split(":") as [string, string])), countries, cities, linked };
+}
+async function download(): Promise<Lists> {
   const [rawCities, rawCountries, rawAirports] = await Promise.all([
     load("https://api.travelpayouts.com/data/fr/cities.json") as Promise<RawCity[]>,
     load("https://api.travelpayouts.com/data/fr/countries.json") as Promise<RawCountry[]>,
@@ -85,6 +100,11 @@ async function build(): Promise<Index> {
     const keys = [...new Set([name, ...Object.values(c.name_translations || {})].map(norm).filter(Boolean))];
     return { code: c.code, name, en, countryCode: c.country_code!, flightable: c.has_flightable_airport !== false, lat: c.coordinates?.lat, lon: c.coordinates?.lon, keys };
   });
+  return { airportCity, countries, cities };
+}
+
+async function build(): Promise<Index> {
+  const { airportCity, countries, cities, linked } = prepared.cities ? fromPrepared() : await download();
   for (const c of countries) { c.keys = [...new Set([...c.keys, ...(COUNTRY_KEYS[c.code] || []).map(norm)])]; if (COUNTRY_NAMES[c.code]) { c.name = COUNTRY_NAMES[c.code]; if (!c.keys.includes(norm(c.name))) c.keys.push(norm(c.name)); } }
   const byCode = new Map(cities.map((c) => [c.code, c]));
   const byCountry = new Map(countries.map((c) => [c.code, c]));
@@ -99,7 +119,7 @@ async function build(): Promise<Index> {
   const LINK = /\s(?:de|du|des|d'|et|e|and|of|la|le|les|en|au|aux|a|y|sur|sous|ou|the)\s|\s(?:d'|l')/;
   const compounds = new Set<string>();
   for (const key of [...countryKeys.keys(), ...aliasTable().keys(), ...REGIONS.flatMap((r) => r.keys)]) if (LINK.test(key)) compounds.add(key);
-  for (const city of cities) if (city.flightable) for (const key of city.keys) if (LINK.test(key)) compounds.add(key);
+  for (const city of linked || cities) if (city.flightable) for (const key of city.keys) if (LINK.test(key)) compounds.add(key);
   return { airportCity, cities, byCode, countries, byCountry, cityKeys, countryKeys, served, compounds };
 }
 
@@ -177,7 +197,19 @@ export async function protectNames(text: string): Promise<string> {
 }
 
 /** Cherche une ville ou un pays. `strictCity` ignore les pays (ex. pour une ville de départ). */
+const memo = new Map<string, PlaceMatch | null>();
 export async function matchPlace(query: string, opts: { strictCity?: boolean; exact?: boolean; whole?: boolean } = {}): Promise<PlaceMatch | null> {
+  const id = `${opts.strictCity ? 1 : 0}${opts.exact ? 1 : 0}${opts.whole ? 1 : 0}${query}`;
+  const known = memo.get(id);
+  if (known !== undefined) return known;
+  const idx = await getIndex();
+  const found = await lookUp(query, opts);
+  if (memo.size > 3000) memo.clear();
+  // Rien n'est gardé si les listes n'ont pas pu être chargées.
+  if (idx.cities.length) memo.set(id, found);
+  return found;
+}
+async function lookUp(query: string, opts: { strictCity?: boolean; exact?: boolean; whole?: boolean }): Promise<PlaceMatch | null> {
   const key = norm(query);
   if (key.length < 2) return null;
   const idx = await getIndex();
