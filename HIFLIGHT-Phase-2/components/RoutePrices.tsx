@@ -2,7 +2,7 @@ import type { FlightRoute } from "@/lib/content";
 import type { RouteStats } from "@/lib/route-stats";
 
 const euro = (value: number) => `${value} €`;
-const frDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const frDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
  * Indicateurs de prix d’un trajet, à partir de relevés récents (voir lib/route-data.ts).
@@ -53,7 +53,7 @@ export default function RoutePrices({ route, stats }: { route: FlightRoute; stat
       ) : null}
 
       <p className="price-note">
-        Méthode : prix aller-retour les plus bas relevés par le réseau de partenaires HiFlight sur {stats.sample} dates de départ, actualisés chaque jour (dernier calcul le {frDate.format(new Date(stats.updatedAt))}).
+        Méthode : prix aller-retour les plus bas relevés par le réseau de partenaires HiFlight sur {stats.sample} dates de départ, utilisés pour le calcul du {frDate.format(new Date(stats.updatedAt))}.
         Prix indicatifs, susceptibles de ne plus être disponibles ; le montant définitif est celui affiché par le partenaire avant le paiement.
       </p>
     </section>

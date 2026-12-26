@@ -43,6 +43,7 @@ const valid = (offer: Offer): offer is Offer & { value: number } => typeof offer
  * Retourne null quand les données sont trop maigres pour être affichées honnêtement.
  */
 export function buildStats(byMonth: { key: string; offers: Offer[] }[], now: Date = new Date()): RouteStats | null {
+  const calculatedOn = now.toISOString().slice(0, 10);
   const months: MonthStat[] = [];
   const dailyMin = new Map<string, number>();
   let directOffers = 0;
@@ -50,7 +51,13 @@ export function buildStats(byMonth: { key: string; offers: Offer[] }[], now: Dat
   let directLowest: number | null = null;
 
   for (const { key, offers } of byMonth) {
-    const usable = offers.filter(valid);
+    const usable = offers.filter((offer): offer is Offer & { value: number; depart_date: string } => {
+      if (!valid(offer)) return false;
+      const date = offer.depart_date;
+      if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < calculatedOn || date.slice(0, 7) !== key) return false;
+      const parsed = new Date(`${date}T00:00:00Z`);
+      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+    });
     if (!usable.length) continue;
     const min = Math.min(...usable.map((offer) => offer.value));
     const directs = usable.filter((offer) => offer.number_of_changes === 0);
@@ -63,10 +70,8 @@ export function buildStats(byMonth: { key: string; offers: Offer[] }[], now: Dat
         knownOffers += 1;
         if (offer.number_of_changes === 0) directOffers += 1;
       }
-      if (offer.depart_date) {
-        const previous = dailyMin.get(offer.depart_date);
-        dailyMin.set(offer.depart_date, previous === undefined ? offer.value : Math.min(previous, offer.value));
-      }
+      const previous = dailyMin.get(offer.depart_date);
+      dailyMin.set(offer.depart_date, previous === undefined ? offer.value : Math.min(previous, offer.value));
     }
   }
 
@@ -93,6 +98,6 @@ export function buildStats(byMonth: { key: string; offers: Offer[] }[], now: Dat
     weekdays,
     cheapestWeekday,
     sample: dailyMin.size,
-    updatedAt: now.toISOString().slice(0, 10),
+    updatedAt: calculatedOn,
   };
 }
