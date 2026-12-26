@@ -1,0 +1,11 @@
+.button.button{transition:background-color .2s ease,box-shadow .2s ease,transform .15s ease}
+.button.button:hover{box-shadow:0 8px 22px -12px #07152dcc}
+.button.button:active{transform:scale(.98)}
+.button.button:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.button.button:disabled{cursor:progress;opacity:1}
+.label{line-height:20px;letter-spacing:.01em}
+.button .icon{transition:transform .2s ease}
+.button:hover .icon{transform:translateX(2px)}
+.spinner{display:block;width:16px;height:16px;border:2px solid #07152d40;border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.button.button,.button .icon{transition:none}.button:hover .icon{transform:none}.spinner{animation-duration:1.6s}}
