@@ -105,7 +105,7 @@ async function searchFrom(input: Search, source: string, budget: Budget = { left
       if (Date.now() < pausedUntil) return staleCache(url.toString());
       budget.left -= 1;
       try {
-        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500), cf: { cacheTtl: CACHE_MS / 1000, cacheEverything: true } } as RequestInit);
+        const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": CACHE_MS / 1000, "300-599": -1 } } } as RequestInit);
         if (response.ok) { const data = ((await response.json()) as { data?: Offer[] }).data || []; writeCache(url.toString(), data); return data; }
         if (response.status === 429) { pausedUntil = Date.now() + 5000; return staleCache(url.toString()); }
         if (response.status < 500) return null;
