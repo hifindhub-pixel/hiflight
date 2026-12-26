@@ -31,13 +31,17 @@ export function bookingLink(origin: string, offer: Offer, direct: boolean, sourc
   return url.toString();
 }
 
-// Réponses gardées 10 minutes (mémoire du serveur, puis cache Cloudflare) : la même recherche répond presque tout de suite.
+// Réponses gardées 10 minutes (mémoire du serveur et cache Cloudflare) : la même recherche répond presque tout de suite.
 const memory = new Map<string, { at: number; data: Offer[] }>();
 const CACHE_MS = 10 * 60_000;
 function readCache(key: string): Offer[] | null {
   const hit = memory.get(key);
   return hit && Date.now() - hit.at < CACHE_MS ? hit.data : null;
 }
+/** Fournisseur saturé ou en panne : un prix d'il y a moins de 6 heures vaut mieux qu'un message d'erreur. */
+const staleCache = (key: string): Offer[] | null => { const hit = memory.get(key); return hit && Date.now() - hit.at < 6 * 3600_000 ? hit.data : null; };
+// Après un refus pour cause d'affluence, on laisse souffler le fournisseur quelques secondes au lieu d'insister.
+let pausedUntil = 0;
 function writeCache(key: string, data: Offer[]) {
   if (memory.size > 300) memory.clear();
   memory.set(key, { at: Date.now(), data });
@@ -97,15 +101,17 @@ async function searchFrom(input: Search, source: string, budget: Budget = { left
     const known = readCache(url.toString());
     if (known) return known;
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (budget.left <= 0) return [];
+      if (budget.left <= 0) return staleCache(url.toString()) || [];
+      if (Date.now() < pausedUntil) return staleCache(url.toString());
       budget.left -= 1;
       try {
         const response = await fetch(url, { headers: { "X-Access-Token": token }, signal: AbortSignal.timeout(4500), cf: { cacheTtl: CACHE_MS / 1000, cacheEverything: true } } as RequestInit);
         if (response.ok) { const data = ((await response.json()) as { data?: Offer[] }).data || []; writeCache(url.toString(), data); return data; }
-        if (response.status < 500 && response.status !== 429) return null;
+        if (response.status === 429) { pausedUntil = Date.now() + 5000; return staleCache(url.toString()); }
+        if (response.status < 500) return null;
       } catch { /* nouvelle tentative */ }
     }
-    return null;
+    return staleCache(url.toString());
   };
 
   const today = new Date().toISOString().slice(0, 10);
@@ -215,7 +221,7 @@ async function searchFrom(input: Search, source: string, budget: Budget = { left
   }
   const live = weekends.length ? { weekends, titre } : {};
   if (!filtered.length && input.max_price && cheapestAny && !failed) return { error: `Aucun vol à moins de ${input.max_price} € pour cette recherche : le moins cher que je connais est à ${Math.ceil(cheapestAny)} €.`, ...live };
-  if (!filtered.length) return failed ? { error: "Tarifs momentanément indisponibles." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres.", ...live };
+  if (!filtered.length) return failed ? { error: "Beaucoup de recherches en ce moment : réessaie dans quelques secondes." } : { error: "Aucun tarif connu pour cette recherche. Essaie un autre mois ou assouplis les filtres.", ...live };
 
   let info = "";
   if (usedIndex > 0) {
