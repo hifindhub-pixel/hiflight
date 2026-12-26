@@ -75,7 +75,14 @@ export function createPriceCollector(options: {
           const data = payload as { success?: boolean; data?: unknown };
           if (data.success === false || !Array.isArray(data.data)) return result('invalid-payload');
           if (!data.data.length) return result('empty');
-          const offers = data.data.filter((o): o is Offer => typeof o === 'object' && o !== null && typeof o.value === 'number' && Number.isFinite(o.value) && o.value > 0);
+          const requestedMonth = url.searchParams.get('month')?.slice(0, 7);
+          const offers = data.data.filter((o): o is Offer => {
+            if (typeof o !== 'object' || o === null || typeof o.value !== 'number' || !Number.isFinite(o.value) || o.value <= 0) return false;
+            const date = o.depart_date;
+            if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.slice(0, 7) !== requestedMonth) return false;
+            const parsed = new Date(`${date}T00:00:00Z`);
+            return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+          });
           return offers.length ? result('data', offers) : result('invalid-offers');
         }
       } catch { last = 'network'; if (++transientFailures >= 2) return result(last); }

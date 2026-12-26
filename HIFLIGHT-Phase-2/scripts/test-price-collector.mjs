@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createPriceCollector, quotaDelay } from '../lib/price-collector.ts';
-const url=new URL('https://fixture.invalid/matrix');
+const url=new URL('https://fixture.invalid/matrix?month=2027-01-01');
 const ok=(data)=>new Response(JSON.stringify({success:true,data}));
 const fixture=(outputs, opts={})=>{let time=0;const starts=[];let n=0;const collect=createPriceCollector({now:()=>time,wait:async ms=>{await new Promise(setImmediate);time+=ms;},fetcher:async()=>{starts.push(time);let r=outputs[Math.min(n++,outputs.length-1)];if(r instanceof Error)throw r;return r;},...opts});return {collect,starts};};
 const single=async(response)=>{let f=fixture([response]);return (await f.collect(url,'fixture')).kind;};
@@ -9,6 +9,8 @@ assert.equal(await single(new Response('{bad json')),'invalid-json');
 assert.equal(await single(new Response(JSON.stringify({success:false,data:[]}))),'invalid-payload');
 assert.equal(await single(new Response('{}')),'invalid-payload');
 assert.equal(await single(ok([null,{value:0}])),'invalid-offers');
+const unusable=[{value:123},{value:100,depart_date:'2027-01-32'},{value:100,depart_date:'2027-02-01'},{value:100,depart_date:'2027-1-01'}]; assert.equal(await single(ok(unusable)),'invalid-offers');
+let invalidThenValid=fixture([ok(unusable),ok([{value:99,depart_date:'2027-01-28'}])]); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'invalid-offers'); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'data'); assert.equal(invalidThenValid.starts.length,2);
 let f=fixture([ok([null,{value:0},{value:123,depart_date:'2027-01-10'}])]);assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[{value:123,depart_date:'2027-01-10'}]});
 f=fixture([new Response('',{status:401})]);assert.equal((await f.collect(url,'fixture')).kind,'http-401');assert.equal(f.starts.length,1);
 // One rejected credential must not generate hundreds of upstream calls. A new token is not blocked.
