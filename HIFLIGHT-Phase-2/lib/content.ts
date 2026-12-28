@@ -426,6 +426,9 @@ export type CountryPage = {
   /** Chiffre clé sourcé, affiché en tête de page. */
   stat?: string;
   metaTitle: string;
+  /** En-tête spécifique lorsque le libellé générique ne reflète pas la page. */
+  heroTitle?: string;
+  heroDescription?: string;
   description: string;
   intro: string[];
   airports: string[];

@@ -140,14 +140,19 @@ export const countryPages: CountryPage[] = [
   },
   {
     slug: "outre-mer", name: "Outre-mer", withArticle: "l’Outre-mer", toward: "vers l’Outre-mer",
-    stat: "Parmi les liaisons intérieures françaises, seules celles entre la métropole et l’Outre-mer progressent en 2025 (DGAC).",
-    metaTitle: "Vol Antilles, Réunion, Guyane : tous les trajets",
-    description: "Comparez les vols vers l’Outre-mer : Guadeloupe, Martinique, La Réunion, Guyane. Durée, compagnies, prix par mois et conseils pour chaque trajet depuis Paris.",
-    intro: ["La Guadeloupe, la Martinique, La Réunion et la Guyane sont reliées à Paris en vol direct, par plusieurs compagnies régulières et à bas coût.", "Les prix grimpent à Noël, en été et pendant les vacances scolaires : réserver plusieurs mois à l’avance reste le meilleur moyen de limiter la facture."],
-    airports: ["Pointe-à-Pitre – Le Raizet (PTP)", "Fort-de-France – Aimé-Césaire (FDF)", "La Réunion – Roland-Garros (RUN)", "Cayenne – Félix-Éboué (CAY)"],
+    metaTitle: "Vols Antilles et Outre-mer : comparez les billets",
+    description: "Comparez vos vols vers les Antilles et l’Outre-mer : Guadeloupe, Martinique, Saint-Martin, La Réunion et Guyane. Trajets, durées et conseils bagages.",
+    heroTitle: "Vols vers les Antilles et l’Outre-mer : comparez les billets",
+    heroDescription: "Choisissez votre destination depuis la métropole, comparez les trajets aller et retour et recherchez les offres à vos dates.",
+    intro: [
+      "Pour les Antilles, choisissez Pointe-à-Pitre en Guadeloupe, Fort-de-France en Martinique ou Saint-Martin. Pour La Réunion, recherchez l’aéroport Roland-Garros (RUN) ; pour la Guyane, Cayenne. Les fiches ci-dessous vous aident à préparer le trajet et à comparer les offres selon vos dates.",
+      "Avant de réserver un billet pour l’Outre-mer, comparez plusieurs dates si vous êtes flexible. À Noël ou pendant les vacances scolaires, regardez aussi les jours voisins. Sur un long-courrier, additionnez au billet les bagages nécessaires, le trajet jusqu’à l’aéroport et le transfert à l’arrivée.",
+      "Si vous partez de province, comparez votre aéroport de proximité avec un départ de Paris. Vérifiez le temps de correspondance et les conditions du billet avant de choisir un itinéraire avec escale."
+    ],
+    airports: ["Pointe-à-Pitre – Le Raizet (PTP)", "Fort-de-France – Aimé-Césaire (FDF)", "La Réunion – Roland-Garros (RUN)", "Cayenne – Félix-Éboué (CAY)", "Saint-Martin – Princess Juliana (SXM, côté néerlandais)"],
     faq: [
-      { question: "Faut-il un passeport pour les Antilles et La Réunion ?", answer: "Ce sont des départements français : pour les ressortissants français, une pièce d’identité en cours de validité suffit en général. Vérifiez les conditions selon votre nationalité avant de voyager." },
-      { question: "Quelle période est la plus chère pour l’Outre-mer ?", answer: "Les vacances de Noël et d’été sont les plus demandées. Anticipez votre réservation et comparez la franchise de bagage, importante sur un long trajet." }
+      { question: "Faut-il un passeport pour les Antilles et La Réunion ?", answer: "Pour un Français voyageant directement de métropole vers la Guadeloupe, la Martinique, la Guyane ou La Réunion, une carte nationale d’identité valide suffit. En cas de transit hors UE ou espace Schengen, notamment via Sint Maarten, un passeport valide est nécessaire. Consultez Service Public et les conditions propres à votre nationalité et à votre trajet." },
+      { question: "Comment comparer les billets d’avion vers les Antilles ?", answer: "Sélectionnez le trajet vers Pointe-à-Pitre, Fort-de-France ou Saint-Martin, puis vos dates de départ et de retour. Comparez le montant total avec les bagages et les transferts utiles. Aucun délai de réservation ne garantit le meilleur tarif." }
     ]
   },
   {
