@@ -151,7 +151,7 @@ export const countryPages: CountryPage[] = [
     ],
     airports: ["Pointe-à-Pitre – Le Raizet (PTP)", "Fort-de-France – Aimé-Césaire (FDF)", "La Réunion – Roland-Garros (RUN)", "Cayenne – Félix-Éboué (CAY)", "Saint-Martin – Princess Juliana (SXM, côté néerlandais)"],
     faq: [
-      { question: "Faut-il un passeport pour les Antilles et La Réunion ?", answer: "Pour un Français voyageant directement de métropole vers la Guadeloupe, la Martinique, la Guyane ou La Réunion, une carte nationale d’identité valide suffit. En cas de transit hors UE ou espace Schengen, notamment via Sint Maarten, un passeport valide est nécessaire. Consultez Service Public et les conditions propres à votre nationalité et à votre trajet." },
+      { question: "Faut-il un passeport pour les Antilles et La Réunion ?", answer: "Pour un Français voyageant directement de métropole vers la Guadeloupe, la Martinique, la Guyane ou La Réunion, une carte nationale d’identité valide suffit. Pour un Français qui arrive à Saint-Martin par l’aéroport Princess Juliana (SXM, côté néerlandais), même en vol direct, un passeport valide est nécessaire. Il est également requis lors d’un transit hors UE ou espace Schengen. Vérifiez Service Public, France Diplomatie et les conditions de votre compagnie selon votre nationalité et votre itinéraire." },
       { question: "Comment comparer les billets d’avion vers les Antilles ?", answer: "Sélectionnez le trajet vers Pointe-à-Pitre, Fort-de-France ou Saint-Martin, puis vos dates de départ et de retour. Comparez le montant total avec les bagages et les transferts utiles. Aucun délai de réservation ne garantit le meilleur tarif." }
     ]
   },
