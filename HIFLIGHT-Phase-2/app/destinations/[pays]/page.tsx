@@ -55,8 +55,8 @@ export default async function CountryPage({ params }: { params: Promise<{ pays: 
       <section className="page-hero small">
         <div>
           <p className="breadcrumb"><Link href="/">Accueil</Link> / <Link href="/vols">Vols</Link> / {country.name}</p>
-          <h1>Vol {country.name} pas cher : tous les trajets</h1>
-          <p>Comparez les vols {country.toward} et au départ de {country.withArticle}, avec la durée, les compagnies et les prix par mois de chaque liaison.</p>
+          <h1>{country.heroTitle ?? `Vol ${country.name} pas cher : tous les trajets`}</h1>
+          <p>{country.heroDescription ?? `Comparez les vols ${country.toward} et au départ de ${country.withArticle}, avec la durée, les compagnies et les prix par mois de chaque liaison.`}</p>
         </div>
       </section>
       <article className="article">

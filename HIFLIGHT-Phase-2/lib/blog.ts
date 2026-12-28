@@ -127,33 +127,33 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vol-paris-marrakech-guide",
     "category": "Destinations",
-    "metaTitle": "Vol Paris Marrakech : durée, aéroports et transfert",
-    "title": "Vol Paris – Marrakech : ce qu’on aimerait savoir avant de réserver",
-    "description": "Vol Paris – Marrakech : durée, compagnies, Orly, Roissy ou Beauvais, transfert depuis l’aéroport Ménara, saisons et pièges à éviter.",
+    "metaTitle": "Paris–Marrakech : quel aéroport, bagages et transfert ?",
+    "title": "Vol Paris–Marrakech : quel aéroport choisir et comment préparer le trajet ?",
+    "description": "Paris–Marrakech : comparez Orly, Roissy et Beauvais, la durée de vol et les bagages. Organisez votre transfert depuis Marrakech-Ménara avant de réserver.",
     "heroImage": "https://images.unsplash.com/photo-1596750320291-a082a23dcc19?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-10-30",
-    "updated": "2026-11-07",
+    "updated": "2026-12-28",
     "readingMinutes": 6,
-    "intro": "Marrakech est la destination préférée des Français depuis cinq ans, d’après un classement des recherches de vols publié pour 2025. La liaison avec Paris est l’une des mieux fournies d’Europe, ce qui est une bonne nouvelle pour les prix, à condition de savoir où regarder et de ne pas se faire piéger à l’arrivée.",
+    "intro": "Pour préparer un vol Paris–Marrakech, commencez par choisir l’aéroport de départ : Orly, Charles-de-Gaulle ou Beauvais selon les offres à vos dates. Comparez ensuite le budget complet, bagages et trajets vers les aéroports compris. À l’arrivée, prévoyez le transfert entre Marrakech-Ménara (RAK) et votre hébergement.",
     "sections": [
       {
-        "heading": "Trois heures et quart, et beaucoup de choix",
+        "heading": "Combien de temps dure le vol Paris–Marrakech ?",
         "paragraphs": [
-          "Comptez environ 3 h 15 de vol direct. Les départs sont nombreux : Transavia, easyJet, Royal Air Maroc, Air France, Vueling ou Ryanair se partagent la ligne selon les aéroports et les saisons.",
-          "Les vols avec escale existent aussi. Ils ne valent le coup que si l’écart de prix compense vraiment les heures perdues, ce qui est rare sur une liaison aussi directe."
+          "Un vol direct dure autour de 3 h à 3 h 30 selon le programme. Des liaisons sont notamment proposées par Transavia depuis Orly et Air France depuis Charles-de-Gaulle ; vérifiez les compagnies qui opèrent réellement à vos dates.",
+          "Si vous envisagez une escale, vérifiez le temps total de voyage, les bagages et les conditions de correspondance avant de comparer le prix avec le direct."
         ]
       },
       {
         "heading": "Orly, Roissy ou Beauvais ?",
         "paragraphs": [
-          "Les trois proposent des vols vers Marrakech. Les prix les plus bas partent parfois de Beauvais, qui est à plus d’une heure de Paris en navette : l’économie sur le billet peut disparaître dans le transfert, sans parler de l’heure de réveil.",
+          "Pour chaque offre vers Marrakech, relevez le code IATA de départ : ORY (Orly), CDG (Charles-de-Gaulle) ou BVA (Beauvais). Beauvais est plus éloigné du centre de Paris : vérifiez la durée et le prix du trajet en navette ou en voiture avant de choisir.",
           "Faites le calcul complet avant de choisir : billet, bagage, transport jusqu’à l’aéroport. Notre comparatif Orly, Roissy et Beauvais détaille chaque cas."
         ]
       },
       {
-        "heading": "Les prix du moment",
+        "heading": "Prix de référence quand des relevés sont disponibles",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Les montants ci-dessous, lorsqu’ils sont disponibles, sont des prix indicatifs aller-retour issus des offres observées. Lancez une recherche pour vos dates, puis vérifiez le montant final et les bagages chez le partenaire."
         ],
         "routeTable": [
           "paris-marrakech",
@@ -165,16 +165,16 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "De l’aéroport Ménara à votre riad",
         "paragraphs": [
-          "L’aéroport de Marrakech-Ménara est tout près de la ville : environ 6 km de la place Jemaa el-Fna. Le trajet en taxi prend une quinzaine de minutes hors embouteillages.",
-          "Le bus n° 19 relie l’aéroport à la place Jemaa el-Fna et à la gare, à raison d’un départ toutes les 30 minutes environ, pour 30 dirhams l’aller (environ 3 €) d’après les guides de voyage. Le petit taxi est l’autre option : la course vers le centre est censée rester autour de 70 dirhams (environ 7 €), un peu plus la nuit.",
-          "Deux réflexes évitent les mauvaises surprises : convenez du prix avant de monter, ou exigez le compteur, et si le chauffeur refuse, passez au suivant. Beaucoup de voyageurs prennent aussi un transfert réservé par leur riad, à prix fixe.",
+          "Selon l’Office national des aéroports (ONDA), Marrakech-Ménara accueille un guichet unique de réservation de taxis à droite de la sortie Arrivées.",
+          "Une navette relie aussi l’aéroport et la ville ; son arrêt se trouve près de l’entrée du parking P1. Vérifiez les horaires et le tarif sur place, notamment pour une arrivée tardive.",
+          "Pour un taxi depuis l’aéroport, consultez le tarif affiché correspondant à votre destination et réglez la course au guichet. Vous pouvez aussi demander à votre riad un devis de transfert avant le départ.",
           "Autre détail : la médina est quasiment fermée aux voitures. Votre taxi vous dépose à une porte, et le dernier tronçon se fait à pied ou avec un porteur. Demandez à votre hébergement le point de rendez-vous exact."
         ]
       },
       {
         "heading": "Quand partir",
         "paragraphs": [
-          "Le printemps et l’automne sont les saisons les plus agréables, et les plus demandées. L’été est très chaud en journée, ce qui limite les visites. Les vacances scolaires françaises, les ponts et les fêtes font monter les prix. Si vous pouvez partir en semaine, faites-le."
+          "Le printemps et l’automne conviennent aux visites en plein air si vous préférez éviter les fortes chaleurs de l’été. Pour le billet, comparez plusieurs dates, en particulier autour des vacances scolaires et des ponts ; aucune période ne garantit un prix bas."
         ]
       },
       {
@@ -197,22 +197,23 @@ export const blogPosts: BlogPost[] = [
       "lyon-marrakech",
       "paris-casablanca"
     ],
+    "relatedPosts": ["orly-roissy-beauvais-quel-aeroport"],
     "faq": [
       {
         "question": "Combien de temps dure le vol Paris – Marrakech ?",
-        "answer": "Environ 3 h 15 en vol direct."
+        "answer": "Environ 3 h à 3 h 30 en vol direct, selon le programme."
       },
       {
         "question": "Quelles compagnies volent entre Paris et Marrakech ?",
-        "answer": "Transavia, easyJet, Royal Air Maroc, Air France, Vueling et Ryanair, selon l’aéroport et la saison."
+        "answer": "Transavia propose notamment des vols depuis Orly et Air France depuis Charles-de-Gaulle. Consultez les offres à vos dates pour connaître les compagnies disponibles."
       },
       {
         "question": "Comment aller de l’aéroport de Marrakech au centre ?",
-        "answer": "En petit taxi (environ 70 dirhams pour le centre, à convenir avant de monter), en bus n° 19 (environ 30 dirhams) ou en transfert réservé. L’aéroport est à environ 6 km de Jemaa el-Fna."
+        "answer": "Utilisez le guichet officiel de réservation de taxis à droite de la sortie Arrivées, la navette près du parking P1 ou un transfert convenu avec votre hébergement. Vérifiez le tarif et les horaires avant de choisir."
       },
       {
         "question": "Beauvais, c’est vraiment moins cher ?",
-        "answer": "Le billet, parfois. Une fois le transfert en navette ajouté, l’écart fond souvent. Comparez le total."
+        "answer": "Pas nécessairement. Ajoutez au billet le coût aller-retour du trajet jusqu’à Beauvais, les bagages et les conditions de l’offre, puis comparez avec Orly ou Roissy."
       }
     ]
   },
