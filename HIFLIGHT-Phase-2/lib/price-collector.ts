@@ -27,7 +27,12 @@ export function createPriceCollector(options: {
   const now = options.now ?? Date.now;
   const wait = options.wait ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)));
   const spacing = options.spacingMs ?? 250; // at most ~240 starts/minute in this worker
-  const maxWait = options.maxWaitMs ?? 240_000;
+  // Budget includes queue residence and provider pauses. A cold Paris hub can
+  // enqueue 552 months (~138 s at 250 ms spacing); two quota pauses of
+  // 61 s already exceed the former 240 s budget. Keep a bounded margin
+  // for a third pause and fetch/retry overhead, below the 420 s static page
+  // timeout configured for collection builds.
+  const maxWait = options.maxWaitMs ?? 330_000;
   const timeout = options.timeoutMs ?? 8_000;
   let nextStart = 0, pausedUntil = 0;
   // A 401 rejects authentication, not a price route. Prevent repeated upstream

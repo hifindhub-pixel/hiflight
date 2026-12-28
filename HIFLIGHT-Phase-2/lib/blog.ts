@@ -618,7 +618,7 @@ export const blogPosts: BlogPost[] = [
     "description": "Istanbul Airport ou Sabiha Gökçen ? Distances, métro M11 et M4, navettes Havaist, durée du transfert et compagnies depuis la France.",
     "heroImage": "https://images.unsplash.com/photo-1759173214279-61d177954a40?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-28",
     "readingMinutes": 6,
     "intro": "À Istanbul, l’aéroport d’arrivée peut vous coûter une heure de plus ou de moins pour rejoindre votre hôtel. Autant le choisir avec la carte sous les yeux plutôt qu’avec le seul prix du billet.",
     "sections": [
@@ -639,14 +639,14 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "De Sabiha Gökçen au centre",
         "paragraphs": [
-          "Le métro M4 mène à Kadıköy en environ 50 minutes, avec ensuite le Marmaray pour passer sous le Bosphore vers la rive européenne : comptez 90 à 100 minutes jusqu’à la vieille ville. Les navettes Havabus rejoignent Taksim et Kadıköy en 60 à 90 minutes.",
+          "Depuis Sabiha Gökçen, prenez le métro M4 jusqu’à Kadıköy si vous logez dans ce quartier de la rive asiatique. Pour rejoindre la rive européenne par le Marmaray, descendez à Ayrılık Çeşmesi, l’arrêt juste avant Kadıköy, et prenez la correspondance. Les navettes Havabüs desservent aussi Taksim et Kadıköy.",
           "Les tarifs de transport changent souvent à Istanbul : vérifiez les prix actuels avant de partir, et n’acceptez que les taxis des stations officielles."
         ]
       },
       {
         "heading": "Les prix du moment",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Le tableau présente les prix aller-retour les plus bas relevés par HiFlight. Le tarif final reste à vérifier chez le partenaire pour vos dates. La colonne « Vols directs » indique la part des offres en direct parmi celles dont le nombre d’escales est connu. Un taux de 0 % ne signifie pas que la liaison directe n’existe pas."
         ],
         "routeTable": [
           "paris-istanbul",

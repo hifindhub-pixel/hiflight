@@ -22,6 +22,40 @@ f=fixture([new Response('',{status:429,headers:{'retry-after':'120'}}),ok([])],{
 f=fixture([ok([]),ok([]),ok([])]);await Promise.all([f.collect(url,'fixture'),f.collect(url,'fixture'),f.collect(url,'fixture')]);assert.deepEqual(f.starts,[0,250,500]);
 // Cold Paris departure hub: 92 routes x 6 months. No silent deadline truncation.
 f=fixture(Array.from({length:552},()=>ok([])));const hub=await Promise.all(Array.from({length:552},()=>f.collect(url,'fixture')));assert.equal(hub.length,552);assert.ok(hub.every(x=>x.kind==='empty'));assert.equal(f.starts.at(-1),551*250);
+// Two provider quota pauses during the biggest cold hub. The former 240 s
+// budget expires requests before their first send. Test that exact regression
+// and that the default bounded budget completes all 552 observations.
+const quotaHub = async (opts={}, pauseIndices=[0,240]) => {
+  const outputs = Array.from({length:552+pauseIndices.length},(_,i)=> pauseIndices.includes(i)
+    ? new Response('',{status:429}) : ok([]));
+  const f=fixture(outputs,opts);
+  const responses=await Promise.all(Array.from({length:552},()=>f.collect(url,'fixture')));
+  return {responses,starts:f.starts};
+};
+const truncatedHub=await quotaHub({maxWaitMs:240_000});
+assert.ok(truncatedHub.responses.some(x=>x.kind==='deadline'));
+const pausedHub=await quotaHub();
+assert.ok(pausedHub.responses.every(x=>x.kind==='empty'));
+assert.equal(pausedHub.starts.length,554);
+assert.ok(pausedHub.starts.every((start,i)=>i===0||start-pausedHub.starts[i-1]>=250));
+assert.ok(pausedHub.starts[1]-pausedHub.starts[0]>=61_000);
+assert.ok(pausedHub.starts[241]-pausedHub.starts[240]>=61_000);
+assert.ok(pausedHub.starts.at(-1)>240_000 && pausedHub.starts.at(-1)<330_000);
+const threePauses=await quotaHub({},[0,180,360]);
+assert.ok(threePauses.responses.every(x=>x.kind==='empty'));
+assert.equal(threePauses.starts.length,555);
+assert.ok(threePauses.starts.at(-1)<330_000);
+const exhaustedHub=await quotaHub({},[0,120,240,360]);
+assert.ok(exhaustedHub.responses.some(x=>x.kind==='deadline'));
+assert.ok(exhaustedHub.starts.at(-1)<330_000);
+// Repeated throttles never increase the per-month three-attempt cap.
+f=fixture(Array.from({length:4},()=>new Response('',{status:429})));
+assert.equal((await f.collect(url,'fixture')).kind,'http-429');
+assert.equal(f.starts.length,3);
+console.log('Hub fixture:', {formerDeadline:truncatedHub.responses.filter(x=>x.kind==='deadline').length,
+  twoPausesStarts:pausedHub.starts.length,twoPausesLastMs:pausedHub.starts.at(-1),
+  threePausesStarts:threePauses.starts.length,threePausesLastMs:threePauses.starts.at(-1),
+  fourPausesDeadline:exhaustedHub.responses.filter(x=>x.kind==='deadline').length});
 f=fixture([new Response(JSON.stringify({data:[]}),{headers:{'x-rate-limit-remaining':'0','retry-after':'1'}}),ok([])]);await f.collect(url,'fixture');await f.collect(url,'fixture');assert.deepEqual(f.starts,[0,2000]);
 assert.equal(quotaDelay(new Headers({'retry-after':new Date(3000).toUTCString()}),0),4000);assert.equal(quotaDelay(new Headers(),0),61000);
 console.log('OK : price-collector (observations, retries, quota, pacing)');

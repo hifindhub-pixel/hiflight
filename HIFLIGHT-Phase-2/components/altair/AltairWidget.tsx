@@ -6,6 +6,7 @@ import AltairIcon from "./AltairIcon";
 import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
 import { Choice, CityPick, type Option } from "./AltairFields";
+import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
 import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
@@ -25,7 +26,7 @@ const hours = (h?: number) => (h ? `${Math.floor(h)} h${Math.round((h % 1) * 60)
 const shortDay = (iso: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
 const monthLabel = (value: string) => new Date(`${value}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
-type Found = { kind: "city" | "country" | "none"; name?: string; code?: string; countryCode?: string };
+type Found = { kind: "city" | "country" | "none"; name?: string; code?: string; countryCode?: string; near?: string };
 /** Reconnaît une ville ou un pays (accents, anglais, fautes de frappe, surnoms) : « Médine », « Algérie », « New-York »… */
 async function findPlace(query: string, cityOnly = false): Promise<Found> {
   if (!query) return { kind: "none" };
@@ -56,6 +57,7 @@ export default function AltairWidget() {
   const [note, setNote] = useState("");
   const [info, setInfo] = useState("");
   const [offers, setOffers] = useState<Offer[]>([]);
+  const [weekends, setWeekends] = useState<{ aller: string; retour: string; lien: string; ville?: string }[]>([]);
   const [favIds, setFavIds] = useState<string[]>([]);
   const lastSearch = useRef({ origin: "", originName: "" });
   const [months, setMonths] = useState<{ value: string; label: string }[]>([]);
@@ -99,8 +101,6 @@ export default function AltairWidget() {
     }));
   }, []);
 
-  if (pathname?.startsWith("/assistant")) return null;
-
   const monthOptions: Option[] = [
     { value: "", label: "Peu importe", detail: "Tous les mois", group: "Flexible" },
     ...(f.month && !months.some((m) => m.value === f.month) ? [{ value: f.month, label: cap(monthLabel(f.month)), group: "Autre" }] : []),
@@ -109,13 +109,13 @@ export default function AltairWidget() {
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
   async function run(x: Filters, originName?: string) {
-    setOffers([]); setInfo(""); setSearched(true);
+    setOffers([]); setWeekends([]); setInfo(""); setSearched(true);
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination && !x.country) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote("");
     lastSearch.current = { origin: x.origin, originName: originName || originText.replace(/\s*\([A-Z]{3}\)$/, "") };
     const q = new URLSearchParams({ origin: x.origin, sort: "price" });
-    if (!x.anywhere) { if (x.country) q.set("country", x.country); else q.set("destination", x.destination); }
+    if (!x.anywhere) { if (x.country) q.set("country", x.country); if (x.destination) q.set("destination", x.destination); }
     if (x.oneWay) q.set("oneWay", "true");
     if (x.date) q.set("date", x.date);
     else if (x.month) q.set("month", x.month);
@@ -124,20 +124,57 @@ export default function AltairWidget() {
     if (x.stay) { const [a, b] = x.stay.split("-"); q.set("minNights", a); q.set("maxNights", b); }
     if (x.weekend) q.set("weekend", "true");
     try {
-      const data = (await (await fetch(`/api/agent/?${q}`)).json()) as { offres?: Offer[]; error?: string; info?: string };
+      const data = (await (await fetch(`/api/agent/?${q}`)).json()) as { offres?: Offer[]; error?: string; info?: string; weekends?: { aller: string; retour: string; lien: string; ville?: string }[] };
       setOffers(data.offres || []);
       setInfo(data.info || "");
-      if (!data.offres) setNote(data.error?.startsWith("Aucun tarif") ? "Je n'ai trouvé aucun prix. Essaie un autre mois ou assouplis les filtres." : data.error || "Recherche impossible.");
+      setWeekends(data.weekends || []);
+      if (!data.offres) setNote(data.error?.startsWith("Aucun tarif") ? "Je n'ai pas de prix récent pour cette recherche." + (data.weekends?.length ? " Regarde les prix en direct ci-dessous." : " Essaie un autre mois ou assouplis les filtres.") : data.error || "Recherche impossible.");
     } catch { setNote("Connexion impossible, réessaie."); }
     setBusy(false);
   }
+
+  /** Nom tapé sans choisir dans la liste (« Thaïlande » puis Rechercher) : on le reconnaît quand même. */
+  async function submitFields() {
+    const next = { ...f };
+    const typed = (t: string) => t.replace(/\([^)]*\)/g, "").trim();
+    let originName: string | undefined;
+    if ((!next.origin && typed(originText)) || (!next.anywhere && !next.destination && !next.country && typed(destText))) {
+      setBusy(true);
+      const [from, to] = await Promise.all([
+        next.origin ? null : findPlace(typed(originText), true),
+        next.anywhere || next.destination || next.country ? null : findPlace(typed(destText)),
+      ]);
+      if (from?.kind === "city" && from.code) { next.origin = from.code; originName = from.name; setOriginText(`${from.name} (${from.code})`); }
+      if (to?.kind === "city" && to.code) { next.destination = to.code; setDestText(`${to.name} (${to.code})`); }
+      if (to?.kind === "country" && to.countryCode) { next.country = to.countryCode; setDestText(to.name || destText); }
+      setBusy(false);
+      setF(next);
+    }
+    await run(next, originName);
+  }
+
+  // Pays entier choisi dans la barre de recherche principale : Altaïr s'ouvre avec les villes du pays et leurs prix.
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    const onCountry = (event: Event) => {
+      const d = (event as CustomEvent<CountrySearch>).detail;
+      if (!d?.origin || !d.country) return;
+      const next: Filters = { origin: d.origin, destination: "", country: d.country, oneWay: d.oneWay, anywhere: false, month: d.date?.slice(0, 7) || "", date: d.date || "", stops: d.direct ? "0" : "", maxPrice: "", stay: d.stay || "", weekend: false };
+      setOpen(true); setMode("champs"); setF(next);
+      setOriginText(`${d.originName} (${d.origin})`); setDestText(d.countryName);
+      void runRef.current(next, d.originName);
+    };
+    window.addEventListener(COUNTRY_SEARCH, onCountry);
+    return () => window.removeEventListener(COUNTRY_SEARCH, onCountry);
+  }, []);
 
   async function ask(override?: string) {
     const text = (override ?? phrase).trim();
     if (override) setPhrase(override);
     if (text.length < 3) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
-    setBusy(true); setNote(""); setInfo(""); setOffers([]); setSearched(true);
-    let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean; one_way?: boolean } | null = null;
+    setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(true);
+    let understood: { origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean; one_way?: boolean; other_origin?: string } | null = null;
     try {
       const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       if (response.ok) understood = await response.json();
@@ -160,10 +197,11 @@ export default function AltairWidget() {
     const [fromFound, ...toFounds] = await Promise.all([findPlace(understood.origin || "", true), ...destParts.map((d) => findPlace(d))]);
     const from = fromFound.kind === "city" && fromFound.code ? { name: fromFound.name || fromFound.code, code: fromFound.code } : null;
     const cityDests = toFounds.filter((x) => x.kind === "city" && x.code) as Found[];
-    const countryFound = toFounds.length === 1 && toFounds[0].kind === "country" ? toFounds[0] : null;
+    const countryFounds = toFounds.filter((x) => x.kind === "country" && x.countryCode);
     const to = cityDests.length ? { name: cityDests.map((x) => x.name).join(", "), code: [...new Set(cityDests.map((x) => x.code))].join(",") } : null;
-    const toFound = toFounds[0] || ({ kind: "none" } as Found);
-    const country = countryFound?.countryCode || "";
+    const country = [...new Set(countryFounds.flatMap((x) => (x.countryCode || "").split(",")))].join(",");
+    const missed = destParts.filter((_, i) => toFounds[i]?.kind === "none");
+    const nears = toFounds.filter((x) => x.near && x.name);
     const wantsPlace = !understood.anywhere && !!(understood.destination || "").trim();
     const next: Filters = {
       origin: from?.code || "", destination: to?.code || "", country, oneWay: !!understood.one_way, anywhere: !wantsPlace,
@@ -172,7 +210,7 @@ export default function AltairWidget() {
     };
     setF(next);
     setOriginText(from ? `${from.name} (${from.code})` : "");
-    setDestText(to ? `${to.name} (${to.code})` : country ? (toFound.name || understood.destination || "") : "");
+    setDestText(country ? [...countryFounds, ...cityDests].map((x) => x.name).join(", ") : to ? `${to.name} (${to.code})` : "");
     setBusy(false);
     if (!from) setMode("champs");
     if (!from) {
@@ -189,7 +227,15 @@ export default function AltairWidget() {
       return setNote(`Je ne trouve pas la destination « ${understood.destination} ». Choisis-la dans la liste ci-dessous.`);
     }
     await run(next, from.name);
+    const notes = [
+      ...(understood.other_origin ? [`Je cherche au départ de ${from.name} ; pour ${understood.other_origin}, relance une recherche.`] : []),
+      ...nears.map((x) => `Pas d'aéroport à ${x.near} : voici les vols vers ${x.name}, le plus proche.`),
+      ...(missed.length ? [`Je n'ai pas reconnu ${missed.map((x) => `« ${x} »`).join(", ")}.`] : []),
+    ];
+    if (notes.length) setInfo((old) => [...notes, old].filter(Boolean).join(" "));
   }
+
+  if (pathname?.startsWith("/assistant")) return null;
 
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
   const cheapest = offers.length ? Math.min(...offers.map((o) => o.prix_eur)) : 0;
@@ -234,14 +280,14 @@ export default function AltairWidget() {
             </form>
           </>
         ) : (
-          <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); run(f); }}>
+          <form className={styles.grid} onSubmit={(e) => { e.preventDefault(); void submitFields(); }}>
             <CityPick label="Départ" text={originText} setText={setOriginText} code={f.origin} onPick={(code) => set({ origin: code })} />
             <div className={`${styles.seg} ${styles.wide}`} role="group" aria-label="Destination">
               <button type="button" aria-pressed={f.anywhere} onClick={() => set({ anywhere: true })}>N&apos;importe où</button>
               <button type="button" aria-pressed={!f.anywhere} onClick={() => set({ anywhere: false })}>Une destination</button>
             </div>
-            {!f.anywhere && <CityPick label="Destination" text={destText} setText={setDestText} code={f.destination} onPick={(code) => set({ destination: code, country: "" })} />}
-            <Choice label="Mois" grid value={f.month} onChange={(v) => set({ month: v })} options={monthOptions} />
+            {!f.anywhere && <CityPick label="Destination" text={destText} setText={setDestText} countries code={f.country ? "Pays" : f.destination} onPick={(code, _name, country) => set({ destination: code, country: country || "" })} />}
+            <Choice label="Mois" grid value={f.month} onChange={(v) => set({ month: v, date: "" })} options={monthOptions} />
             <Choice label="Escales" value={f.stops} onChange={(v) => set({ stops: v })} options={STOPS} />
             <Choice label="Séjour" value={f.stay} onChange={(v) => set({ stay: v })} options={STAY} />
             <label className={styles.field}><span>Budget max (€)</span>
@@ -259,7 +305,13 @@ export default function AltairWidget() {
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
-          {!busy && offers.length > 0 && <p className={styles.count}>{f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
+          {!busy && weekends.length > 0 && (
+            <div className={styles.weekends}>
+              <p className={styles.count}>{weekends[0].ville ? "Voir les prix en direct" : "Tes week-ends, prix en direct"}</p>
+              <div>{weekends.map((w) => <a key={w.lien} href={w.lien} target="_blank" rel="noopener">{w.ville ? `${w.ville}, ` : ""}{day(w.aller)}{w.retour ? ` → ${day(w.retour)}` : ""}</a>)}</div>
+            </div>
+          )}
+          {!busy && offers.length > 0 && <p className={styles.count}>{info.includes("séjours les plus proches") ? `${offers.length} séjour${offers.length > 1 ? "s" : ""}, du plus proche de ta demande au plus éloigné` : f.anywhere ? `${offers.length} destination${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère` : (f.country || f.destination.includes(",")) && !(f.date && info) ? `${offers.length} vol${offers.length > 1 ? "s" : ""}, du moins cher au plus cher` : f.date && info ? `${offers.length} date${offers.length > 1 ? "s" : ""}, de la plus proche à la plus éloignée` : `${offers.length} date${offers.length > 1 ? "s" : ""}, de la moins chère à la plus chère`}</p>}
           {!busy && offers.map((o, i) => (
             <div key={`${o.destination}-${o.aller}-${o.retour || ""}-${i}`} className={styles.offerWrap} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <a href={o.lien} target="_blank" rel="noopener" className={styles.offer}>
@@ -282,7 +334,7 @@ export default function AltairWidget() {
           ))}
           {!busy && searched && !offers.length && !note && <p className={styles.note}>Aucun vol trouvé.</p>}
           {!busy && searched && !offers.length && (f.stops || f.maxPrice || f.stay || f.weekend || f.month) && f.origin && (
-            <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "" }; setF(next); void run(next); }}>
+            <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "", date: "" }; setF(next); void run(next); }}>
               Relancer sans les filtres
             </button>
           )}

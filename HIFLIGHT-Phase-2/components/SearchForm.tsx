@@ -4,6 +4,7 @@ import FlightSearchButton from "./FlightSearchButton";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { airportCities, AirportCity, findAirportCity } from "@/lib/airports";
+import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
 import { searchUrl } from "@/lib/content";
 import { trackPartnerClick, trackSearch } from "./Analytics";
 
@@ -12,8 +13,8 @@ type DateMode = "departure" | "return";
 type TripType = "roundtrip" | "oneway" | "multicity";
 type TravelClass = "economy" | "business" | "first";
 type MultiLeg = { from: string; fromCode: string; to: string; toCode: string; date: string };
-type FlightPlace = AirportCity & { id?: string; type?: "city" | "airport"; distanceKm?: number; referenceCity?: string };
-type ApiPlace = { id: string; type?: "city" | "airport"; name: string; countryName: string; code: string; distanceKm?: number; referenceCity?: string };
+type FlightPlace = AirportCity & { id?: string; type?: "city" | "airport" | "country"; countryCode?: string; distanceKm?: number; referenceCity?: string };
+type ApiPlace = { id: string; type?: "city" | "airport" | "country"; countryCode?: string; name: string; countryName: string; code: string; distanceKm?: number; referenceCity?: string };
 
 const monthNames = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const weekDays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
@@ -32,7 +33,7 @@ function formatShortDate(value: string, placeholder: string) {
   if (!value) return placeholder;
   return new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${value}T12:00:00`));
 }
-function airportLabel(item: FlightPlace) { return `${item.city} (${item.code})`; }
+function airportLabel(item: FlightPlace) { return item.type === "country" ? item.city : `${item.city} (${item.code})`; }
 function passengerSuffix(travelClass: string, adults: number, children: number, infants: number) {
   const classCode = travelClass === "business" ? "c" : travelClass === "first" ? "f" : "";
   if (infants) return `${classCode}${adults}${children}${infants}`;
@@ -119,8 +120,8 @@ function fareLevel(price: number | undefined, monthlyPrices: number[]) {
   return "fare-medium";
 }
 
-function CityField({ label, value, selectedCode, onChange, onSelect }: {
-  label: string; value: string; selectedCode: string; onChange: (value: string) => void; onSelect: (item: FlightPlace) => void;
+function CityField({ label, value, selectedCode, onChange, onSelect, countries = false }: {
+  label: string; value: string; selectedCode: string; onChange: (value: string) => void; onSelect: (item: FlightPlace) => void; countries?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -142,10 +143,10 @@ function CityField({ label, value, selectedCode, onChange, onSelect }: {
     const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/cities?mode=flight&q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const response = await fetch(`/api/cities?mode=flight&q=${encodeURIComponent(query)}${countries ? "&country=1" : ""}`, { signal: controller.signal });
         if (!response.ok) throw new Error("flight-places-unavailable");
         const payload = (await response.json()) as { cities: ApiPlace[] };
-        const places = payload.cities.filter((place) => place.code).map((place) => ({ id: place.id, type: place.type, city: place.name, country: place.countryName, code: place.code, airports: place.type === "airport" ? "Aéroport" : undefined, distanceKm: place.distanceKm, referenceCity: place.referenceCity }));
+        const places = payload.cities.filter((place) => place.code || place.type === "country").map((place) => ({ id: place.id, countryCode: place.countryCode, type: place.type, city: place.name, country: place.countryName, code: place.code, airports: place.type === "airport" ? "Aéroport" : undefined, distanceKm: place.distanceKm, referenceCity: place.referenceCity }));
         setMatches(places);
         setActive(0);
       } catch (reason) {
@@ -155,7 +156,7 @@ function CityField({ label, value, selectedCode, onChange, onSelect }: {
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }, 220);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [open, value]);
+  }, [open, value, countries]);
 
   function choose(item: FlightPlace) { onSelect(item); setOpen(false); setActive(0); }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -179,9 +180,9 @@ function CityField({ label, value, selectedCode, onChange, onSelect }: {
           {loading && <span className="no-suggestion">Recherche en cours…</span>}
           {!loading && matches.length ? matches.map((item, index) => (
             <button key={`${item.id || item.code}-${index}`} type="button" className={index === active ? "active" : ""} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(item)}>
-              <span className="suggestion-copy"><small>{item.type === "airport" ? "Aéroport" : "Ville"}</small><strong>{item.city}</strong><em>{item.type === "airport" && item.distanceKm !== undefined && item.referenceCity ? `${item.distanceKm} km de ${item.referenceCity}` : item.country}</em></span><b>{item.code}</b>
+              <span className="suggestion-copy"><small>{item.type === "country" ? "Pays" : item.type === "airport" ? "Aéroport" : "Ville"}</small><strong>{item.city}</strong><em>{item.type === "airport" && item.distanceKm !== undefined && item.referenceCity ? `${item.distanceKm} km de ${item.referenceCity}` : item.country}</em></span>{item.code && <b>{item.code}</b>}
             </button>
-          )) : !loading && <span className="no-suggestion">Aucune ville trouvée. Essayez un code IATA.</span>}
+          )) : !loading && <span className="no-suggestion">Aucun résultat à ce nom. Vérifiez l’orthographe.</span>}
         </div>
       )}
     </div>
@@ -223,6 +224,7 @@ export default function SearchForm({ origin = "", destination = "", originCode =
   const [to, setTo] = useState(destinationCode ? `${destination} (${destinationCode})` : destination);
   const [fromCode, setFromCode] = useState(originCode);
   const [toCode, setToCode] = useState(destinationCode);
+  const [toCountry, setToCountry] = useState<{ code: string; name: string } | null>(null);
   const [tripType, setTripType] = useState<TripType>("roundtrip");
   const [departure, setDeparture] = useState("");
   const [returnDate, setReturnDate] = useState("");
@@ -277,14 +279,14 @@ export default function SearchForm({ origin = "", destination = "", originCode =
   function updateCity(kind: "from" | "to", value: string) {
     const match = findAirportCity(value);
     const code = match?.code || (/^[a-z]{3}$/i.test(value.trim()) ? value.trim().toUpperCase() : "");
-    if (kind === "from") { setFrom(value); setFromCode(code); } else { setTo(value); setToCode(code); }
+    if (kind === "from") { setFrom(value); setFromCode(code); } else { setTo(value); setToCode(code); setToCountry(null); }
     setError("");
   }
   function selectCity(kind: "from" | "to", item: FlightPlace) {
-    if (kind === "from") { setFrom(airportLabel(item)); setFromCode(item.code); } else { setTo(airportLabel(item)); setToCode(item.code); }
+    if (kind === "from") { setFrom(airportLabel(item)); setFromCode(item.code); } else { setTo(airportLabel(item)); setToCode(item.code); setToCountry(item.type === "country" && item.countryCode ? { code: item.countryCode, name: item.city } : null); }
     setError("");
   }
-  function swapRoute() { setFrom(to); setFromCode(toCode); setTo(from); setToCode(fromCode); setPrices({}); setError(""); }
+  function swapRoute() { if (toCountry) { setError("Choisissez une ville précise pour inverser le trajet."); return; } setFrom(to); setFromCode(toCode); setTo(from); setToCode(fromCode); setPrices({}); setError(""); }
   function updateMultiLeg(index: number, patch: Partial<MultiLeg>) {
     setMultiLegs((current) => current.map((leg, legIndex) => legIndex === index ? { ...leg, ...patch } : leg));
     setError("");
@@ -344,6 +346,18 @@ export default function SearchForm({ origin = "", destination = "", originCode =
       hotelCheckin = lastLeg.date;
       hotelCheckout = "";
     } else {
+      if (fromCode && toCountry) {
+        // Pays entier : on affiche les villes du pays avec leurs prix, sans quitter la page.
+        const nights = tripType === "roundtrip" && departure && returnDate ? Math.round((Date.parse(returnDate) - Date.parse(departure)) / 86400000) : 0;
+        const detail: CountrySearch = {
+          origin: fromCode, originName: from.replace(/\s*\([^)]*\)\s*$/, "").trim(), country: toCountry.code, countryName: toCountry.name,
+          date: departure || undefined, stay: nights ? `${Math.max(1, nights - 2)}-${nights + 2}` : undefined, direct, oneWay: tripType === "oneway",
+        };
+        trackSearch("flight", { origin: fromCode, destination: toCountry.code, trip_type: tripType, source: window.location.pathname });
+        setError("");
+        window.dispatchEvent(new CustomEvent(COUNTRY_SEARCH, { detail }));
+        return;
+      }
       if (!fromCode || !toCode) { setError("Sélectionnez une ville dans la liste pour le départ et la destination."); return; }
       if (fromCode === toCode) { setError("Le départ et la destination doivent être différents."); return; }
       if (!departure) { setError("Sélectionnez une date de départ."); return; }
@@ -414,7 +428,7 @@ export default function SearchForm({ origin = "", destination = "", originCode =
         <div className="route-fields">
           <CityField label="Départ" value={from} selectedCode={fromCode} onChange={(value) => updateCity("from", value)} onSelect={(item) => selectCity("from", item)} />
           <button className="swap" type="button" aria-label="Inverser le trajet" onClick={swapRoute}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg></button>
-          <CityField label="Destination" value={to} selectedCode={toCode} onChange={(value) => updateCity("to", value)} onSelect={(item) => selectCity("to", item)} />
+          <CityField countries label="Destination" value={to} selectedCode={toCode} onChange={(value) => updateCity("to", value)} onSelect={(item) => selectCity("to", item)} />
         </div>
         <div className="date-field-wrap" ref={calendarRef}>
           <div className="date-buttons">
