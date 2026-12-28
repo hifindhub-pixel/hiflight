@@ -78,6 +78,22 @@ const trimNoise = (v: string) => {
   return x.replace(/\s+/g, " ").trim();
 };
 
+/** Voyageurs cités : « 2 adultes et 1 enfant » -> « 21 », « on est 4 » -> « 4 », « en couple » -> « 2 ». Vide si rien n'est dit. */
+export function readPassengers(input: string): string {
+  const t = ` ${norm(input)} `;
+  const N = "(\\d|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf)";
+  const num = (re: string) => { const m = t.match(new RegExp(re)); return m ? Number(m[1]) || NUMBERS[m[1]] || 0 : 0; };
+  let adults = num(`\\s${N} adultes?(?=\\s)`);
+  let children = num(`\\s${N} (?:petits? |jeunes? )?enfants?(?=\\s)`) || (/\s(?:mon|ma|notre) (?:fils|fille|enfant)(?=\s)/.test(t) && !/^\s(?:mon|ma) (?:fils|fille)/.test(t) ? 1 : 0);
+  let infants = num(`\\s${N} (?:bebes?|nourrissons?)(?=\\s)`) || (/\s(?:avec )?(?:mon|notre) bebe(?=\s)/.test(t) ? 1 : 0);
+  const people = num(`\\s${N} (?:personnes?|passagers?|voyageurs?|pers|pax|billets?|places?|amis?)(?=\\s)`) || num(`\\s(?:on est|on sera|on part|nous sommes|nous serons|on est a) (?:a )?${N}(?=\\s(?!jours?|nuits?|semaines?|h ))`) || num(`\\spour ${N}(?=\\s*$|\\s(?:depuis|vers|en|au|a|le|du|direct))`);
+  if (!adults && people) adults = /\s\S+ amis?(?=\s)/.test(t) && !/personnes?|billets?|places?/.test(t) ? people + 1 : Math.max(1, people - (/personnes?|on est|nous sommes/.test(t) ? children + infants : 0));
+  if (!adults && /\s(?:en couple|en amoureux|a deux|avec (?:ma|mon) (?:femme|mari|copine|copain|conjointe?|epouse|epoux|cherie?|compagne|compagnon|fiancee?))(?=\s)/.test(t)) adults = 2;
+  if (!adults && !children && !infants) return "";
+  adults = Math.min(9, Math.max(1, adults)); children = Math.min(8, 9 - adults, children); infants = Math.min(adults, infants);
+  return infants ? `${adults}${children}${infants}` : children ? `${adults}${children}` : `${adults}`;
+}
+
 /** Date ou mois cités dans une phrase (sert aussi quand l'IA a compris le reste). */
 export function extractWhen(input: string, today = new Date().toISOString().slice(0, 10)) {
   const r = parseSearch(`depuis x vers y ${input}`, today);
