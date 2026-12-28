@@ -41,6 +41,8 @@ function simplify(t: string) {
     [/^\s*(?:est-ce qu'il y a|est ce qu'il y a|est-ce qu'il existe|il y a|y a-t-il|y'a|ya|existe-t-il|auriez-vous|avez-vous|as-tu|t'as) /, " "],
     [/^\s*pour (?:mes|ma|mon|nos|notre|leur|leurs|un|une) \p{L}+(?: et (?:mes|ma|mon|moi|\p{L}+))?(?=\s)/u, " "],
     [/\s(?:pour|avec) (?:\d{1,2}|deux|trois|quatre|cinq|six) (?:personnes?|adultes?|enfants?|passagers?|voyageurs?)(?: et (?:\d{1,2}|un|une|deux|trois) (?:enfants?|bebes?))?(?=\s)/g, " "],
+    // « Rome en mars pour 2 » : un nombre de voyageurs, pas une destination
+    [/\spour (?:\d|deux|trois|quatre|cinq|six|sept|huit|neuf)(?=\s+$|\s(?:depuis|vers|en|au|a|le|du|et|avec|direct|\d{1,2} ))(?! \d* ?(?:jours?|nuits?|semaines?))/g, " "],
     [/\s(?:avec |et )?(?:un |une |mon |ma |mes )?(?:bebes?|enfants?|nourrissons?|bambins?)(?=\s)/g, " "],
     [/\s(?:\+\s?|avec |et )?(?:une |un |des )?(?:bagages?|valises?)(?: en soute| cabine| en cabine)?(?=\s)/g, " "],
     [/\s\+(?=\s)/g, " "], [/\s(?:en famille|entre amis|en couple|tout seul|toute seule|seul|seule)(?=\s)/g, " "],

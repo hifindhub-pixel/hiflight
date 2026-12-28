@@ -7,6 +7,8 @@ import { cityPhotoStyle, useCityPhoto } from "../CityPhoto";
 import { loadFavs, onFavsChange, saveFavs, type TestFav } from "@/lib/test-favorites";
 import { Choice, CityPick, type Option } from "./AltairFields";
 import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
+import AltairServices from "./AltairServices";
+import { suggested, type Service, type Trip } from "@/lib/altair-services";
 import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
@@ -19,6 +21,7 @@ type Reply = { offres?: Offer[]; error?: string; info?: string; titre?: string; 
 type Understood = {
   origin?: string; destination?: string; anywhere?: boolean; month?: string; date?: string; stops?: number | null; max_price?: number | null; stay?: string; weekend?: boolean; one_way?: boolean; other_origin?: string; pax?: string;
   follow?: boolean; fresh?: boolean; widen?: boolean; any_stops?: boolean; shift?: number;
+  services?: Service[]; service_only?: boolean; trips?: Trip[]; when?: { aller?: string; retour?: string; pax?: string }; country?: string;
   places?: { from?: Found | null; to?: (Found | null)[] };
 };
 
@@ -87,7 +90,12 @@ export default function AltairWidget() {
   const [sort, setSort] = useState<Sort>("price");
   const [said, setSaid] = useState("");
   const [heard, setHeard] = useState("");
-  const need = useRef<"origin" | "destination" | "">("");
+  const need = useRef<"origin" | "destination" | "service" | "">("");
+  // Hôtel, voiture, eSIM : services demandés, voyage en cours et cartes affichées.
+  const [cards, setCards] = useState<{ title: string; items: { service: Service; trip: Trip | null }[]; asked: boolean } | null>(null);
+  const wanted = useRef<Service[]>([]);
+  const trip = useRef<Trip | null>(null);
+  const last = useRef<"service" | "">("");
   const destFR = useRef(false);
   // Numéro de la dernière demande : une réponse lente ne doit jamais écraser une demande plus récente.
   const turn = useRef(0);
@@ -139,9 +147,12 @@ export default function AltairWidget() {
   ];
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }));
 
-  async function run(x: Filters, originName?: string) {
+  async function run(x: Filters, originName?: string, toName?: string) {
+    shown.current = null;
     const mine = ++turn.current;
-    setOffers([]); setWeekends([]); setInfo(""); setSearched(true);
+    setOffers([]); setWeekends([]); setInfo(""); setSearched(true); setCards(null);
+    const asked = wanted.current;
+    last.current = "";
     if (!x.origin) return setNote("Choisis ta ville de départ dans la liste, je m'occupe du reste.");
     if (!x.anywhere && !x.destination && !x.country) return setNote("Choisis ta destination dans la liste.");
     setBusy(true); setNote(""); need.current = "";
@@ -162,12 +173,59 @@ export default function AltairWidget() {
       if (data.depart) lastSearch.current = { origin: data.depart.code, originName: data.depart.name };
       setTitre(data.titre || "");
       setOffers(data.offres || []);
+      const best = data.offres?.length ? data.offres.reduce((a, b) => (b.prix_eur < a.prix_eur ? b : a)) : null;
+      const single = /^[A-Z]{3}$/.test(x.destination) && !x.country && !x.anywhere ? x.destination : "";
+      paxRef.current = x.pax || "";
+      shown.current = best ? { code: best.destination, ville: best.ville, aller: best.aller, retour: best.retour } : single ? { code: single, ville: (toName || destText).replace(/\s*\([A-Z]{3}\)$/, ""), aller: x.date || data.weekends?.[0]?.aller, retour: x.date ? undefined : data.weekends?.[0]?.retour } : null;
       setInfo(data.info || "");
       setWeekends(data.weekends || []);
       if (!data.offres) setNote(data.error?.startsWith("Aucun tarif") ? "Je n'ai pas de prix récent pour cette recherche." + (data.weekends?.length ? " Regarde les prix en direct ci-dessous." : " Essaie un autre mois ou assouplis les filtres.") : data.error || "Recherche impossible.");
     } catch { if (mine === turn.current) setNote("Connexion impossible, réessaie."); }
     if (mine === turn.current) setBusy(false);
+    void prepareServices(mine, asked);
   }
+
+  /** Après un vol : hôtel, voiture et eSIM déjà réglés sur la ville et les dates du vol le moins cher. */
+  const shown = useRef<{ code: string; ville: string; aller?: string; retour?: string } | null>(null);
+  const paxRef = useRef("");
+  async function prepareServices(mine: number, asked: Service[]) {
+    const at = shown.current;
+    if (mine !== turn.current || !at) return;
+    let found: Found & { pays?: string } = { kind: "none" };
+    try { found = (await (await fetch(`/api/places/?code=${at.code}`)).json()) as typeof found; } catch { /* la ville seule suffit */ }
+    if (mine !== turn.current) return;
+    trip.current = { ville: at.ville, pays: found.pays, paysCode: found.countryCode, aller: at.aller, retour: at.retour, pax: paxRef.current };
+    wanted.current = [];
+    setCards({ title: asked.length ? `Pour ton séjour · ${at.ville}` : `Complète ton voyage · ${at.ville}`, items: suggested(trip.current, asked).map((service) => ({ service, trip: trip.current })), asked: asked.length > 0 });
+  }
+
+  /** Demande d'hôtel, de voiture, d'eSIM ou de World Map sans vol. */
+  function answerServices(u: Understood) {
+    const services = u.services || [];
+    const when = u.when || {};
+    const places = services.every((s) => s === "map") ? [] : u.trips?.length ? u.trips : trip.current && !u.country ? [{ ...trip.current, ...(when.aller ? { aller: when.aller, retour: when.retour } : {}), ...(when.pax ? { pax: when.pax } : {}) }] : [];
+    // Réponse à « dans quelle ville ? » : les dates déjà données sont gardées.
+    const kept = need.current === "service" ? pendingWhen.current : {};
+    const trips = places.map((x) => ({ ...x, aller: x.aller || kept.aller, retour: x.aller ? x.retour : kept.retour, pax: x.pax || kept.pax || f.pax }));
+    setBusy(false); setPhrase("");
+    wanted.current = services;
+    last.current = "service";
+    const needsCity = services.some((s) => s === "hotel" || s === "car");
+    if (needsCity && !trips.length) {
+      need.current = "service";
+      pendingWhen.current = { ...kept, ...Object.fromEntries(Object.entries(when).filter(([, v]) => v)) };
+      setNote(u.country ? `Dans quelle ville : ${u.country}, c'est grand !` : "Avec plaisir ! Dans quelle ville ?");
+      phraseRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    need.current = "";
+    if (trips.length) trip.current = trips[0];
+    const items = services.flatMap((service): { service: Service; trip: Trip | null }[] => service === "map" ? [{ service, trip: null }] : service === "esim" ? [{ service, trip: trips[0] || null }] : trips.map((t) => ({ service, trip: t })));
+    const days = trips[0]?.aller ? `${shortDay(trips[0].aller)}${trips[0].retour ? ` → ${shortDay(trips[0].retour)}` : ""}` : "";
+    if (trips.length && !services.every((s) => s === "map")) setHeard([u.country || trips.map((t) => t.ville).join(", "), days, travellers(trips[0].pax)].filter(Boolean).join(" · "));
+    setCards({ title: u.country && trips.length > 1 ? "Choisis ta ville" : "Tout est prêt, tu n'as plus qu'à choisir", items, asked: true });
+  }
+  const pendingWhen = useRef<{ aller?: string; retour?: string; pax?: string }>({});
 
   /** Nom tapé sans choisir dans la liste (« Thaïlande » puis Rechercher) : on le reconnaît quand même. */
   async function submitFields() {
@@ -207,13 +265,13 @@ export default function AltairWidget() {
 
   async function ask(override?: string) {
     const text = (override ?? phrase).trim();
-    const chatting = !!f.origin || !!need.current;
+    const chatting = !!f.origin || !!need.current || !!last.current;
     if (text.length < (chatting ? 2 : 3)) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
     const mine = ++turn.current;
-    setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(false); setSaid(text); setHeard("");
+    setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(false); setSaid(text); setHeard(""); setCards(null);
     let u: Understood | null = null;
     try {
-      const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, ...(chatting ? { context: { need: need.current, destFR: destFR.current } } : {}) }) });
+      const response = await fetch("/api/agent/understand/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, ...(chatting ? { context: { need: need.current, destFR: destFR.current, services: wanted.current, last: last.current } } : {}) }) });
       if (mine !== turn.current) return;
       if (response.ok) u = (await response.json()) as Understood;
       else if (response.status === 422) {
@@ -230,6 +288,9 @@ export default function AltairWidget() {
       setBusy(false);
       return setNote("Je n'ai pas compris. Dis-le-moi plus simplement, par exemple « Lyon vers Rome en mai », ou passe par « Je remplis ».");
     }
+    if (u.service_only) return answerServices(u);
+    if (u.services?.length) wanted.current = u.services;
+    else if (last.current === "service") wanted.current = [];
     // Suite de conversation : on part de la recherche précédente et on ne change que ce qui vient d'être dit.
     const keep = !!u.follow && !u.fresh;
     const base: Filters = keep ? { ...f } : { ...EMPTY, ...(u.follow || !u.origin ? { origin: f.origin } : {}), pax: f.pax };
@@ -280,7 +341,7 @@ export default function AltairWidget() {
     if (wantsPlace && !cities.length && !countries.length) return stop(`Je ne connais pas « ${u.destination} ». Donne-moi une autre ville, un pays ou une région.`, "destination");
     if (!next.origin) return stop(u.origin ? `Je ne trouve pas « ${u.origin} ». De quelle ville pars-tu ?` : "C'est noté ! De quelle ville pars-tu ?", "origin");
     if (next.destination && next.destination === next.origin) return stop("Ton départ et ta destination sont la même ville. Où veux-tu aller ?", "destination");
-    await run(next, fromName);
+    await run(next, fromName, toName);
     if (mine + 1 !== turn.current) return;
     const missed = destParts.filter((_, i) => toFounds[i]?.kind === "none");
     const notes = [
@@ -324,7 +385,7 @@ export default function AltairWidget() {
         <span className={styles.avatar}><AltairIcon size={44} /></span>
         <div className={styles.title}>
           <strong>Altaïr</strong>
-          <small><i /> Ton assistant vols · prix indicatifs</small>
+          <small><i /> Ton assistant voyage · prix indicatifs</small>
         </div>
         <button className={styles.close} onClick={() => setOpen(false)} aria-label="Fermer"><Icon d="M6 6l12 12M18 6L6 18" /></button>
       </header>
@@ -339,7 +400,7 @@ export default function AltairWidget() {
           <>
             <div className={styles.msg}>
               <span className={styles.mini}><AltairIcon size={30} /></span>
-              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir !</p>
+              <p>Je suis <b>Altaïr</b>, je peux t&apos;aider à trouver le meilleur vol. Dis-moi où et quand tu veux partir ! Je m&apos;occupe aussi de l&apos;hôtel, de la voiture et de l&apos;eSIM.</p>
             </div>
             {said && (
               <div className={styles.talk}>
@@ -377,6 +438,7 @@ export default function AltairWidget() {
         )}
 
         <div ref={resultsRef} aria-live="polite" className={styles.results}>
+          {!busy && cards?.asked && <AltairServices title={cards.title} items={cards.items} onGo={() => setOpen(false)} />}
           {note && <p className={styles.note}>{note}</p>}
           {!busy && info && <p className={styles.info}>{info}</p>}
           {busy && [0, 1, 2].map((n) => <div key={n} className={styles.skeleton} />)}
@@ -412,6 +474,18 @@ export default function AltairWidget() {
               </button>
             </div>
           ))}
+          {!busy && cards && !cards.asked && <AltairServices title={cards.title} items={cards.items} onGo={() => setOpen(false)} />}
+          {!busy && !cards && !searched && !note && !said && (
+            <div className={styles.chips} role="group" aria-label="Autres services">
+              {["Un hôtel", "Une voiture", "Une eSIM", "Ma World Map"].map((t) => <button key={t} type="button" onClick={() => { setMode("phrase"); void ask(t); }}>{t}</button>)}
+            </div>
+          )}
+          {!busy && !searched && mode === "phrase" && cards?.asked && trip.current && (
+            <div className={styles.chips} role="group" aria-label="Continuer">
+              {([["hotel", "Et un hôtel ?"], ["car", "Et une voiture ?"], ["esim", "Et une eSIM ?"]] as const).filter(([s]) => !cards.items.some((x) => x.service === s)).map(([, t]) => <button key={t} type="button" onClick={() => void ask(t)}>{t}</button>)}
+              <button type="button" onClick={() => void ask(`Un vol vers ${trip.current?.ville}`)}>Voir les vols</button>
+            </div>
+          )}
           {!busy && searched && !offers.length && !note && <p className={styles.note}>Aucun vol trouvé.</p>}
           {!busy && searched && !offers.length && (f.stops || f.maxPrice || f.stay || f.weekend || f.month) && f.origin && (
             <button type="button" className={styles.relax} onClick={() => { const next = { ...f, stops: "", maxPrice: "", stay: "", weekend: false, month: "", date: "" }; setF(next); void run(next); }}>

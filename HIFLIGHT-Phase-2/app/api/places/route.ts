@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { displayName, matchPlace } from "@/lib/places";
+import { cityInfo, countryName, displayName, matchPlace } from "@/lib/places";
 
 // Reconnaît une ville ou un pays écrit librement (accents, anglais, fautes de frappe, surnoms).
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() || "";
   const cityOnly = request.nextUrl.searchParams.get("cityOnly") === "1";
+  // Ville et pays d'un code d'aéroport, pour préparer l'hôtel ou la voiture après un vol.
+  const code = request.nextUrl.searchParams.get("code") || "";
+  if (/^[A-Z]{3}$/.test(code)) {
+    const c = await cityInfo(code).catch(() => undefined);
+    if (!c) return NextResponse.json({ kind: "none" });
+    return NextResponse.json({ kind: "city", code, name: displayName(c.code, c.name), countryCode: c.countryCode, pays: await countryName(c.countryCode) }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
+  }
   if (q.length < 2 || q.length > 80) return NextResponse.json({ kind: "none" });
   try {
     const m = await matchPlace(q, { strictCity: cityOnly });
