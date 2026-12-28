@@ -168,3 +168,15 @@
 .sorts button[aria-pressed=true] { color: var(--navy); background: #fff; box-shadow: 0 1px 4px rgba(3,12,29,.18); }
 .sorts button:focus-visible { outline: 3px solid var(--coral); outline-offset: 1px; }
 .route em.best { color: #fff; background: var(--navy); }
+
+.services { display: grid; gap: 8px; margin-top: 4px; }
+.services > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.service { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--navy); background: #fff; text-decoration: none; transition: border-color .15s; }
+.service:only-child, .service:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.service:hover { border-color: var(--coral); }
+.service:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.service i { flex: none; width: 24px; height: 24px; background: var(--coral); -webkit-mask: var(--service-icon) center / contain no-repeat; mask: var(--service-icon) center / contain no-repeat; }
+.service svg { flex: none; color: var(--coral); }
+.service span { display: grid; gap: 2px; min-width: 0; }
+.service strong { font-size: 15px; line-height: 1.2; }
+.service small { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }

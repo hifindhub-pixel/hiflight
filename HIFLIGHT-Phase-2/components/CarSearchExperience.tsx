@@ -51,7 +51,9 @@ export default function CarSearchExperience() {
     const params = new URLSearchParams(window.location.search);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const returnDay = new Date(tomorrow);
+    // Seule la date de retrait est connue : le retour par défaut part de cette date, pas de demain.
+    const asked = params.get("pickupDate");
+    const returnDay = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? new Date(`${asked}T12:00:00`) : new Date(tomorrow);
     returnDay.setDate(returnDay.getDate() + 4);
     const pickup = params.get("pickup") || initialSearch.pickup;
     const dropoff = params.get("dropoff") || pickup;
