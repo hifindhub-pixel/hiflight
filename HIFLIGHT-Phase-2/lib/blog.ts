@@ -525,40 +525,40 @@ export const blogPosts: BlogPost[] = [
     "category": "Conseils",
     "metaTitle": "Vrai prix d’un billet d’avion : bagages et frais",
     "title": "Le vrai prix d’un billet d’avion : bagages, options, escale, aller simple",
-    "description": "Un billet à 20 € finit parfois à 90 €. Bagage cabine ou soute, options, escale, deux allers simples : comment comparer le prix réel de vos vols.",
+    "description": "Bagages, options, transferts et escales : comparez le coût complet de vos vols et vérifiez ce qui est inclus avant de réserver.",
     "heroImage": "https://images.unsplash.com/photo-1529074963764-98f45c47344b?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-29",
     "readingMinutes": 7,
-    "intro": "Un billet à 20 € peut très bien finir à 90 € une fois toutes les options ajoutées. Ce n’est pas une arnaque, c’est un modèle économique : le tarif d’appel attire, le reste se paie à part. Autant savoir où l’addition grimpe, pour comparer des billets qui comprennent la même chose.",
+    "intro": "Pour comparer deux billets d’avion, partez du prix affiché et ajoutez seulement ce qui vous manque : les bagages dont vous avez besoin, les options que vous choisissez et les transferts. Comparez ensuite le temps de trajet et, s’il y a une escale, les conditions de correspondance.",
     "sections": [
       {
         "heading": "Là où l’addition grimpe",
         "paragraphs": [
-          "Bagage en soute, grand bagage cabine, choix du siège, enregistrement à l’aéroport, embarquement prioritaire : chaque option ajoute quelques euros, et elles s’accumulent. Le détail dépend de la compagnie et change régulièrement, donc lisez le récapitulatif avant de payer.",
-          "Bonne nouvelle : le droit européen impose d’afficher le prix final, taxes et frais obligatoires compris, et les options facultatives ne doivent pas être précochées. Si une assurance ou un supplément est déjà coché, c’est à vous de le décocher."
+          "Au départ d’un aéroport de l’Union européenne, le prix total à payer doit être affiché dès la présentation de l’offre. Il inclut le billet, les taxes ainsi que les redevances et autres frais inévitables et prévisibles au moment où l’offre est publiée.",
+          "Les suppléments facultatifs, comme le choix d’un siège, l’embarquement prioritaire ou une assurance, doivent être présentés clairement dès le début de la réservation. Ils ne peuvent être ajoutés qu’avec votre accord explicite : une case précochée ne vaut pas consentement. Avant de payer, vérifiez le récapitulatif, y compris les conditions d’enregistrement à l’aéroport si vous comptez vous enregistrer au comptoir."
         ]
       },
       {
         "heading": "Cabine ou soute : la valise change tout",
         "paragraphs": [
-          "Le Centre européen des consommateurs le rappelle : si le bagage en cabine est souvent gratuit, les compagnies facturent de plus en plus la soute. Beaucoup de tarifs d’appel ne comprennent qu’un petit sac. Sur un vol court, la valise peut faire passer le billet du simple au double.",
-          "Si vous avez besoin d’une valise, ajoutez-la avant de comparer deux billets, sinon vous comparez des choses différentes. Pour un week-end, un bagage cabine suffit souvent : surveillez alors les dimensions, le poids et les liquides, qui varient selon la compagnie.",
-          "Évitez d’ajouter un bagage au comptoir ou à la porte d’embarquement : c’est en général plus cher qu’en ligne, parfois beaucoup plus. Pesez votre bagage chez vous, pas devant la file d’attente."
+          "Un petit sac sous le siège et une valise cabine ne sont pas forcément compris dans le même tarif. Pour chaque trajet, vérifiez le nombre de bagages inclus, leurs dimensions et le poids autorisé. Si vous avez besoin d’une valise cabine ou en soute qui n’est pas comprise, ajoutez son prix avant de comparer.",
+          "La franchise de la compagnie et les règles de sûreté sont deux choses différentes. Même si votre bagage est accepté en cabine, son contenu est soumis au contrôle de sûreté. Pour les liquides, gels et aérosols, vérifiez les consignes des aéroports où vous passerez ce contrôle.",
+          "Mesurez et pesez votre bagage à la maison. Si vous devez l’ajouter, vérifiez le prix en ligne et celui qui s’applique au comptoir ou à la porte d’embarquement."
         ]
       },
       {
         "heading": "Direct ou escale : de l’argent contre du temps",
         "paragraphs": [
-          "Un vol avec escale est souvent moins cher, surtout sur le long-courrier. En échange, le voyage s’allonge de plusieurs heures. Sur un trajet court, l’écart de prix suffit rarement à justifier le détour. La bonne question n’est pas « combien ça me fait gagner ? » mais « combien d’heures suis-je prêt à vendre pour ça ? ».",
-          "Regardez le temps entre les deux vols : trop court, un retard suffit à vous faire rater le second ; trop long, vous perdez une demi-journée dans un terminal.",
-          "Un détail qui compte : sur un billet unique, la compagnie doit en général vous réacheminer si le premier vol est en retard et que vous manquez la correspondance. Avec deux billets séparés, vous êtes seul. Pour un week-end, un voyage en famille ou un horaire serré, le direct s’impose le plus souvent."
+          "Un vol avec escale n’est pas forcément moins cher qu’un direct. Comparez le coût complet et la durée totale, escale comprise. Le direct peut être préférable si vous partez pour un week-end, voyagez en famille ou devez arriver à une heure précise.",
+          "Vérifiez le temps disponible entre les deux vols. Pour une correspondance autonome, prévoyez une marge si vous devez récupérer et réenregistrer votre bagage, repasser le contrôle de sûreté ou changer de terminal ou d’aéroport.",
+          "Si le retard du premier vol vous fait manquer la correspondance, la compagnie doit vous proposer un vol de remplacement vers votre destination finale, dans le champ des droits européens, si les vols ont été achetés ensemble sous une même référence de réservation. Une indemnisation peut s’ajouter si ses propres conditions sont remplies. Avec des billets séparés en correspondance autonome, ne comptez pas sur un réacheminement vers la destination finale : vérifiez si le vendeur a prévu une garantie et ce qu’elle couvre."
         ]
       },
       {
         "heading": "Quelques long-courriers à comparer",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Les prix indicatifs aller-retour du tableau, lorsqu’ils sont disponibles, donnent un repère pour le billet, pas le coût total avec vos bagages et vos options. Recherchez vos dates, puis vérifiez avant de payer le montant avec les bagages dont vous avez besoin."
         ],
         "routeTable": [
           "paris-new-york",
@@ -569,15 +569,15 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Aller-retour ou deux allers simples ?",
         "paragraphs": [
-          "On croit tous qu’un aller-retour est plus avantageux. C’est vrai assez souvent pour que personne ne vérifie, et faux assez souvent pour que ça vaille quelques minutes. Les compagnies à bas prix vendent chaque trajet séparément, ce qui permet de mélanger deux compagnies ou deux aéroports ; les compagnies classiques proposent parfois des aller-retour très compétitifs.",
-          "Pour comparer : cherchez l’aller-retour, puis chaque aller simple, et comparez le total, bagages compris. Gardez en tête le risque des deux billets : si le premier vol est retardé, la compagnie du second n’a aucune obligation de vous réacheminer. Pour un voyage important, un billet unique rassure, même s’il coûte un peu plus."
+          "Cherchez d’abord un aller-retour, puis un aller simple pour chaque sens. Deux billets séparés vous permettent de comparer d’autres combinaisons de compagnies ou d’aéroports. Additionnez le prix des deux trajets, bagages et transferts compris.",
+          "Acheter l’aller et le retour séparément n’est pas une correspondance autonome : il s’agit de deux trajets en sens inverse. Si l’un des trajets comporte plusieurs vols, vérifiez séparément comment la correspondance est réservée."
         ]
       },
       {
         "heading": "Les réflexes qui évitent les mauvaises surprises",
         "paragraphs": [
           "Enregistrez-vous en ligne, mesurez votre bagage chez vous et gardez une copie de votre carte d’embarquement. Vérifiez l’aéroport exact : certains vols « pour Paris » ou « pour Londres » partent d’un aéroport éloigné de la ville, et le transfert pèse dans le prix réel.",
-          "Au final, comparez toujours le total : billet, bagage, siège si vous y tenez, transport jusqu’à l’aéroport."
+          "Au final, comparez le prix du billet avec vos bagages et vos options, puis ajoutez vos transferts vers l’aéroport de départ et depuis l’aéroport d’arrivée."
         ]
       }
     ],
@@ -591,23 +591,23 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Pourquoi un billet low cost finit-il plus cher que prévu ?",
-        "answer": "Parce que bagages, siège, enregistrement et assurances sont souvent facturés en plus du tarif d’appel."
+        "answer": "Les bagages non inclus, le choix du siège ou une assurance facultative peuvent s’ajouter si vous les choisissez. Pour un départ de l’UE, les taxes et frais inévitables et prévisibles doivent déjà figurer dans le prix total affiché."
       },
       {
         "question": "Le bagage cabine est-il toujours gratuit ?",
-        "answer": "Souvent, mais les règles varient selon la compagnie et le tarif. Vérifiez les dimensions et le poids autorisés avant de réserver."
+        "answer": "Vérifiez ce que votre tarif inclut : un petit sac sous le siège n’est pas la même chose qu’une valise cabine. Contrôlez le nombre de bagages, leurs dimensions et le poids autorisé."
       },
       {
         "question": "Un vol avec escale est-il toujours moins cher ?",
-        "answer": "Souvent sur le long-courrier, rarement assez sur un trajet court pour justifier le détour."
+        "answer": "Non. Comparez les offres à vos dates, bagages et transferts compris, et tenez compte du temps total de trajet."
       },
       {
         "question": "Que se passe-t-il si je rate ma correspondance ?",
-        "answer": "Sur un billet unique, la compagnie doit en général vous réacheminer. Avec deux billets séparés, aucune protection de ce type."
+        "answer": "Dans le champ des droits européens, si le retard du premier vol vous fait manquer le suivant et que les vols ont été achetés ensemble sous une même référence, la compagnie doit proposer un vol de remplacement vers la destination finale. Une éventuelle indemnisation obéit à d’autres conditions. Avec des billets séparés en correspondance autonome, vérifiez si une garantie est prévue."
       },
       {
         "question": "Deux allers simples sont-ils parfois moins chers qu’un aller-retour ?",
-        "answer": "Oui, sur certaines liaisons, surtout avec des compagnies low cost. Comparez le total, bagages compris."
+        "answer": "Oui, selon les offres à vos dates. Comparez le total de l’aller et du retour avec les mêmes bagages et les mêmes besoins de transfert."
       }
     ]
   },
