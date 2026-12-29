@@ -552,7 +552,7 @@ export const blogPosts: BlogPost[] = [
         "paragraphs": [
           "Un vol avec escale n’est pas forcément moins cher qu’un direct. Comparez le coût complet et la durée totale, escale comprise. Le direct peut être préférable si vous partez pour un week-end, voyagez en famille ou devez arriver à une heure précise.",
           "Vérifiez le temps disponible entre les deux vols. Pour une correspondance autonome, prévoyez une marge si vous devez récupérer et réenregistrer votre bagage, repasser le contrôle de sûreté ou changer de terminal ou d’aéroport.",
-          "Si les vols sont sur une seule réservation, vérifiez auprès de la compagnie les solutions en cas de correspondance manquée. Le réacheminement n’est pas automatique dans tous les cas ; une indemnisation peut être due si les droits européens des passagers s’appliquent et que leurs conditions sont remplies. Avec des billets séparés en correspondance autonome, ne comptez pas sur un réacheminement vers la destination finale : vérifiez si le vendeur a prévu une garantie et ce qu’elle couvre."
+          "Si le retard du premier vol vous fait manquer la correspondance, la compagnie doit vous proposer un vol de remplacement vers votre destination finale, dans le champ des droits européens, si les vols ont été achetés ensemble sous une même référence de réservation. Une indemnisation peut s’ajouter si ses propres conditions sont remplies. Avec des billets séparés en correspondance autonome, ne comptez pas sur un réacheminement vers la destination finale : vérifiez si le vendeur a prévu une garantie et ce qu’elle couvre."
         ]
       },
       {
@@ -603,7 +603,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         "question": "Que se passe-t-il si je rate ma correspondance ?",
-        "answer": "Sur une seule réservation, contactez la compagnie : les solutions et les droits dépendent de la situation. Avec des billets séparés en correspondance autonome, ne présumez pas que le vol suivant sera remplacé ; vérifiez si une garantie est prévue."
+        "answer": "Dans le champ des droits européens, si le retard du premier vol vous fait manquer le suivant et que les vols ont été achetés ensemble sous une même référence, la compagnie doit proposer un vol de remplacement vers la destination finale. Une éventuelle indemnisation obéit à d’autres conditions. Avec des billets séparés en correspondance autonome, vérifiez si une garantie est prévue."
       },
       {
         "question": "Deux allers simples sont-ils parfois moins chers qu’un aller-retour ?",
