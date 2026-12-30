@@ -484,7 +484,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Billets aller-retour : repères depuis Paris",
         "paragraphs": [
-          "Le tableau donne des repères pour le billet aller-retour au départ de Paris. Les prix les plus bas ont été relevés sur une fenêtre de six mois, sans filtre sur les séjours de week-end. La colonne « Jour le moins cher », lorsqu’elle est renseignée, repose sur des moyennes par jour de départ : elle ne donne pas les dates d’une offre précise. Ce n’est ni un classement des week-ends ni un tarif garanti pour vos dates."
+          "Le tableau donne des repères pour le billet aller-retour au départ de Paris. Les prix les plus bas ont été relevés sur une fenêtre de six mois, sans filtre sur les séjours de week-end. Lorsqu’elle est renseignée, la colonne « Jour le moins cher » repose sur la moyenne des prix les plus bas relevés pour chaque date, regroupés par jour de la semaine. Elle ne donne pas les dates d’une offre précise. Ce n’est ni un classement des week-ends ni un tarif garanti pour vos dates."
         ],
         "routeTable": [
           "paris-barcelone",
@@ -512,7 +512,7 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Quelle ville européenne est la moins chère pour un week-end ?",
-        "answer": "Le tableau ne permet pas de désigner une ville moins chère pour votre week-end. Comparez les mêmes dates depuis le même aéroport de départ, puis additionnez le vol avec vos bagages, les transferts et l’hébergement."
+        "answer": "Il n’y a pas de ville systématiquement moins chère : le coût dépend de vos dates et de votre aéroport de départ. Pour comparer les destinations, gardez ces critères identiques et additionnez le vol avec vos bagages, les transferts et l’hébergement."
       },
       {
         "question": "Vaut-il mieux partir le vendredi ou le jeudi ?",
