@@ -462,29 +462,29 @@ export const blogPosts: BlogPost[] = [
     "category": "Conseils",
     "metaTitle": "Week-end pas cher en Europe : quel vol choisir ?",
     "title": "Un week-end en Europe sans se ruiner : partez du budget, pas de la ville",
-    "description": "Barcelone, Lisbonne, Rome, Madrid ou Londres : comment choisir une escapade courte au meilleur prix, quels jours partir et quels pièges éviter sur les bagages.",
+    "description": "Comparez le coût d’un week-end en Europe à vos dates : vol aller-retour, bagages, transferts, hébergement et temps sur place.",
     "heroImage": "https://images.unsplash.com/photo-1616038242814-a6eac7845d88?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-30",
     "readingMinutes": 4,
-    "intro": "Un week-end se décide en trois jours et c’est précisément là qu’on paie le plus cher quand on ne compare pas. L’astuce n’a rien de compliqué : renverser la question. Au lieu de « combien pour Barcelone ? », demandez-vous « où puis-je aller pour ce budget ? ».",
+    "intro": "Au lieu de demander « combien coûte un vol pour Barcelone ? », partez de votre budget : « où puis-je passer le week-end, transport et logement compris ? » Un billet avantageux ne suffit pas si le transfert est cher ou si les horaires vous laissent peu de temps sur place.",
     "sections": [
       {
         "heading": "Comparer des villes, pas une seule",
         "paragraphs": [
-          "Regardez les prix de plusieurs capitales pour les mêmes dates : Barcelone, Lisbonne, Madrid, Rome, Londres. Selon la période, l’écart entre deux villes suffit à changer tout le budget du week-end."
+          "Comparez Barcelone, Lisbonne, Londres, Rome et Madrid aux mêmes dates d’aller et de retour, depuis le même aéroport de départ. Gardez le même nombre de voyageurs et les mêmes besoins en bagages. Pour chaque ville, additionnez le vol aller-retour, les bagages payants dont vous avez besoin, les transferts dans les deux sens et l’hébergement pour le même nombre de nuits. Prévoyez aussi les repas, les déplacements et les visites."
         ]
       },
       {
-        "heading": "Les jours qui coûtent moins",
+        "heading": "Tester d’autres dates si vous êtes flexible",
         "paragraphs": [
-          "Le départ du jeudi soir ou du vendredi matin, retour dimanche soir, c’est le créneau que tout le monde veut. Décaler d’un jour, en partant le jeudi matin ou en revenant le lundi, fait souvent baisser le prix. Les pages de vol HiFlight indiquent le jour de la semaine le moins cher quand les données le permettent."
+          "Si vos dates sont flexibles, testez un autre départ en gardant la même durée de séjour. Si vous ajoutez une nuit, comptez-la avant de comparer. Pour estimer vos heures utiles sur place, regardez quand vous pourrez rejoindre votre hébergement à l’aller et quand vous devrez repartir vers l’aéroport au retour."
         ]
       },
       {
-        "heading": "Quel week-end coûte le moins en ce moment ?",
+        "heading": "Billets aller-retour : repères depuis Paris",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Le tableau donne des repères pour le billet aller-retour au départ de Paris. Les prix les plus bas ont été relevés sur une fenêtre de six mois, sans filtre sur les séjours de week-end. Lorsqu’elle est renseignée, la colonne « Jour le moins cher » repose sur la moyenne des prix les plus bas relevés pour chaque date, regroupés par jour de la semaine. Elle ne donne pas les dates d’une offre précise. Ce n’est ni un classement des week-ends ni un tarif garanti pour vos dates."
         ],
         "routeTable": [
           "paris-barcelone",
@@ -497,8 +497,8 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les pièges des vols courts",
         "paragraphs": [
-          "Sur un vol court, la valise en soute peut doubler le prix du billet. Avec un seul bagage à main, on reste souvent au tarif de base, à condition de respecter les dimensions autorisées : vérifiez-les avant de réserver. Notre guide sur le vrai prix d’un billet détaille les options à surveiller.",
-          "Pensez aussi au transfert entre l’aéroport et le centre, à l’heure d’arrivée (une demi-journée perdue, c’est une demi-journée payée pour rien) et à la possibilité de modifier le billet si vos dates ne sont pas sûres."
+          "Vérifiez sur chaque vol si votre tarif couvre un petit sac sous le siège, une valise cabine ou un bagage en soute. Contrôlez les dimensions et le poids autorisés ; ajoutez au prix les bagages dont vous avez besoin sur chaque trajet. Le guide « Le vrai prix d’un billet d’avion », dans À lire aussi, détaille les options à surveiller.",
+          "Vérifiez les aéroports exacts et les horaires du premier ou du dernier transport entre l’aéroport et votre hébergement. Si vous envisagez un autre aéroport de départ, refaites le calcul en incluant le trajet depuis chez vous, à l’aller comme au retour."
         ]
       }
     ],
@@ -512,12 +512,16 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Quelle ville européenne est la moins chère pour un week-end ?",
-        "answer": "Cela change selon les dates. Comparez Barcelone, Lisbonne, Madrid, Rome et Londres pour les mêmes jours."
+        "answer": "Il n’y a pas de ville systématiquement moins chère : le coût dépend de vos dates et de votre aéroport de départ. Pour comparer les destinations, gardez ces critères identiques et additionnez le vol avec vos bagages, les transferts et l’hébergement."
       },
       {
         "question": "Vaut-il mieux partir le vendredi ou le jeudi ?",
-        "answer": "Le jeudi est souvent moins cher, car le vendredi est le jour le plus demandé."
+        "answer": "Partir le jeudi plutôt que le vendredi ne garantit pas un tarif plus bas. Comparez les allers-retours disponibles et le coût complet de chaque séjour, surtout si le changement de jour ajoute une nuit."
       }
+    ],
+    "hideRelatedRouteEstimates": true,
+    "relatedPosts": [
+      "compagnies-low-cost-frais-caches"
     ]
   },
   {
