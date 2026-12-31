@@ -171,7 +171,7 @@ async function followUp(text: string, ctx: Context) {
   const changed = !!(base.month || base.stops !== null || base.max_price || base.stay || base.weekend || p?.one_way || pax || widen || anywhere || shift || reset.stops);
   const cap = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
   const common = { follow: true, ...base, ...(widen ? { widen } : {}), ...(shift ? { shift } : {}), ...(reset.stops ? { any_stops: true } : {}) };
-  if (!hits.length) return changed && !ctx.need ? { ...common, origin: "", destination: "", anywhere } : null;
+  if (!hits.length) return changed ? { ...common, origin: "", destination: "", anywhere } : null;
   const h = hits[0];
   if (either) return { ...common, origin: "", destination: hits.map((x) => cap(x.name)).join(", "), anywhere: false, ...(marker || ctx.need ? {} : { fresh: true }) };
   const isOrigin = ctx.need === "origin" ? h.city : ctx.need === "destination" ? false : h.mark === "o" || h.mark === "w" || (h.fr && h.mark !== "d" && !ctx.destFR);

@@ -279,6 +279,7 @@ export default function AltairWidget() {
     // « Merci », « et les bagages ? » : on répond sans effacer les vols déjà trouvés.
     const before = { offers, weekends, info, cards, searched, titre, heard };
     const answer = (message: string) => { setBusy(false); setPhrase(""); setOffers(before.offers); setWeekends(before.weekends); setInfo(before.info); setCards(before.cards); setSearched(before.searched); setHeard(""); setNote(message); };
+    if (chatting && /^(?:ok|okay|oui|ouais|non|d'accord|dac|super|top|cool|parfait|g[ée]nial|nickel|bien|👍|🙏|❤️)[\s!.]*$/iu.test(text)) { setSaid(text); return answer(need.current === "origin" ? "Dis-moi juste de quelle ville tu pars." : need.current ? "Dis-moi juste la ville." : "Parfait ! Une autre date, un hôtel, une voiture ? Dis-moi."); }
     setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(false); setSaid(text); setHeard(""); setCards(null);
     let u: Understood | null = null;
     try {
@@ -294,6 +295,7 @@ export default function AltairWidget() {
           ? "Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."
           : "Je n'ai reconnu aucune ville dans ta phrase. Essaie par exemple : « Paris Alger en mars » ou « Lyon vers Rome direct ».");
       }
+      else if (response.status === 400) { setBusy(false); return setNote("Écris-moi où tu veux partir, par exemple : « Lyon Rome en mai »."); }
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* message ci-dessous */ }
     if (mine !== turn.current) return;
@@ -354,6 +356,7 @@ export default function AltairWidget() {
     if (wantsPlace && !cities.length && !countries.length) return stop(`Je ne connais pas « ${u.destination} ». Donne-moi une autre ville, un pays ou une région.`, "destination");
     if (!next.origin) return stop(u.origin ? `Je ne trouve pas « ${u.origin} ». De quelle ville pars-tu ?` : "C'est noté ! De quelle ville pars-tu ?", "origin");
     if (next.destination && next.destination === next.origin) return stop("Ton départ et ta destination sont la même ville. Où veux-tu aller ?", "destination");
+    if (!next.anywhere && !next.destination && !next.country) return stop("C'est noté ! Où veux-tu aller ? Une ville, un pays, ou « n'importe où ».", "destination");
     await run(next, fromName, toName);
     if (mine + 1 !== turn.current) return;
     const missed = destParts.filter((_, i) => toFounds[i]?.kind === "none");
