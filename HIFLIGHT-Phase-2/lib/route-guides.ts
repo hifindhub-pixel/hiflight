@@ -175,8 +175,8 @@ export const routeGuides: Record<string, RouteGuide> = {
     ],
     documentsHeading: "Quels documents pour aller en Guadeloupe ?",
     documents: [
-      "Pour un voyage direct depuis la métropole, un Français majeur peut voyager avec une carte nationale d’identité ou un passeport en cours de validité. Pour un mineur, vérifiez également les documents requis selon sa situation.",
-      "Si votre trajet passe par un pays hors de l’Union européenne et de l’espace Schengen, un passeport en cours de validité est nécessaire, même pour certains transits en zone internationale. Vérifiez les règles de transit et les documents requis selon votre nationalité et votre itinéraire sur Service Public (fiche F398)."
+      "Pour un voyage direct depuis la métropole, un Français majeur peut voyager avec une carte nationale d’identité ou un passeport en cours de validité. Vérifiez aussi les conditions du transporteur : certaines compagnies ou agences peuvent exiger un passeport même sans escale hors de l’Union européenne. Pour un mineur, vérifiez également les documents requis selon sa situation.",
+      "Si votre trajet passe par un pays situé en dehors de l’Union européenne et de l’espace Schengen, un passeport en cours de validité est nécessaire, même si vous restez en zone internationale. Vérifiez les règles de transit et les documents requis selon votre nationalité et votre itinéraire sur Service Public (fiche F398)."
     ]
   },
   "paris-bamako": {
