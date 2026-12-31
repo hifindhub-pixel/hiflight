@@ -1322,7 +1322,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les prix du moment, ville par ville",
         "paragraphs": [
-          "Ces relevés HiFlight donnent des prix aller-retour indicatifs pour les six prochains mois. Le prix le plus bas n’est pas nécessairement celui d’un vol sans escale, et la part de vols directs parmi les offres relevées ne dit pas si un direct est disponible à vos dates."
+          "Ces relevés HiFlight donnent des prix aller-retour indicatifs sur les dates de départ disponibles dans l’échantillon. Le prix le plus bas n’est pas nécessairement celui d’un vol sans escale, et la part de vols directs parmi les offres relevées ne dit pas si un direct est disponible à vos dates."
         ],
         "routeTable": [
           "lyon-marrakech",
