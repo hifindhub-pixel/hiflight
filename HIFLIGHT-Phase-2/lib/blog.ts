@@ -769,33 +769,41 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vol-londres-quel-aeroport",
     "category": "Destinations",
-    "metaTitle": "Vol Londres : quel aéroport choisir ? ETA, transfert",
-    "title": "Vol pour Londres : Heathrow, Gatwick, Stansted, Luton ou City ?",
-    "description": "Heathrow, Gatwick, Stansted, Luton ou London City : lequel est le plus proche du centre, comment rejoindre Londres, ETA à 20 £.",
+    "metaTitle": "Aéroports de Londres : Gatwick, Luton ou Heathrow ?",
+    "title": "Quel aéroport choisir à Londres ? Gatwick, Luton, Heathrow et les autres",
+    "description": "Comparez les aéroports de Londres : Gatwick ou Luton, Stansted, Heathrow et City. Temps et gares de transfert, coût total et formalités ETA.",
     "heroImage": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-12-09",
+    "updated": "2026-12-31",
     "readingMinutes": 6,
-    "intro": "Londres a cinq grands aéroports, et ils ne sont pas du tout interchangeables. Le billet le moins cher à l’aller l’est rarement une fois qu’on a payé le train pour rejoindre la ville.",
+    "intro": "Pour rejoindre le centre de Londres, Gatwick est pratique pour Victoria ou London Bridge, Luton pour St Pancras, Stansted pour Liverpool Street. Heathrow dessert plusieurs quartiers en métro ou en train, et London City est proche de l’est de Londres. Le bon choix dépend surtout de l’adresse de votre logement et du coût total du trajet.",
     "sections": [
       {
-        "heading": "Les cinq aéroports",
+        "heading": "Quel aéroport de Londres choisir selon votre quartier ?",
         "paragraphs": [
-          "Heathrow, à l’ouest, et Gatwick, au sud, sont les plus grands. Stansted et Luton, au nord, accueillent surtout des compagnies à bas prix : ils sont à environ 50 à 60 km du centre. London City, à l’est, est le plus proche de la ville, mais avec des vols plus limités."
+          "Londres est desservie par six aéroports : Heathrow (LHR), Gatwick (LGW), Stansted (STN), Luton (LTN), London City (LCY) et Southend (SEN). Retrouvez ici les principales correspondances pour la ville. Les durées ci-dessous sont celles des trains, pas le temps complet depuis la sortie de l’avion."
+        ],
+        "list": [
+          "Heathrow : Elizabeth line vers plusieurs gares centrales, Heathrow Express vers Paddington (environ 15 min depuis les terminaux 2 et 3), ou Piccadilly line en métro (environ 50 min jusqu’au centre).",
+          "Gatwick : trains depuis le terminal Sud vers Victoria ou London Bridge. Le Gatwick Express rejoint Victoria en environ 30 min ; un train Southern ou Thameslink peut être plus adapté à votre quartier.",
+          "Luton : prenez le DART du terminal jusqu’à Luton Airport Parkway (environ 4 min), puis le train vers St Pancras International (dès 22 min avec le Luton Airport Express). Ajoutez l’attente entre les deux.",
+          "Stansted : train vers Liverpool Street (environ 48 min) ou Tottenham Hale, pour rejoindre l’est ou le nord de Londres.",
+          "London City : DLR vers le réseau urbain, notamment Bank (environ 21 min), pratique pour la City et les Docklands.",
+          "Southend : train vers Liverpool Street ; vérifiez les liaisons et les horaires à vos dates."
         ]
       },
       {
-        "heading": "Le transfert, qui change tout",
+        "heading": "Gatwick ou Luton, et Gatwick ou Stansted ?",
         "paragraphs": [
-          "Depuis Heathrow, l’Elizabeth line traverse le centre en une trentaine de minutes, avec paiement sans contact. Le Heathrow Express est plus rapide (environ 15 minutes jusqu’à Paddington) mais plus cher, et la ligne Piccadilly, la plus lente, met 50 à 60 minutes.",
-          "Depuis Gatwick, un train rejoint le centre (Victoria, London Bridge) en une trentaine de minutes. Depuis Stansted, comptez environ 47 minutes en train jusqu’à Liverpool Street, ou 1 h 30 en car pour les billets les moins chers. Luton demande en général un train puis une navette.",
-          "Un billet moins cher vers un aéroport éloigné peut donc coûter plus cher une fois le train ou le car ajouté, sans parler du temps. Gardez le total, pas le billet seul. Les tarifs de transport changent : vérifiez-les avant de partir."
+          "Gatwick est souvent plus simple si votre hébergement se trouve près de Victoria ou de London Bridge : le train part directement de l’aéroport (terminal Sud). Pour St Pancras, King’s Cross ou le nord du centre, Luton peut être intéressant ; ajoutez la correspondance DART au temps et au prix annoncés.",
+          "Stansted peut être pratique si vous logez près de Liverpool Street ou si vous souhaitez poursuivre vers Tottenham Hale. Comparez alors Gatwick et Stansted jusqu’à l’adresse de votre hôtel, pas seulement la gare centrale annoncée.",
+          "Avant de choisir, additionnez le billet aller-retour, les bagages et les transferts pour chaque voyageur. Vérifiez aussi l’heure d’arrivée et le dernier train ou car de retour. Les itinéraires et horaires sont à contrôler sur les sites des aéroports et Transport for London."
         ]
       },
       {
-        "heading": "Les prix du moment",
+        "heading": "Comparer les prix des vols pour Londres",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Le tableau utilise les prix de référence issus des offres observées, lorsqu’ils sont disponibles. Ils ne constituent pas une offre réservée ni une garantie de prix. La date affichée correspond au calcul des statistiques ; elle ne signifie pas que chaque tarif a été relevé ce jour-là. Comparez vos dates et vérifiez le prix final, bagages et options compris, chez le partenaire."
         ],
         "routeTable": [
           "paris-londres",
@@ -805,16 +813,16 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "heading": "Formalités : l’ETA est obligatoire",
+        "heading": "Formalités : vérifier l’ETA avant de partir",
         "paragraphs": [
-          "Pour entrer au Royaume-Uni, les Français ont besoin d’une autorisation de voyage électronique (ETA), à demander en ligne avant le départ. Elle est contrôlée avant l’embarquement depuis le 25 février 2026. Son prix officiel est de 20 £ par personne, enfants compris, depuis le 8 avril 2026 d’après gov.uk : vérifiez-le avant de payer, et méfiez-vous des sites qui la vendent plus cher. Comme le passeport est exigé à la frontière, prévoyez cette démarche avant de réserver."
+          "Un voyageur français venant au Royaume-Uni pour un court séjour touristique doit en général présenter un passeport et une autorisation de voyage électronique (ETA). Chaque voyageur concerné, y compris les enfants, doit disposer de la sienne. L’ETA coûte 20 £ au 31 décembre 2026 selon GOV.UK. Les titulaires d’un visa ou d’un droit de séjour britannique, ainsi que les citoyens britanniques ou irlandais, sont notamment exemptés.",
+          "Demandez l’ETA sur gov.uk/eta et vérifiez les règles correspondant à votre situation. Le document ne garantit pas l’admission sur le territoire."
         ]
       },
       {
         "heading": "Au départ de la France",
         "paragraphs": [
-          "Air France, British Airways et easyJet se partagent la liaison depuis Paris, et d’autres compagnies s’y ajoutent. Pour les départs de province, comparez les aéroports d’arrivée et les horaires.",
-          "Et n’oubliez pas le train : de centre à centre, comptez environ 2 h 20 entre Paris et Londres, un vrai concurrent à l’avion quand on tient compte des transferts."
+          "Les aéroports d’arrivée varient selon la compagnie, l’aéroport français de départ et la date. Lancez une recherche depuis votre ville et comparez les résultats en gardant le coût du trajet jusqu’à votre logement."
         ]
       }
     ],
@@ -826,24 +834,24 @@ export const blogPosts: BlogPost[] = [
     ],
     "faq": [
       {
-        "question": "Quel aéroport londonien choisir ?",
-        "answer": "Cela dépend de l’endroit où vous logez. Comparez le prix du billet et le coût du transfert pour chaque aéroport."
+        "question": "Quel est l’aéroport le plus proche du centre de Londres ?",
+        "answer": "London City (LCY) est proche de la City et de l’est de Londres. Le DLR rejoint Bank en environ 21 min. Depuis Heathrow, le train Express atteint Paddington en environ 15 min depuis les terminaux 2 et 3. Comparez jusqu’à votre adresse, selon l’hôtel et l’heure d’arrivée."
       },
       {
-        "question": "Quel est l’aéroport le plus proche du centre de Londres ?",
-        "answer": "London City, à l’est, est le plus proche de la ville, mais ses vols sont plus limités. Heathrow et Gatwick sont les plus grands ; Stansted et Luton, à environ 50 à 60 km du centre, accueillent surtout des compagnies à bas prix."
+        "question": "Gatwick ou Luton : lequel choisir pour Londres ?",
+        "answer": "Gatwick est pratique pour Victoria ou London Bridge, avec une gare au terminal Sud. Luton dessert St Pancras via Luton Airport Parkway ; il faut ajouter le DART entre le terminal et la gare. Choisissez selon le coût total et le quartier."
+      },
+      {
+        "question": "Gatwick ou Stansted : quel aéroport choisir ?",
+        "answer": "Stansted dessert Liverpool Street et Tottenham Hale ; Gatwick dessert notamment Victoria et London Bridge. Comparez les horaires, le temps jusqu’à votre hébergement et les tarifs de transfert."
       },
       {
         "question": "Comment aller de Heathrow au centre de Londres ?",
-        "answer": "Par l’Elizabeth line (environ 30 à 35 minutes), le Heathrow Express (environ 15 minutes jusqu’à Paddington, plus cher) ou la ligne Piccadilly (50 à 60 minutes, la moins chère)."
+        "answer": "L’Elizabeth line dessert plusieurs gares centrales. Heathrow Express rejoint Paddington en environ 15 min depuis les terminaux 2 et 3. La Piccadilly line est une autre option, environ 50 min jusqu’au centre."
       },
       {
         "question": "Faut-il une ETA pour aller à Londres ?",
-        "answer": "Oui, une autorisation de voyage électronique est exigée pour les Français. Son prix officiel est de 20 £ depuis le 8 avril 2026 d’après gov.uk. Demandez-la uniquement sur le site officiel et vérifiez le tarif en vigueur."
-      },
-      {
-        "question": "Quelles compagnies volent entre Paris et Londres ?",
-        "answer": "Air France, British Airways, easyJet et d’autres, selon l’aéroport."
+        "answer": "En général oui pour un Français en court séjour touristique, sauf exemption. Au 31 décembre 2026, son tarif officiel est de 20 £. Vérifiez votre situation et le montant à jour sur gov.uk/eta."
       }
     ]
   },
