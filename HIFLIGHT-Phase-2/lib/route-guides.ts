@@ -163,6 +163,22 @@ export const routeGuides: Record<string, RouteGuide> = {
       "Contrôlez la date d’expiration de la pièce de chaque voyageur, enfants compris, avant de payer le billet."
     ]
   },
+  "paris-pointe-a-pitre": {
+    checkedOn: "2026-12-31",
+    searchTitle: "Vol Paris–Pointe-à-Pitre dès {price} € : comparer",
+    fallbackSearchTitle: "Vol Paris–Pointe-à-Pitre : direct, Orly ou CDG",
+    fallbackSearchDescription: "Comparez Paris–Pointe-à-Pitre (PTP) pour vos dates. Vols directs vers la Guadeloupe, départ Orly ou CDG, bagages et transfert à l’arrivée.",
+    arrivalHeading: "Orly ou CDG, puis rejoindre votre logement en Guadeloupe",
+    arrival: [
+      "L’aéroport de Guadeloupe liste Paris-Orly et Paris-Charles-de-Gaulle parmi ses destinations. Air Caraïbes propose notamment une liaison directe depuis Orly. Vérifiez l’aéroport exact et la durée sur votre offre, ainsi que le poids des bagages inclus et le trajet jusqu’au terminal parisien.",
+      "Vous arrivez à l’aéroport Guadeloupe Maryse Condé (PTP), aux Abymes. Le réseau de bus urbains Karu’lis dessert l’aéroport. Des taxis et des loueurs agréés sont aussi disponibles. Selon votre hôtel, votre heure d’arrivée et vos bagages, comparez ces possibilités. Consultez le site guadeloupe.aeroport.fr pour les horaires et les conditions d’accès."
+    ],
+    documentsHeading: "Quels documents pour aller en Guadeloupe ?",
+    documents: [
+      "Pour un voyage direct depuis la métropole, un Français majeur peut voyager avec une carte nationale d’identité ou un passeport en cours de validité. Pour un mineur, vérifiez également les documents requis selon sa situation.",
+      "Si votre trajet passe par un pays hors de l’Union européenne et de l’espace Schengen, un passeport en cours de validité est nécessaire, même pour certains transits en zone internationale. Vérifiez les règles de transit et les documents requis selon votre nationalité et votre itinéraire sur Service Public (fiche F398)."
+    ]
+  },
   "paris-bamako": {
     checkedOn: "2026-12-09",
     arrivalHeading: "Visa : à obtenir avant le départ",
