@@ -126,7 +126,10 @@ async function serviceAsk(rest: string, services: Service[], first: boolean, ori
     }
     // « Cannes » ou « Bali » mènent à un aéroport voisin pour un vol ; pour dormir, c'est bien Cannes ou Bali qu'il faut garder.
     const c = m.city, key = norm(name), own = key.length < 4 || !exact || [c.name, c.en, displayName(c.code, c.name), ...c.keys].some((k) => norm(k) === key || norm(k) === key.replace(/^(?:la|le|les|l'|a|au|aux|en) ?/, ""));
-    trips.push({ ville: own ? displayName(c.code, c.name) : cap(shown.toLowerCase()), pays: await countryName(c.countryCode), paysCode: c.countryCode });
+    // Ville sans aéroport : le pays est le sien, pas celui de l'aéroport voisin (Colmar → Bâle, Annecy → Genève, Andorre → Barcelone).
+    const abroad = !own && !m.near && /^(?:EAP|BSL|MLH|GVA|LUX)$/.test(c.code) && !/^(?:bale|basel|geneve|geneva|luxembourg)/.test(key);
+    const land = m.near ? (key === norm(m.near) ? { pays: undefined, paysCode: undefined } : null) : /^(?:monaco|monte carlo)$/.test(key) ? { pays: "Monaco", paysCode: "MC" } : abroad ? { pays: "France", paysCode: "FR" } : null;
+    trips.push({ ville: own ? displayName(c.code, c.name) : cap(shown.toLowerCase()), ...(land || { pays: await countryName(c.countryCode), paysCode: c.countryCode }) });
     return true;
   };
   const wanted = hits.filter((h) => h.mark !== "o");

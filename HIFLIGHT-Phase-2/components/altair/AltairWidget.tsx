@@ -9,7 +9,7 @@ import { Choice, CityPick, type Option } from "./AltairFields";
 import { COUNTRY_SEARCH, type CountrySearch } from "@/lib/country-search";
 import { noteOpenedFlight } from "@/lib/trips";
 import AltairServices from "./AltairServices";
-import { suggested, type Service, type Trip } from "@/lib/altair-services";
+import { endOfStay, suggested, type Service, type Trip } from "@/lib/altair-services";
 import styles from "./altair.module.css";
 
 type Place = { code: string; name: string; countryName?: string };
@@ -185,7 +185,9 @@ export default function AltairWidget() {
       const best = data.offres?.length ? data.offres.reduce((a, b) => (b.prix_eur < a.prix_eur ? b : a)) : null;
       const single = /^[A-Z]{3}$/.test(x.destination) && !x.country && !x.anywhere ? x.destination : "";
       paxRef.current = x.pax || "";
-      shown.current = best ? { code: best.destination, ville: best.ville, aller: best.aller, retour: best.retour } : single ? { code: single, ville: (toName || destText).replace(/\s*\([A-Z]{3}\)$/, ""), aller: x.date || data.weekends?.[0]?.aller, retour: x.date ? undefined : data.weekends?.[0]?.retour } : null;
+      // L'hôtel suit les dates demandées ; à défaut, celles du vol le moins cher s'il tombe dans le mois voulu.
+      const days = !best ? {} : x.date && x.date !== best.aller ? { aller: x.date, retour: x.oneWay ? undefined : endOfStay(x.date, x.stay, x.stay === "4-7" ? "semaine" : "") || undefined } : x.month && !best.aller.startsWith(x.month) ? {} : { aller: best.aller, retour: best.retour };
+      shown.current = best ? { code: best.destination, ville: best.ville, ...days } : single ? { code: single, ville: (toName || destText).replace(/\s*\([A-Z]{3}\)$/, ""), aller: x.date || data.weekends?.[0]?.aller, retour: x.date ? undefined : data.weekends?.[0]?.retour } : null;
       setInfo(data.info || "");
       setWeekends(data.weekends || []);
       if (!data.offres) setNote(data.error?.startsWith("Aucun tarif") ? "Je n'ai pas de prix récent pour cette recherche." + (data.weekends?.length ? " Regarde les prix en direct ci-dessous." : " Essaie un autre mois ou assouplis les filtres.") : data.error || "Recherche impossible.");

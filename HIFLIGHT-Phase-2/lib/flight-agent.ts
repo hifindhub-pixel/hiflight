@@ -65,6 +65,7 @@ async function cityNames(codes: string[]) {
   return names;
 }
 
+const from = (name: string) => (/^[AEIOUYÉÈÊÎÔÂH]/i.test(name) && !/^(?:Ha|Ho|Hu)/i.test(name) ? `d'${name}` : `de ${name}`);
 const monthName = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "long" });
 const dayName = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
@@ -216,7 +217,7 @@ async function searchFrom(input: Search, source: string, budget: Budget = { left
       const aller = start > today ? start : today;
       const retour = input.one_way ? undefined : new Date(Date.parse(aller) + nights * dayMs).toISOString().slice(0, 10);
       const labels = await cityNames(list);
-      for (const d of list) weekends.push({ aller, retour: retour || "", ville: (placeIndex?.byCode.get(d) && displayName(d, placeIndex.byCode.get(d)!.name)) || labels.get(d) || d, lien: bookingLink(origin, { destination: d, price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source, pax) });
+      for (const d of list) weekends.push({ aller, retour: retour || "", ville: (placeIndex?.byCode.get(d) && displayName(d, placeIndex.byCode.get(d)!.name)) || displayName(d, labels.get(d) || d), lien: bookingLink(origin, { destination: d, price: 0, departure_at: aller, return_at: retour }, maxStops === 0, source, pax) });
     }
   }
   const live = weekends.length ? { weekends, titre } : {};
@@ -295,7 +296,7 @@ export async function searchFlights(input: Search, source: string): Promise<Awai
   if (i < 0) return own;
   const r = found[i] as { offres: unknown[]; info?: string };
   const live = own as { weekends?: unknown[]; titre?: string };
-  return { ...r, ...(live.weekends ? { weekends: live.weekends, titre: `Depuis ${displayName(origin, at.name)}, prix en direct` } : {}), depart: { code: tries[i].code, name: tries[i].name }, info: `Pas de prix ${missed ? "à ces dates" : "récent"} au départ de ${displayName(origin, at.name)} : voici les vols depuis ${tries[i].name}.${r.info ? ` ${r.info}` : ""}` } as unknown as typeof own & { depart: { code: string; name: string } };
+  return { ...r, ...(live.weekends ? { weekends: live.weekends, titre: `Depuis ${displayName(origin, at.name)}, prix en direct` } : {}), depart: { code: tries[i].code, name: tries[i].name }, info: `Pas de prix ${missed ? "à ces dates" : "récent"} au départ ${from(displayName(origin, at.name))} : voici les vols depuis ${tries[i].name}.${r.info ? ` ${r.info}` : ""}` } as unknown as typeof own & { depart: { code: string; name: string } };
 }
 
 // Frein simple par visiteur (mémoire locale) ; à doubler d'une règle Cloudflare.
