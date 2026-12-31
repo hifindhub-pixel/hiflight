@@ -1258,56 +1258,57 @@ export const blogPosts: BlogPost[] = [
     "slug": "vol-marrakech-depuis-la-province",
     "category": "Destinations",
     "metaTitle": "Vol pour Marrakech depuis la province",
-    "title": "Marrakech sans passer par Paris : qui vole depuis chez vous",
-    "description": "Marrakech depuis Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille ou Bâle-Mulhouse : compagnies, durées et conseils pour comparer.",
+    "title": "Marrakech sans passer par Paris : comment trouver un vol direct",
+    "description": "Cherchez un vol sans escale vers Marrakech-Ménara (RAK) depuis un aéroport de province. Comparez les départs et vérifiez l’aller comme le retour à vos dates.",
     "heroImage": "https://images.unsplash.com/photo-1570135460237-510ca82c6781?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-03",
+    "updated": "2026-12-31",
     "readingMinutes": 4,
-    "intro": "Marrakech n’est pas réservée aux Parisiens. De Bordeaux à Lille, de nombreuses villes de province ont des vols, et partir de chez soi évite un train, parfois une nuit d’hôtel, et toujours du stress.",
+    "intro": "Pour chercher un vol direct vers Marrakech sans passer par Paris, sélectionnez Marrakech-Ménara (RAK), pas « Maroc ». Commencez par l’aéroport le plus proche de chez vous et vérifiez qu’il existe une option sans escale dans les deux sens à vos dates.",
     "sections": [
       {
         "heading": "Qui vole depuis où",
         "paragraphs": [
-          "Le tableau ci-dessous reprend les compagnies relevées au départ des principales villes, d’après des relevés publics d’offres. L’offre varie selon la saison, donc vérifiez toujours les jours de desserte."
+          "Le tableau donne un exemple de compagnie qui affiche une liaison sans escale vers Marrakech-Ménara (RAK) pour chaque départ, d’après les sites des aéroports ou des compagnies consultés le 31 décembre 2026. Ce n’est ni une liste complète ni une garantie pour vos dates. Une compagnie qui dessert une autre ville au Maroc depuis votre aéroport ne vole pas forcément vers Marrakech.",
+          "Indiquez vos dates d’aller et de retour, puis activez le filtre « Sans escale » ou « Vols directs » s’il est proposé. Ouvrez le détail du billet : l’aller doit arriver à RAK sans escale et le retour doit repartir de RAK sans escale."
         ],
         "table": {
           "headers": [
             "Départ",
-            "Compagnies relevées vers le Maroc"
+            "Exemple de compagnie vers Marrakech (RAK)"
           ],
           "rows": [
             [
               "Lyon",
-              "Air Arabia Maroc, easyJet, Transavia, Royal Air Maroc, Volotea"
+              "Transavia"
             ],
             [
               "Marseille",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, Transavia"
+              "Ryanair"
             ],
             [
               "Toulouse",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, easyJet"
+              "Ryanair"
             ],
             [
               "Bordeaux",
-              "Air Arabia Maroc, easyJet, Royal Air Maroc, Volotea"
+              "easyJet"
             ],
             [
               "Nantes",
-              "easyJet, Ryanair, Royal Air Maroc, Transavia, Volotea"
+              "Volotea"
             ],
             [
               "Nice",
-              "easyJet, Royal Air Maroc"
+              "easyJet"
             ],
             [
               "Lille",
-              "TUI fly, Ryanair, Transavia, easyJet, Royal Air Maroc, Volotea"
+              "easyJet"
             ],
             [
               "Bâle-Mulhouse",
-              "Air Arabia Maroc, easyJet"
+              "easyJet"
             ]
           ]
         }
@@ -1321,7 +1322,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les prix du moment, ville par ville",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Ces relevés HiFlight donnent des prix aller-retour indicatifs sur les dates de départ disponibles dans l’échantillon. Le prix le plus bas n’est pas nécessairement celui d’un vol sans escale, et la part de vols directs parmi les offres relevées ne dit pas si un direct est disponible à vos dates."
         ],
         "routeTable": [
           "lyon-marrakech",
@@ -1337,28 +1338,28 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Quand partir",
         "paragraphs": [
-          "Le printemps et l’automne sont les saisons les plus agréables. L’été est très chaud, avec des prix souvent plus bas. Les vacances scolaires font monter les tarifs."
+          "Le programme peut changer selon la saison et le jour de la semaine. Si vos dates sont flexibles, testez la veille ou le lendemain pour l’aller et pour le retour. Si vos dates sont fixes, comparez un autre aéroport accessible et vérifiez le programme de la compagnie pour le mois qui vous intéresse."
         ]
       },
       {
         "heading": "Avant de réserver",
         "paragraphs": [
-          "Certaines liaisons ne sont pas quotidiennes : vérifiez les jours de vol. Regardez aussi les bagages inclus, et les formalités d’entrée selon votre nationalité."
+          "Avant de payer, vérifiez l’aéroport exact dans les deux sens, les horaires et les bagages inclus. Consultez aussi les formalités d’entrée qui s’appliquent à votre passeport."
         ]
       }
     ],
     "faq": [
       {
-        "question": "Quelles villes de province ont des vols vers Marrakech ?",
-        "answer": "Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille et Bâle-Mulhouse, entre autres. L’offre varie selon la saison."
+        "question": "Comment vérifier qu’un aller-retour pour Marrakech est sans escale ?",
+        "answer": "Sélectionnez Marrakech-Ménara (RAK) et ouvrez le détail de chaque trajet. Vérifiez qu’aucun arrêt n’est indiqué à l’aller ni au retour, même si le premier résultat affiche la mention « direct »."
       },
       {
-        "question": "Combien de temps dure le vol ?",
-        "answer": "Environ 2 h 30 à 3 h 20 selon la ville de départ."
+        "question": "Que faire si aucun direct n’apparaît à mes dates ?",
+        "answer": "Vérifiez le programme de la compagnie pour le mois recherché. Si vous pouvez bouger vos dates, testez les jours voisins. Sinon, essayez un autre aéroport de départ en tenant compte du temps et du coût pour vous y rendre."
       },
       {
         "question": "Est-ce moins cher de partir de Paris ?",
-        "answer": "Pas toujours. Comparez le prix total, transport jusqu’à l’aéroport compris, avec un vol direct depuis votre région."
+        "answer": "Pas toujours. Comparez le total porte à porte au même niveau de bagages : billet, accès à l’aéroport et éventuelle nuit d’hôtel."
       }
     ],
     "relatedRoutes": [
@@ -1370,6 +1371,10 @@ export const blogPosts: BlogPost[] = [
       "nantes-marrakech",
       "lille-marrakech",
       "bale-mulhouse-marrakech"
+    ],
+    "hideRelatedRouteEstimates": true,
+    "relatedPosts": [
+      "compagnies-low-cost-frais-caches"
     ]
   },
   {
