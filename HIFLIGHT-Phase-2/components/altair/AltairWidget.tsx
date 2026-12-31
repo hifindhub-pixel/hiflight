@@ -53,6 +53,14 @@ async function findPlace(query: string, cityOnly = false): Promise<Found> {
 }
 
 const EMPTY: Filters = { origin: "", destination: "", anywhere: true, month: "", stops: "", maxPrice: "", stay: "", weekend: false };
+const HELP: Record<string, string> = {
+  booking: "Ta réservation se gère chez le partenaire où tu as payé : tout est dans son e-mail de confirmation (billet, modification, annulation). Pour une question sur HiFlight, écris à contact@hiflight.fr.",
+  transport: "Je m'occupe des vols, des hôtels, des voitures et de l'eSIM, pas des trains, bus ou bateaux. Tu veux que je regarde un vol ?",
+  visa: "Les formalités dépendent de ta nationalité et du pays : vérifie auprès du consulat ou de l'ambassade avant de réserver. Moi, je peux te trouver le vol : d'où pars-tu ?",
+  weather: "Je ne donne pas la météo, mais je peux comparer les prix : donne-moi un mois et ta ville de départ.",
+  luggage: "Le bagage inclus dépend de la compagnie et du tarif : il est indiqué au moment de réserver. Dis-moi ton trajet et je cherche le vol.",
+  about: "Je suis Altaïr, l'assistant de HiFlight. Dis-moi par exemple « Lyon Rome en mai », « un hôtel à Marrakech du 10 au 17 mars » ou « n'importe où depuis Lille pour moins de 100 € ».",
+};
 const SORTS = [["best", "Meilleur"], ["price", "Moins cher"], ["fast", "Plus rapide"]] as const;
 type Sort = (typeof SORTS)[number][0];
 const score = (o: Offer) => o.prix_eur + (o.duree_h ?? 12) * 8 + o.escales * 20;
@@ -269,6 +277,10 @@ export default function AltairWidget() {
     const chatting = !!f.origin || !!need.current || !!last.current;
     if (text.length < (chatting ? 2 : 3)) return setNote("Écris-moi où tu veux partir, par exemple : « un week-end pas cher depuis Montpellier en mars ».");
     const mine = ++turn.current;
+    // « Merci », « et les bagages ? » : on répond sans effacer les vols déjà trouvés.
+    const before = { offers, weekends, info, cards, searched, titre, heard };
+    const answer = (message: string) => { setBusy(false); setPhrase(""); setOffers(before.offers); setWeekends(before.weekends); setInfo(before.info); setCards(before.cards); setSearched(before.searched); setHeard(""); setNote(message); };
+    if (chatting && /^(?:ok|okay|oui|ouais|non|d'accord|dac|super|top|cool|parfait|g[ée]nial|nickel|bien|👍|🙏|❤️)[\s!.]*$/iu.test(text)) { setSaid(text); return answer(need.current === "origin" ? "Dis-moi juste de quelle ville tu pars." : need.current ? "Dis-moi juste la ville." : "Parfait ! Une autre date, un hôtel, une voiture ? Dis-moi."); }
     setBusy(true); setNote(""); setInfo(""); setOffers([]); setWeekends([]); setSearched(false); setSaid(text); setHeard(""); setCards(null);
     let u: Understood | null = null;
     try {
@@ -276,12 +288,15 @@ export default function AltairWidget() {
       if (mine !== turn.current) return;
       if (response.ok) u = (await response.json()) as Understood;
       else if (response.status === 422) {
-        const kind = ((await response.json().catch(() => ({}))) as { error?: string }).error;
+        const { error: kind, topic } = (await response.json().catch(() => ({}))) as { error?: string; topic?: string };
+        if (kind === "help" && topic && HELP[topic]) return answer(HELP[topic]);
+        if (kind === "smalltalk" && chatting) return answer(/merci|top|super|parfait|genial|cool/i.test(text) ? "Avec plaisir ! Une autre date, un hôtel, une voiture ? Dis-moi." : "Je suis là ! Dis-moi ce que tu veux changer : la date, la ville, les escales…");
         setBusy(false);
         return setNote(kind === "smalltalk"
           ? "Salut ! Dis-moi d'où tu pars et où tu veux aller, par exemple : « Montpellier vers Oran le 27 décembre »."
           : "Je n'ai reconnu aucune ville dans ta phrase. Essaie par exemple : « Paris Alger en mars » ou « Lyon vers Rome direct ».");
       }
+      else if (response.status === 400) { setBusy(false); return setNote("Écris-moi où tu veux partir, par exemple : « Lyon Rome en mai »."); }
       else if (response.status === 429) { setBusy(false); return setNote("Je reprends mon souffle, réessaie dans une minute."); }
     } catch { /* message ci-dessous */ }
     if (mine !== turn.current) return;
@@ -342,6 +357,7 @@ export default function AltairWidget() {
     if (wantsPlace && !cities.length && !countries.length) return stop(`Je ne connais pas « ${u.destination} ». Donne-moi une autre ville, un pays ou une région.`, "destination");
     if (!next.origin) return stop(u.origin ? `Je ne trouve pas « ${u.origin} ». De quelle ville pars-tu ?` : "C'est noté ! De quelle ville pars-tu ?", "origin");
     if (next.destination && next.destination === next.origin) return stop("Ton départ et ta destination sont la même ville. Où veux-tu aller ?", "destination");
+    if (!next.anywhere && !next.destination && !next.country) return stop("C'est noté ! Où veux-tu aller ? Une ville, un pays, ou « n'importe où ».", "destination");
     await run(next, fromName, toName);
     if (mine + 1 !== turn.current) return;
     const missed = destParts.filter((_, i) => toFounds[i]?.kind === "none");

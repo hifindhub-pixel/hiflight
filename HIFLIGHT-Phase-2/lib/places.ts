@@ -26,7 +26,7 @@ const ALIASES: Record<string, string> = {
   // Îles et régions touristiques citées comme une ville, et homonymes étrangers à écarter (Montpelier aux États-Unis…)
   "bali": "city:DPS", "ile de bali": "city:DPS", "montpelier": "city:MPL", "marseilles": "city:MRS", "lyons": "city:LYS",
   "zanzibar": "city:ZNZ", "seychelles": "city:SEZ", "maurice": "city:MRU", "ile maurice": "city:MRU", "sicile": "city:PMO", "sardaigne": "city:CAG",
-  "crete": "city:HER", "baleares": "city:PMI", "canaries": "city:TCI", "iles canaries": "city:TCI",
+  "crete": "city:HER", "ile grecque": "pays:GR", "iles grecques": "pays:GR", "les iles grecques": "pays:GR", "baleares": "city:PMI", "canaries": "city:TCI", "iles canaries": "city:TCI",
   "tenerif": "city:TCI", "gran canaria": "city:LPA", "grande canarie": "city:LPA", "madere": "city:FNC", "cap": "city:CPT", "le cap": "city:CPT", "cape town": "city:CPT", "kuala lumpur": "city:KUL", "acores": "city:PDL",
   "sharm el sheikh": "city:SSH", "charm el cheikh": "city:SSH", "santorin": "city:JTR", "santorini": "city:JTR",
   "mykonos": "city:JMK", "corfou": "city:CFU", "rhodes": "city:RHO", "zante": "city:ZTH", "zakynthos": "city:ZTH", "phuket": "city:HKT", "maldives": "city:MLE",
@@ -46,7 +46,7 @@ const ALIASES: Record<string, string> = {
   "istanbul": "city:IST", "ankara": "city:ANK", "izmir": "city:IZM", "smyrne": "city:IZM", "antalya": "city:AYT", "jeddah": "city:JED", "djeddah": "city:JED", "riyad": "city:RUH", "riyadh": "city:RUH", "doha": "city:DOH",
   "tel aviv": "city:TLV", "jerusalem": "city:JRS", "beyrouth": "city:BEY", "beirut": "city:BEY", "amman": "city:AMM", "bagdad": "city:BGW", "baghdad": "city:BGW", "teheran": "city:THR", "tehran": "city:THR",
   "bangkok": "city:BKK", "singapour": "city:SIN", "singapore": "city:SIN", "tokyo": "city:TYO", "osaka": "city:OSA", "seoul": "city:SEL", "shanghai": "city:SHA", "hong kong": "city:HKG", "hongkong": "city:HKG", "katmandou": "city:KTM", "kathmandu": "city:KTM",
-  "reunion": "city:RUN", "la reunion": "city:RUN", "guadeloupe": "city:PTP", "martinique": "city:FDF", "guyane": "city:CAY", "tahiti": "city:PPT", "polynesie": "city:PPT", "nouvelle caledonie": "city:NOU", "mayotte": "city:DZA", "corse": "city:AJA", "jfk": "city:NYC", "cdg": "city:PAR", "orly": "city:PAR", "beauvais": "city:PAR",
+  "reunion": "city:RUN", "la reunion": "city:RUN", "guadeloupe": "city:PTP", "martinique": "city:FDF", "guyane": "city:CAY", "tahiti": "city:PPT", "polynesie": "city:PPT", "nouvelle caledonie": "city:NOU", "mayotte": "city:DZA", "corse": "city:AJA", "jfk": "city:NYC", "cdg": "city:PAR", "paname": "city:PAR", "panam": "city:PAR", "orly": "city:PAR", "beauvais": "city:PAR",
   // Régions et États cités comme une destination : leur aéroport principal.
   "ecosse": "city:EDI", "scotland": "city:EDI", "pays de galles": "city:CWL", "irlande du nord": "city:BFS", "hawai": "city:HNL", "hawaii": "city:HNL", "floride": "city:MIA", "florida": "city:MIA", "californie": "city:LAX", "california": "city:LAX", "texas": "city:DFW",
   "alaska": "city:ANC", "toscane": "city:FLR", "pouilles": "city:BRI", "andalousie": "city:AGP", "catalogne": "city:BCN", "algarve": "city:FAO", "baviere": "city:MUC", "laponie": "city:RVN", "cappadoce": "city:ASR", "patagonie": "city:FTE",
@@ -260,6 +260,19 @@ async function lookUp(query: string, opts: { strictCity?: boolean; exact?: boole
     const up = key.toUpperCase();
     const coded = idx.byCode.get(up) || idx.byCode.get(idx.airportCity.get(up) || "");
     if (coded?.flightable) return { kind: "city", city: coded };
+  }
+  // Ville de départ mal écrite (« Pais », « Lon », « Marseile ») : nos clients partent d'abord d'une ville française.
+  if (opts.strictCity && bare.length >= 3) {
+    let home: { d: number; city: CityEntry } | null = null;
+    const far = Math.max(1, tolerance(bare.length));
+    for (const c of idx.cities) {
+      if (c.countryCode !== "FR" || !c.flightable || !curated.has(c.code)) continue;
+      for (const k of c.keys) {
+        const d = distance(bare, k, far);
+        if (d <= far && k[0] === bare[0] && k.length > 3 && (!home || d < home.d || (d === home.d && rank(c) < rank(home.city)))) home = { d, city: c };
+      }
+    }
+    if (home) return { kind: "city", city: home.city };
   }
   // 2. Début de nom : « marrak » → Marrakech, « new yo » → New York
   if (bare.length >= 3) {

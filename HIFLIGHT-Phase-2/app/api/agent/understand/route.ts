@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { allowed } from "@/lib/flight-agent";
-import { extractWhen, parseSearch, readPassengers, type ParsedSearch } from "@/lib/parse-search";
+import { extractWhen, parseSearch, readPassengers, todayInFrance, type ParsedSearch } from "@/lib/parse-search";
 import { citiesOfCountry, countryName, displayName, matchPlace, norm, protectNames } from "@/lib/places";
 import { endOfStay, readServices, type Service, type Trip } from "@/lib/altair-services";
 import { MAIN_CITIES } from "@/lib/regions";
@@ -44,7 +44,7 @@ async function looseDestination(leftover: string): Promise<string> {
 const ORIGIN_MARK = /(?:^|\s)(?:depuis|depart|partant|partance|from|desde|partir de|pars de|part de|partons de|decollage|decoller|decolle|habite|suis a|suis sur)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
 const DEST_MARK = /(?:^|\s)(?:vers|pour|destination|direction|to|aller|visiter|voir|en|aux|arrivee)(?:\s(?:de|d|du|des|la|le|les|l|a|au|en))*$/;
 /** Repère tous les lieux cités dans la phrase et devine lequel est le départ. Filet de sécurité quand la lecture mot à mot est douteuse. */
-type Hit = { name: string; at: number; city: boolean; fr: boolean; mark: "o" | "w" | "d" | "p" | "" };
+type Hit = { raw: string; name: string; at: number; city: boolean; fr: boolean; mark: "o" | "w" | "d" | "p" | "" };
 async function findHits(phrase: string): Promise<Hit[]> {
   const words = norm(phrase).replace(/[^\p{L}\d' ]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 40);
   const hits: Hit[] = [];
@@ -52,18 +52,33 @@ async function findHits(phrase: string): Promise<Hit[]> {
     for (let len = Math.min(8, words.length - i); len >= 1; len--) {
       const gram = words.slice(i, i + len).join(" ");
       if (/\d/.test(gram) || (len === 1 && (gram.length < 3 || NOT_A_PLACE.has(gram) || FILLER.has(gram))) || /^(?:la|le|les|l'|de|du|des|en|au|aux|a|et|ou|un|une)\s/.test(gram) && len > 1 && !(await matchPlace(gram, { exact: true, whole: true }))) continue;
-      const m = await matchPlace(gram, { exact: true });
+      // « au Havre », « du Mans », « aux Arcs » : le nom porte son article.
+      const art = i && /^(?:au|du)$/.test(words[i - 1]) ? "le " : i && words[i - 1] === "aux" ? "les " : "";
+      let name = gram;
+      let m = await matchPlace(gram, { exact: true });
+      if (!m && art && (m = await matchPlace(art + gram, { exact: true, whole: true }))) name = art + gram;
       if (!m) continue;
       const before = words.slice(Math.max(0, i - 4), i).join(" ");
       // « de » seul est un indice faible (« Londres de Marseille »), et « envie de Tokyo » n'en est pas un.
       const bare = /(?:^|\s)de$/.test(before) && !/(?:destination|envie|idee|ile|iles|cote|reve|prix|tarif|direction) de$/.test(before);
-      hits.push({ name: gram, at: i, city: m.kind === "city", fr: m.kind === "city" && m.city.countryCode === "FR", mark: ORIGIN_MARK.test(before) ? "o" : bare ? "w" : /(?:^|\s)pour(?: (?:la|le|les|l))?$/.test(before) && !hits.length ? "p" : DEST_MARK.test(before) ? "d" : "" });
+      hits.push({ raw: gram, name, at: i, city: m.kind === "city", fr: m.kind === "city" && m.city.countryCode === "FR", mark: ORIGIN_MARK.test(before) ? "o" : bare ? "w" : /(?:^|\s)pour(?: (?:la|le|les|l))?$/.test(before) && !hits.length ? "p" : DEST_MARK.test(before) || /^(?:et|ou|sinon|plutot|finalement|alors) (?:a|au|aux)$/.test(before) ? "d" : "" });
       i += len - 1;
       break;
     }
+    // « d'Ajaccio » : la ville est collée à son « d' ».
+    if (/^d'\p{L}{3}/u.test(words[i] || "") && !hits.some((h) => h.at <= i && i < h.at + h.name.split(" ").length)) { words.splice(i, 1, "de", words[i].slice(2)); }
   }
   return hits;
 }
+/** Le lieu tel qu'il est écrit dans la phrase (« Saint-Tropez »), et la phrase sans les lieux mais avec ses « / » et traits d'union (dates). */
+const inPhrase = (raw: string) => new RegExp(`(?<![\\p{L}\\d])${raw.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/^st(e?)$/, "(?:saint|st)$1\\.?")).join("[\\s'’.,-]+")}(?![\\p{L}\\d])`, "iu");
+const bareText = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`´]/g, "'");
+function written(phrase: string, h: Hit) {
+  const text = phrase.normalize("NFC"), at = bareText(text).length === text.length ? bareText(text).match(inPhrase(h.raw)) : null;
+  return at ? (h.name !== h.raw ? `${h.name.slice(0, h.name.length - h.raw.length)}` : "") + text.slice(at.index!, at.index! + at[0].length) : h.name;
+}
+const withoutPlaces = (phrase: string, hits: Hit[]) => ` ${hits.reduce((s, h) => s.replace(inPhrase(h.raw), " "), bareText(phrase)).toLowerCase().replace(/[?!]/g, " ").replace(/\s+/g, " ").trim()} `;
+
 async function scanPlaces(phrase: string): Promise<{ origin: string; destinations: string[] } | null> {
   const hits = await findHits(phrase);
   if (hits.length < 2) return null;
@@ -73,24 +88,34 @@ async function scanPlaces(phrase: string): Promise<{ origin: string; destination
   return { origin: from.name, destinations };
 }
 
+/** Questions qui ne sont pas une recherche : on répond juste, sans lancer de vol au hasard. */
+function helpTopic(text: string, places: number): string {
+  const t = ` ${norm(text).replace(/[?!,;:]/g, " ").replace(/\s+/g, " ").trim()} `;
+  if (/ (?:annuler|annulation|modifier|rembours\p{L}*|reclamation|confirmation|enregistrement|check in) /u.test(t) || / (?:ma|mes) reservations? | (?:mon|mes) billets? | (?:mon|ma) (?:vol|valise) (?:est|a ete|a|n'est) /.test(t)) return "booking";
+  if (/ (?:train|trains|tgv|ouigo|bus|autocar|flixbus|croisieres?|ferry|bateau|covoiturage|blablacar) /.test(t)) return "transport";
+  if (places < 2 && / (?:visas?|passeports?|formalites?|carte d'identite|vaccins?) /.test(t)) return "visa";
+  if (places < 2 && / (?:meteo|quel temps|temps fait|temperatures?|meilleure? (?:moment|periode|saison)|quand partir|decalage horaire) /.test(t)) return "weather";
+  if ((!places || (places < 2 && / (?:prendre|droit|inclus|combien|gratuit|payant|autorises?|taille|poids) /.test(t))) && / (?:bagages?|valises?|kilos|liquides?) /.test(t) && !/ (?:depuis|vers|partance|depart|partant) /.test(t)) return "luggage";
+  if (/^ (?:aide|help|aide moi|au secours|que sais tu faire|tu sais faire quoi|tu fais quoi|comment ca marche|comment tu marches|qui es tu|t'es qui|tu es qui|comment tu t'appelles|c'est quoi ton nom|tu es un robot|es tu un robot|t'es un robot) $/.test(t)) return "about";
+  return "";
+}
+
 type Context = { need?: "origin" | "destination" | "service" | ""; destFR?: boolean; services?: Service[]; last?: "service" | "" };
 
 /** « Un hôtel à Rome du 10 au 17 mars », « et une voiture ? » : lieu et dates pour les pages HiFlight. null si la phrase demande (aussi) un vol. */
-async function serviceAsk(rest: string, services: Service[], first: boolean) {
-  const phrase = await protectNames(rest);
+async function serviceAsk(rest: string, services: Service[], first: boolean, original: string) {
+  const phrase = await protectNames(rest.replace(/(^|\s)(?:svp|stp|merci(?: beaucoup| d'avance)?|please|s'il (?:te|vous) pla[iî]t|bonjour|bonsoir|salut|hello|coucou)(?=[\s,.!?]|$)/giu, "$1"));
   const t = norm(phrase);
   const hits = await findHits(phrase);
   if (/(?:^|\s)(?:vols?|avions?|billets?|aller retour|aller simple)(?=\s|$)/.test(t)) return null;
   if (hits.length > 1 && (hits.some((h) => h.mark === "o") || (!hits[0].mark && !first))) return null;
-  const words = hits.reduce((s, h) => s.replace(` ${h.name} `, " "), ` ${t} `);
-  // Les traits d'union et les « / » utiles aux dates ont disparu de la version à plat : on relit la phrase d'origine si aucun lieu n'est cité.
-  const p = parseSearch(`depuis paris vers rome ${hits.length ? words.replace(/week end/g, "week-end") : phrase.toLowerCase()}`);
+  const p = parseSearch(`depuis paris vers rome ${withoutPlaces(phrase, hits)}`);
   const aller = p?.date || "";
-  const when = { ...(aller ? { aller, retour: endOfStay(aller, p?.stay || "", rest) } : {}), pax: readPassengers(rest) };
+  const when = { ...(aller ? { aller, retour: endOfStay(aller, p?.stay || "", rest) } : {}), pax: readPassengers(services.includes("car") ? rest.replace(/\d+ places?/gi, " ") : rest) };
   const cap = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
   const trips: Trip[] = [];
   let country = "";
-  const add = async (name: string, exact: boolean) => {
+  const add = async (name: string, exact: boolean, shown = name) => {
     const m = await matchPlace(name, { exact });
     if (!m) return false;
     if (m.kind === "country") {
@@ -101,18 +126,26 @@ async function serviceAsk(rest: string, services: Service[], first: boolean) {
     }
     // « Cannes » ou « Bali » mènent à un aéroport voisin pour un vol ; pour dormir, c'est bien Cannes ou Bali qu'il faut garder.
     const c = m.city, key = norm(name), own = key.length < 4 || !exact || [c.name, c.en, displayName(c.code, c.name), ...c.keys].some((k) => norm(k) === key || norm(k) === key.replace(/^(?:la|le|les|l'|a|au|aux|en) ?/, ""));
-    trips.push({ ville: own ? displayName(c.code, c.name) : cap(name), pays: await countryName(c.countryCode), paysCode: c.countryCode });
+    trips.push({ ville: own ? displayName(c.code, c.name) : cap(shown.toLowerCase()), pays: await countryName(c.countryCode), paysCode: c.countryCode });
     return true;
   };
   const wanted = hits.filter((h) => h.mark !== "o");
-  for (const h of (wanted.length ? wanted : hits).slice(0, 3)) await add(h.name, true);
+  for (const h of (wanted.length ? wanted : hits).slice(0, 3)) await add(h.name, true, written(original, h));
   if (!trips.length && !country) {
     // Lieu absent des listes d'aéroports (« Gérardmer ») ou mal écrit.
     const extra: { leftover?: string } = {};
-    const q = parseSearch(`depuis paris ${/^(?:a|au|aux|en|vers|sur|pour|dans|le|du|pres|proche)\s/.test(t) || /\s(?:a|au|aux|en|vers) \p{L}{3}/u.test(t) && !/\s(?:en|au) (?:janv|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec|mois|print|aut|ete)/.test(t) ? "" : "vers "}${phrase}`, undefined, extra);
-    const typed = (q?.destination || extra.leftover || "").split(",")[0].trim();
-    const real = typed.split(/\s+/).every((w) => /^[\p{L}'-]+$/u.test(w)) && typed.length > 2 && typed.length < 40 && !typed.toLowerCase().split(/[\s-]+/).every((w) => NOT_A_PLACE.has(norm(w)) || FILLER.has(norm(w)));
-    if (real && !(typed.length >= 5 && await add(typed, false))) trips.push({ ville: cap(typed) });
+    const q = parseSearch(`depuis paris ${/^(?:a|au|aux|en|vers|sur|pour|dans|le|du|pres|proche)\s/.test(t) || /\s(?:a(?! partir)|au|aux|en|vers) \p{L}{3}/u.test(t) && !/\s(?:en|au) (?:janv|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec|mois|print|aut|ete|couple|famille|amoureux|solo|hiver|promo|partir)/.test(t) ? "" : "vers "}${phrase}`, undefined, extra);
+    const w = (q?.destination || extra.leftover || "").split(",")[0].trim().split(/\s+/).filter(Boolean);
+    const empty = (x: string) => /^(?:quels?|quelles?|loue|louer|reserve|reserver|achete|acheter|on|je|tu|il|me|te|mon|ma|couple|solo|etoiles?|piscine|spa|luxe|centre|proche|plage|bord|combien|coute|faut|ou|et|a|de|d|la|le|les|un|une)$/.test(norm(x)) || NOT_A_PLACE.has(norm(x)) || FILLER.has(norm(x));
+    if (w.length > 1 && norm(w[0]) === "tour") w.splice(0, 2, `${w[0]} ${w[1]}`);
+    while (w.length && (empty(w[0]) && !(w.length > 1 && /^l[ae]s?$/.test(norm(w[0])) && !empty(w[1])))) w.shift();
+    while (w.length && empty(w[w.length - 1])) w.pop();
+    const typed = w.join(" ");
+    const real = typed.split(/\s+/).every((x) => /^[\p{L}'-]+$/u.test(x)) && typed.length > 2 && typed.length < 40 && !typed.toLowerCase().split(/[\s-]+/).every((w) => NOT_A_PLACE.has(norm(w)) || FILLER.has(norm(w)));
+    if (real && !(typed.length >= 5 && await add(typed, false))) { // Écriture du client gardée telle quelle (accents, « la tour Eiffel », « le lac d'Annecy »).
+      const spot = original.match(/(?<!\p{L})(?:tour|mont|plage|place|quartier|gare|parc|ch[âa]teau|lac|stade|rue|avenue|vieux|cap|baie|vall[ée]e|gorges)[\s-](?:de la |de l'|du |des |de |d')?\p{L}[\p{L}'-]+/iu);
+      const text = original.normalize("NFC"), at = bareText(text).length === text.length ? bareText(text).match(inPhrase(norm(typed))) : null;
+      trips.push({ ville: cap((spot && norm(spot[0]).includes(norm(typed)) ? spot[0] : at ? text.slice(at.index!, at.index! + at[0].length) : typed).toLowerCase()) }); }
   }
   return { services, service_only: true, trips: trips.map((x) => ({ ...x, ...when })), when, ...(country ? { country } : {}) };
 }
@@ -123,22 +156,24 @@ async function followUp(text: string, ctx: Context) {
   const count = t.trim().split(" ").length;
   if (count > 14) return null;
   const hits = await findHits(phrase);
-  if (hits.length > 1) return null;
+  // « plutôt Madrid ou Lisbonne » : plusieurs destinations d'un coup.
+  const either = hits.length > 1 && new RegExp(` ${hits.map((h) => h.raw).join(" (?:ou|et|,)(?: (?:a|au|aux|en|vers|la|le|les|l'))? ")} `).test(t) && !hits.some((h) => h.mark === "o" || h.mark === "w") && (!hits[0].fr || /^ (?:et|ou|sinon|plutot|finalement) /.test(t));
+  if (hits.length > 1 && !either) return null;
   const marker = /^ (?:et|ou|sinon|plutot|finalement|en fait|non|alors|ok|mais|pareil|meme|idem|la meme|si|oui|d'accord) /.test(t);
   const widen = /(?:moins cher|trop cher|peu importe (?:la date|les dates|quand)|n'importe quand|toutes les dates|dates? flexibles?)/.test(t);
   const anywhere = !hits.length && !widen && /(?:n'importe ou|partout|ailleurs|autre destination|peu importe la destination)/.test(t);
   const shift = /(?:mois|semaine) (?:d'apres|suivante?|apres)|plus tard/.test(t) ? 1 : /mois d'avant|plus tot|mois precedent/.test(t) ? -1 : 0;
   const reset = { stops: /(?:avec (?:une |des )?escales?|escales? ok|peu importe les escales)/.test(t) };
   const pax = readPassengers(text);
-  // La mise à plat a retiré les traits d'union et les « / » utiles aux dates : on les garde quand aucun lieu n'est cité.
-  const words = hits[0] ? t.replace(` ${hits[0].name} `, " ").replace(/week end/g, "week-end").replace(/apres demain/g, "apres-demain") : ` ${phrase.toLowerCase()}`;
+  const words = withoutPlaces(phrase, hits);
   const p = parseSearch(`depuis paris vers rome ${words.replace(/^ (?:et|ou|sinon|plutot|mais|alors) /, " ")}`);
   const base = { month: p?.month || "", date: p?.date || "", stops: p?.stops ?? null, max_price: p?.max_price ?? null, stay: p?.stay || "", weekend: !!p?.weekend, ...(p?.one_way ? { one_way: true } : {}) };
   const changed = !!(base.month || base.stops !== null || base.max_price || base.stay || base.weekend || p?.one_way || pax || widen || anywhere || shift || reset.stops);
   const cap = (v: string) => v.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase());
   const common = { follow: true, ...base, ...(widen ? { widen } : {}), ...(shift ? { shift } : {}), ...(reset.stops ? { any_stops: true } : {}) };
-  if (!hits.length) return changed && !ctx.need ? { ...common, origin: "", destination: "", anywhere } : null;
+  if (!hits.length) return changed ? { ...common, origin: "", destination: "", anywhere } : null;
   const h = hits[0];
+  if (either) return { ...common, origin: "", destination: hits.map((x) => cap(x.name)).join(", "), anywhere: false, ...(marker || ctx.need ? {} : { fresh: true }) };
   const isOrigin = ctx.need === "origin" ? h.city : ctx.need === "destination" ? false : h.mark === "o" || h.mark === "w" || (h.fr && h.mark !== "d" && !ctx.destFR);
   if (isOrigin) return ctx.need || marker || count <= 4 ? { ...common, origin: cap(h.name), destination: "", anywhere: false } : null;
   return { ...common, origin: "", destination: cap(h.name), anywhere: false, ...(marker || ctx.need ? {} : { fresh: true }) };
@@ -154,22 +189,41 @@ export async function POST(request: NextRequest) {
   const asked = found.services.length ? found.services : ctx.need === "service" || ctx.last === "service" ? (Array.isArray(ctx.services) ? ctx.services : []).filter((s) => ["hotel", "car", "esim", "map"].includes(s)).slice(0, 4) : [];
   if (asked.length) {
     if (!allowed(`follow:${request.headers.get("cf-connecting-ip") || "local"}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
-    const reply = await serviceAsk(found.rest, asked, found.first).catch(() => null);
+    const reply = await serviceAsk(found.rest, asked, found.first, text).catch(() => null);
     // Après un hôtel, une phrase sans lieu ni date (« merci ») n'est pas une nouvelle demande d'hôtel.
     if (reply && (found.services.length || reply.trips.length || reply.when.aller || reply.when.pax)) return NextResponse.json(reply);
   }
   const phrase = found.services.length ? found.rest : text;
-  if (body.context && text.length > 1) {
+  const cited = await protectNames(phrase).then(findHits).catch(() => [] as Hit[]);
+  // « Madrid ou Lisbonne en mai » : deux destinations, pas un trajet.
+  if (!body.context && cited.length > 1) { const two = await followUp(phrase, {}).catch(() => null); if (two) data = { ...two, fresh: true }; }
+  const topic = helpTopic(text, cited.length);
+  if (topic) return NextResponse.json({ error: "help", topic }, { status: 422 });
+  // Seulement des critères (« en mai », « plutôt direct », « un week-end pas cher ») : on les garde, il ne manque que les villes.
+  if (!body.context && !cited.length && text.length > 2) {
+    const only = norm(phrase).replace(/[?!,;:€%]/g, " ").split(/[\s'-]+/).filter(Boolean).every((w) => w.length < 3 || /\d/.test(w) || FILLER.has(w) || NOT_A_PLACE.has(w) || /^(?:apres|demain|aujourd|hui|noel|paques|ete|nouvel|fin|debut|courant|trop|partout|solo|grecque)$/.test(w));
+    if (only) data = await followUp(phrase, {}).catch(() => null);
+    // « Je veux partir », « un vol » : on demande simplement les villes.
+    if (only && !data && / (?:vols?|billets?|avion|partir|voyager?|voyages|vacances|sejour|destination) /.test(` ${norm(phrase)} `)) data = { follow: true, origin: "", destination: "", anywhere: false, month: "", date: "", stops: null, max_price: null, stay: "", weekend: false };
+  }
+  if (!data && body.context && text.length > 1) {
     if (!allowed(`follow:${request.headers.get("cf-connecting-ip") || "local"}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
     data = await followUp(phrase, body.context).catch(() => null);
   }
   if (!data) {
-    const response = await readPhrase(request, phrase);
+    const response = await readPhrase(request, phrase, cited.length);
     if (!response.ok) return response;
     data = (await response.json()) as Record<string, unknown>;
+    // « et à Rome ? », « idée pour Bali » : le mot placé avant le lieu n'est pas une ville de départ.
+    if (data.origin && cited.length === 1 && norm(String(data.origin)) !== cited[0].name && !(await matchPlace(String(data.origin), { strictCity: true, exact: true })) && (norm(String(data.origin)).split(" ").length > 2 || norm(String(data.origin)).split(" ").some((w) => FILLER.has(w) || NOT_A_PLACE.has(w)) || !(await matchPlace(String(data.origin), { strictCity: true })) || String(data.origin).length < 4)) {
+      const h = cited[0];
+      data = h.mark === "o" ? { ...data, origin: h.name, destination: "", anywhere: true } : { ...data, origin: "", destination: h.name.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), anywhere: false };
+    }
+    if (!data.anywhere && data.destination && !cited.length && String(data.destination).toLowerCase().split(/[\s,-]+/).every((w) => NOT_A_PLACE.has(norm(w)) || FILLER.has(norm(w)))) data = { ...data, destination: "", anywhere: true };
+    if (data.origin && !cited.length && norm(String(data.origin)).split(" ").every((w) => NOT_A_PLACE.has(w) || FILLER.has(w))) return NextResponse.json({ error: "unknown" }, { status: 422 });
   }
   const pax = readPassengers(text);
-  const place = async (q: string, strictCity = false) => {
+  const place = async (q: string, strictCity = false): Promise<{ kind: string; name: string; code?: string; countryCode: string; near?: string } | null> => {
     const m = q ? await matchPlace(q, { strictCity }) : null;
     // Plusieurs villes possibles pour une faute de frappe : le navigateur demandera au service qui connaît leur popularité.
     if (!m || (m.kind === "city" && (m.candidates?.length || 0) > 1)) return null;
@@ -177,14 +231,23 @@ export async function POST(request: NextRequest) {
   };
   const parts = data.anywhere ? [] : String(data.destination || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6);
   const [from, ...to] = await Promise.all([place(String(data.origin || ""), true), ...parts.map((x) => place(x))]).catch(() => [null]);
+  // Destinations en double ou égales au départ (« Lyon-Rome-Lyon », « Paris CDG vers New York JFK »).
+  if (parts.length > 1) {
+    const seen = new Set<string>(from?.code ? [from.code] : []);
+    const ok = to.map((x) => { const k = x?.code || x?.countryCode; if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true; });
+    if (ok.includes(false) && ok.includes(true)) { data = { ...data, destination: parts.filter((_, i) => ok[i]).join(", ") }; to.splice(0, to.length, ...to.filter((_, i) => ok[i])); }
+  }
+  // « Quelle est la destination la moins chère depuis Lyon » : aucun lieu d'arrivée.
+  if (parts.length && !data.follow && to.every((x) => !x) && parts.every((x) => norm(x).split(" ").every((w) => /^(?:quel|quelle|quels|quelles|qu|ou|combien|quand|comment|pourquoi)$/.test(w) || FILLER.has(w) || NOT_A_PLACE.has(w)))) { data = { ...data, destination: "", anywhere: true }; to.length = 0; }
   return NextResponse.json({ ...data, ...(pax ? { pax } : {}), ...(found.services.length ? { services: found.services } : {}), places: { from, to } });
 }
 
-async function readPhrase(request: NextRequest, text: string) {
+const FOREIGN = /[\p{Script=Arabic}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Greek}\p{Script=Hebrew}]{3}/u;
+async function readPhrase(request: NextRequest, text: string, cited: number) {
   const ip = request.headers.get("cf-connecting-ip") || "local";
   if (!allowed(`u:${ip}`, 40)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   if (text.length < 3) return NextResponse.json({ error: "Écris-moi ce que tu cherches." }, { status: 400 });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInFrance();
   // Noms composés gardés d'un bloc avant la lecture (« Rio de Janeiro », « Corée du Nord », « Trinité-et-Tobago »).
   const phrase = await protectNames(text).catch(() => text);
   // Voie rapide : les phrases courantes sont comprises sans IA (instantané, et la date précise est bien prise en compte).
@@ -225,7 +288,7 @@ async function readPhrase(request: NextRequest, text: string) {
     return NextResponse.json(quick);
   }
   // Salutations et bavardage : pas la peine de réveiller l'IA.
-  if (/^\s*(?:bonjour|bonsoir|salut|coucou|hello|hey|merci|ca va|ça va|test|ok)\b[\s\S]{0,25}$/i.test(text) && !/vol|paris|depuis|vers/i.test(text)) return NextResponse.json({ error: "smalltalk" }, { status: 422 });
+  if (/^\s*(?:bonjour|bonsoir|salut|coucou|hello|hey|merci|ca va|ça va|test|ok)\b[\s\S]{0,25}$/i.test(text) && !/vol|paris|depuis|vers/i.test(text) && !(await findHits(phrase)).length) return NextResponse.json({ error: "smalltalk" }, { status: 422 });
   // Seule la destination est donnée (« aller à Rome ») : on garde la destination, le client demandera le départ.
   if (extra.dest_only && extra.base) return NextResponse.json({ origin: "", destination: extra.dest_only.replace(/(^|[\s'-])(\p{L})/gu, (_, x: string, y: string) => x + y.toUpperCase()), anywhere: false, ...extra.base });
   // Deux lieux côte à côte sans mot de liaison (« Toulouse Madrid direct », « Paris New York 15 janvier »).
@@ -273,24 +336,27 @@ async function readPhrase(request: NextRequest, text: string) {
       if (place && (place.kind === "country" || place.city.countryCode !== "FR")) return NextResponse.json({ origin: "", destination: pretty(extra.rest), anywhere: false, ...extra.base });
     }
     if (words.length >= 1 && words.length <= 3) {
-      const only = await matchPlace(extra.rest, { strictCity: true });
+      const only = await matchPlace(extra.rest, { strictCity: true, exact: extra.rest.length < 5 || FILLER.has(extra.rest) });
       if (only) return NextResponse.json({ origin: pretty(extra.rest), destination: "", anywhere: true, ...extra.base });
     }
     // Rien qui ressemble à un lieu (« 123456 », « xyzabc ») : inutile de solliciter l'IA, on répond tout de suite.
-    if (!/\p{L}{3}/u.test(extra.rest)) return NextResponse.json({ error: "unknown" }, { status: 422 });
+    if (!/\p{L}{3}/u.test(extra.rest) && !FOREIGN.test(text)) return NextResponse.json({ error: "unknown" }, { status: 422 });
     const tokens = words.filter((w) => /\p{L}{3}/u.test(w)).slice(0, 12);
     const grams = [...tokens, ...tokens.slice(1).map((w, i) => `${tokens[i]} ${w}`)];
     const anyPlace = (await Promise.all(grams.map((g) => matchPlace(g, { exact: true })))).some(Boolean)
       || (await Promise.all(tokens.filter((w) => w.length >= 5).slice(0, 6).map((w) => matchPlace(w)))).some(Boolean);
-    if (!anyPlace) return NextResponse.json({ error: "unknown" }, { status: 422 });
+    // Arabe, russe, japonais… : l'IA sait lire et traduire les villes.
+    if (!anyPlace && !FOREIGN.test(text)) return NextResponse.json({ error: "unknown" }, { status: 422 });
   }
+  // Un seul lieu cité, dans une tournure inhabituelle (« club Djerba », « parle-moi du Maroc ») : pas besoin de l'IA.
+  if (cited === 1) { const one = await followUp(text, {}); if (one) return NextResponse.json(one); }
   // L'IA est plus lente et limitée : 6 demandes par minute et par visiteur.
   if (!allowed(`ai:${ip}`, 6)) return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   try {
     const ai = (getCloudflareContext().env as unknown as { AI?: AI }).AI;
     if (!ai) throw new Error("no-ai");
     const messages = [
-      { role: "system", content: `Tu extrais des critères de recherche de vol d'une phrase en français. Nous sommes le ${today}. Réponds uniquement par un objet JSON avec ces clés : "origin" (ville de départ, texte ou null), "destination" (ville ou pays d'arrivée, texte ou null), "anywhere" (true si le client veut partir n'importe où ou n'a pas de destination), "month" (AAAA-MM du prochain mois cité, ou null), "stops" (0 si vol direct demandé, 1 si une escale maximum, sinon null), "max_price" (budget maximum en euros, nombre ou null), "stay" ("1-3" pour un week-end, "4-7" pour une semaine, "8-15" pour deux semaines, sinon null), "weekend" (true si départ le week-end demandé). Ne rien inventer. Réponds tout de suite, sans réfléchir à voix haute.` },
+      { role: "system", content: `Tu extrais des critères de recherche de vol d'une phrase, en français ou dans une autre langue. Écris toujours les villes et pays en français. Nous sommes le ${today}. Réponds uniquement par un objet JSON avec ces clés : "origin" (ville de départ, texte ou null), "destination" (ville ou pays d'arrivée, texte ou null), "anywhere" (true si le client veut partir n'importe où ou n'a pas de destination), "month" (AAAA-MM du prochain mois cité, ou null), "stops" (0 si vol direct demandé, 1 si une escale maximum, sinon null), "max_price" (budget maximum en euros, nombre ou null), "stay" ("1-3" pour un week-end, "4-7" pour une semaine, "8-15" pour deux semaines, sinon null), "weekend" (true si départ le week-end demandé). Ne rien inventer. Réponds tout de suite, sans réfléchir à voix haute.` },
       { role: "user", content: text },
     ];
     // Ce modèle « réfléchit » avant de répondre : on lui laisse de la marge et on réessaie une fois si la réponse est vide.
