@@ -3,11 +3,11 @@ export type Service = "hotel" | "car" | "esim" | "map";
 export type Trip = { ville: string; pays?: string; paysCode?: string; aller?: string; retour?: string; pax?: string };
 
 const flat = (v: string) => ` ${v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`´]/g, "'").replace(/[!?;:()"«»]/g, " ").replace(/\s+/g, " ")} `;
-const PRE = "(?:(?:et|avec|plus|aussi|ainsi que|je veux|je cherche|je voudrais|il me faut|trouve moi|trouve-moi|cherche|reserver|louer|reservation|reserve|loue|me|besoin|prendre) )*(?:(?:d'|de |l')?(?:un|une|des|du|le|la|les|mon|ma|notre|nos) )?(?:petit |petite |bon |bonne |bel )?";
+const PRE = "(?:(?:et|avec|plus|aussi|ainsi que|je veux|je cherche|je voudrais|il me faut|trouve moi|trouve-moi|cherche|reserver|louer|reservation|reserve|loue|me|moi|nous|besoin|prendre|j'ai|on|je|tu|vous|il|nous|cherchons|voudrait|voudrais|voulons|veut|veux|aimerais|aimerait|souhaite|peux|peux-tu|pouvez|pouvez-vous|pourrais|trouver|acheter|achete|combien|coute|couterait|faut|quels?|quelles?|meilleure?s?|les|ou|comment|avoir|besoin d'|aurais) )*(?:(?:d'|de |l')?(?:un|une|des|du|le|la|les|mon|ma|notre|nos) )?(?:petit |petite |bon |bonne |bel )?";
 const NOUNS: [Service, string][] = [
   ["car", "location(?:s)? (?:de |d'une |d'un |d')?(?:voitures?|vehicules?|autos?|scooters?|motos?)|(?:voitures?|vehicules?|autos?)(?: de location)?|scooters?|motos?|rent a car|car rental"],
   ["hotel", "location(?:s)? (?:de |d'un |d'une |d')?(?:vacances|appartements?|appart|maisons?|villas?|studios?|logements?|gites?)|(?:chambres? d')?hotels?|hebergements?|logements?|logis|airbnb|auberges?(?: de jeunesse)?|riads?|residences? hoteliere|chambres?|appart(?:ement)?s?(?:-hotels?)?|ou dormir|ou loger|dormir|loger|hostels?|hostal"],
-  ["esim", "e-?\\s?sims?|cartes? e-?sims?|cartes? sims?|forfaits? (?:internet|mobile|data|telephone|4g|5g)(?: (?:a|pour) l'etranger)?|internet (?:sur place|a l'etranger|en voyage)|(?:la )?(?:4g|5g|data)|roaming|itinerance|connexion internet"],
+  ["esim", "e-?\\s?sims?|cartes? e-?sims?|cartes? sims?|forfaits? (?:internet|mobile|data|telephone|4g|5g)(?: (?:a|pour) l'etranger)?|internet (?:sur place|a l'etranger|en voyage)|sims?|(?:d')?internet|(?:la )?(?:4g|5g|data)|roaming|itinerance|connexion internet"],
   ["map", "world ?map|carte du monde|planisphere|globe|passeport hiflight|(?:mes |les )?pays visites|pays que j'ai visites"],
 ];
 
@@ -19,7 +19,7 @@ export function readServices(text: string): { services: Service[]; rest: string;
   const services: Service[] = [];
   let first = false;
   for (const [id, words] of NOUNS) {
-    const re = new RegExp(`(?<=\\s)${PRE}(?:${words})(?=[\\s,.])`, "g");
+    const re = new RegExp(`(?<=\\s)${PRE}(?:${words})(?: \\d ?etoiles?| avec (?:piscine|spa|parking|petit[ -]dejeuner)| de luxe| pas (?:trop )?cher(?:e?s?)?| bon marche| en centre[ -]ville| au centre[ -]ville)*(?=[\\s,.])`, "g");
     const next = t.replace(re, (m: string, at: number) => { if (!services.includes(id)) services.push(id); if (at <= 1) first = true; return " "; });
     t = next.replace(/\s+/g, " ").replace(/^(?! )/, " ");
   }
@@ -31,8 +31,10 @@ export function readServices(text: string): { services: Service[]; rest: string;
 
 /** Durée exacte du séjour : les fourchettes du moteur de vols vont jusqu'à une nuit de plus que la demande. */
 export function endOfStay(date: string, stay: string, text: string): string {
-  if (!date || !stay) return "";
-  const nights = /(?:^|\s)(?:1 |une |la )?semaine(?=\s|$)/.test(flat(text).trim()) && stay === "4-7" ? 7 : Number(stay.split("-")[1]) - 1;
+  if (!date) return "";
+  const oneNight = /\s(?:ce soir|cette nuit|(?:1|une) (?:seule )?nuit|pour la nuit)\s/.test(flat(text));
+  if (!stay && !oneNight) return "";
+  const nights = oneNight && !stay ? 1 : /(?:^|\s)(?:1 |une |la )?semaine(?=\s|$)/.test(flat(text).trim()) && stay === "4-7" ? 7 : Number(stay.split("-")[1]) - 1;
   if (!(nights > 0)) return "";
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + nights);

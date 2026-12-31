@@ -21,7 +21,7 @@
 .tabs button { border: 1px solid var(--line); background: #fff; }
 .tabs button[aria-selected=true] { color: var(--navy); border-color: var(--coral); background: var(--coral); }
 
-.body { display: grid; align-content: start; gap: 14px; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; overflow-x: hidden; gap: 14px; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
 .msg { display: flex; align-items: flex-end; gap: 8px; }
 .mini { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); }
 .msg p { margin: 0; padding: 12px 14px; border-radius: 18px 18px 18px 4px; color: var(--navy); background: #fff; box-shadow: 0 1px 2px rgba(3,12,29,.08); font-size: 15px; line-height: 1.4; }

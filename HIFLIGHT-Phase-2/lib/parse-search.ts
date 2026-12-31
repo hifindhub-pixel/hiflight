@@ -9,15 +9,21 @@ const MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet",
 const norm = (v: string) => v
   .replace(/<[^>]*>/g, " ")
   .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ")
+  // « Bonjour, … » : la virgule d'une salutation n'est pas celle d'une liste
+  .replace(/^\s*(?:(?:bonjour|bonsoir|salut|coucou|hello|hey|slt|bjr)(?=[\s,!.])[\s,!.]*)+(?=\S)/i, "")
   // « Alger, Oran ou Constantine » : la virgule d'une liste devient « et » pour garder chaque destination
   .replace(/,\s*(?=[^,]+?\s(?:ou|et)\s)/g, " et ")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`´]/g, "'")
   .replace(/\ba\/r\b/g, " aller-retour ").replace(/(?<=\p{L})\/(?=\p{L})/gu, " ")
   .replace(/\.(?!\d)/g, " ").replace(/[,;!?:()"«»\[\]{}*_|]/g, " ").replace(/\s+/g, " ").trim();
+/** Le jour en France : après minuit à Paris, l'heure universelle est encore la veille. */
+export const todayInFrance = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
 const pad = (n: number) => String(n).padStart(2, "0");
 const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const NUMBERS: Record<string, number> = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, quinze: 15, vingt: 20 };
+/** Ce qui peut suivre un nombre de voyageurs (« pour 2 depuis Lyon ») sans en faire autre chose (« pour 2 semaines », « à 4 h »). */
+const PEOPLE_END = "(?=\\s|$)(?!\\s+(?:\\d|jours?|nuits?|semaines?|mois|h|heures?|€|euros?|eur|ans?|etoiles?|km|escales?|villes?|destinations?|pays|personnes?|adultes?|enfants?|passagers?|voyageurs?|pers|pax|billets?|places?|amis?|bebes?|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?:\\s|$))";
 /** Formes courtes et tournures courantes ramenées à une forme simple avant la lecture. */
 function simplify(t: string) {
   const sub: [RegExp, string][] = [
@@ -26,6 +32,15 @@ function simplify(t: string) {
     // Noms composés qui contiennent un mot de liaison
     [/\spointe a pitre\s/g, " pointe-a-pitre "], [/\sport au prince\s/g, " port-au-prince "], [/\saix en provence\s/g, " aix-en-provence "],
     [/\sapres demain\s/g, " apres-demain "], [/\saujourd hui\s/g, " aujourd'hui "],
+    [/\s(\d{1,2}) ?j(?=\s)/g, " $1 jours"],
+    [/\s(?:(deux|trois|quatre|cinq|six|sept|huit|neuf) )?(cents?|mille) (?=euros?|balles)/g, " $1$2 "],
+    [/\s(?:pour |a )?(?:la )?(?:st|saint)[- ]valentin(?=\s)/g, " le 14 fevrier"],
+    // Politesse
+    [/\s(?:svp|stp|merci(?: beaucoup| d'avance| bien)?|s'il (?:te|vous) plait|please|bonjour|bonsoir|salut|coucou|hello|hey)(?=\s)/g, " "],
+    [/\s(?:trouve[sz]?|trouver|cherche[sz]?|donne[sz]?|montre[sz]?|propose[sz]?|dis|faut)[- ]moi(?=\s)/g, " "],
+    // « au départ d'Ajaccio »
+    [/(?<=\s(?:depart|partance|partant|partir)) d'(?=\p{L})/gu, " de "],
+    [/\s(?:est-ce que )?(?:tu as|t'as|as-tu|vous avez|avez-vous|y a|il y a) (?:des |un |une |encore des )(?=vols?|billets?)/g, " "],
     // Départ et destination en phrase
     [/\s(?:je|on|nous) (?:pars|part|partons|partirai|partirais|decolle) (?:de|d'|depuis)\s*/g, " depuis "],
     [/\s(?:j'habite|je vis|je suis|on habite|on est|nous sommes|je reside|habitant) (?:a|au|aux|en|sur|vers)\s/g, " depuis "],
@@ -41,8 +56,12 @@ function simplify(t: string) {
     [/^\s*(?:est-ce qu'il y a|est ce qu'il y a|est-ce qu'il existe|il y a|y a-t-il|y'a|ya|existe-t-il|auriez-vous|avez-vous|as-tu|t'as) /, " "],
     [/^\s*pour (?:mes|ma|mon|nos|notre|leur|leurs|un|une) \p{L}+(?: et (?:mes|ma|mon|moi|\p{L}+))?(?=\s)/u, " "],
     [/\s(?:pour|avec) (?:\d{1,2}|deux|trois|quatre|cinq|six) (?:personnes?|adultes?|enfants?|passagers?|voyageurs?)(?: et (?:\d{1,2}|un|une|deux|trois) (?:enfants?|bebes?))?(?=\s)/g, " "],
-    // « Rome en mars pour 2 » : un nombre de voyageurs, pas une destination
-    [/\spour (?:\d|deux|trois|quatre|cinq|six|sept|huit|neuf)(?=\s+$|\s(?:depuis|vers|en|au|a|le|du|et|avec|direct|\d{1,2} ))(?! \d* ?(?:jours?|nuits?|semaines?))/g, " "],
+    // « à partir du 10 mars », « vers le 10 mars », « dès le 10 » : une date, pas un lieu
+    [/\s(?:a partir|a compter|des|vers|autour|aux alentours|environ|jusqu'a partir) (?:du|le) (?=\d)/g, " le "], [/\sa partir de (?=demain|apres-demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/g, " "],
+    // « Rome en mars pour 2 », « on est 4 », « à 3 » : un nombre de voyageurs, pas une destination
+    [new RegExp(`\\s(?:(?:on est|on sera|on part|nous sommes|nous serons|on est a|on sera a|on part a) (?:a )?|pour |a )(?:[2-9]|deux|trois|quatre|cinq|six|sept|huit|neuf)${PEOPLE_END}`, "g"), " "],
+    [/\s(?:(?:pour |avec )?moi et |avec |pour )(?:ma|mon|mes|nos|notre) (?:femme|mari|copine|copain|conjointe?|epouse|epoux|cherie?|compagne|compagnon|fiancee?|famille|parents|amis|potes|copains|copines|collegues|enfants?|fils|filles?|mere|pere|frere|soeur|bebe)(?: et (?:(?:mes |nos |notre |mon |ma )?(?:\d |un |deux |trois |quatre )?(?:petits? )?(?:enfants?|bebes?|fils|filles?|parents|amis)|moi))*(?=\s)/g, " "],
+    [/^\s*(?:mon|ma|mes) \p{L}+ et moi(?=\s)/u, " "],
     [/\s(?:avec |et )?(?:un |une |mon |ma |mes )?(?:bebes?|enfants?|nourrissons?|bambins?)(?=\s)/g, " "],
     [/\s(?:\+\s?|avec |et )?(?:une |un |des )?(?:bagages?|valises?)(?: en soute| cabine| en cabine)?(?=\s)/g, " "],
     [/\s\+(?=\s)/g, " "], [/\s(?:en famille|entre amis|en couple|tout seul|toute seule|seul|seule)(?=\s)/g, " "],
@@ -53,6 +72,7 @@ function simplify(t: string) {
     [/\s(?:j'?veux|jveux|j'voudrais|chui|jsuis)\s/g, " je veux "],
   ];
   for (const [re, to] of sub) t = t.replace(re, to);
+  t = t.replace(/\s(deux|trois|quatre|cinq|six|sept|huit|neuf)?(cents?|mille) (?=euros?|balles)/g, (_, n: string | undefined, u: string) => ` ${(n ? NUMBERS[n] : 1) * (u === "mille" ? 1000 : 100)} `);
   const fullMonth: Record<string, string> = { janv: "janvier", janvi: "janvier", fev: "fevrier", fevr: "fevrier", avr: "avril", juil: "juillet", sep: "septembre", sept: "septembre", oct: "octobre", nov: "novembre", dec: "decembre", decem: "decembre" };
   t = t.replace(/(?<=\s(?:\d{1,2}(?:er)?|en|fin|debut|mi|mi-) )(janv|janvi|fevr?|avr|juil|sept?|oct|nov|dec|decem)(?=\s)/g, (m) => fullMonth[m] || m);
   return t;
@@ -88,16 +108,16 @@ export function readPassengers(input: string): string {
   let adults = num(`\\s${N} adultes?(?=\\s)`);
   let children = num(`\\s${N} (?:petits? |jeunes? )?enfants?(?=\\s)`) || (/\s(?:mon|ma|notre) (?:fils|fille|enfant)(?=\s)/.test(t) && !/^\s(?:mon|ma) (?:fils|fille)/.test(t) ? 1 : 0);
   let infants = num(`\\s${N} (?:bebes?|nourrissons?)(?=\\s)`) || (/\s(?:avec )?(?:mon|notre) bebe(?=\s)/.test(t) ? 1 : 0);
-  const people = num(`\\s${N} (?:personnes?|passagers?|voyageurs?|pers|pax|billets?|places?|amis?)(?=\\s)`) || num(`\\s(?:on est|on sera|on part|nous sommes|nous serons|on est a) (?:a )?${N}(?=\\s(?!jours?|nuits?|semaines?|h ))`) || num(`\\spour ${N}(?=\\s*$|\\s(?:depuis|vers|en|au|a|le|du|direct))`);
+  const people = num(`\\s${N} (?:personnes?|passagers?|voyageurs?|pers|pax|billets?|places?|amis?)(?=\\s)`) || num(`\\s(?:on est|on sera|on part|nous sommes|nous serons|on est a) (?:a )?${N}(?=\\s(?!jours?|nuits?|semaines?|h ))`) || num(`\\s(?:pour|(?<!\\s\\d{1,2} )a) (?!une? )${N}${PEOPLE_END}`);
   if (!adults && people) adults = /\s\S+ amis?(?=\s)/.test(t) && !/personnes?|billets?|places?/.test(t) ? people + 1 : Math.max(1, people - (/personnes?|on est|nous sommes/.test(t) ? children + infants : 0));
-  if (!adults && /\s(?:en couple|en amoureux|a deux|avec (?:ma|mon) (?:femme|mari|copine|copain|conjointe?|epouse|epoux|cherie?|compagne|compagnon|fiancee?))(?=\s)/.test(t)) adults = 2;
+  if (!adults && /\s(?:en couple|en amoureux|a deux|(?:avec|moi et) (?:ma|mon) (?:femme|mari|copine|copain|conjointe?|epouse|epoux|cherie?|compagne|compagnon|fiancee?))(?=\s)/.test(t)) adults = 2;
   if (!adults && !children && !infants) return "";
   adults = Math.min(9, Math.max(1, adults)); children = Math.min(8, 9 - adults, children); infants = Math.min(adults, infants);
   return infants ? `${adults}${children}${infants}` : children ? `${adults}${children}` : `${adults}`;
 }
 
 /** Date ou mois cités dans une phrase (sert aussi quand l'IA a compris le reste). */
-export function extractWhen(input: string, today = new Date().toISOString().slice(0, 10)) {
+export function extractWhen(input: string, today = todayInFrance()) {
   const r = parseSearch(`depuis x vers y ${input}`, today);
   return r ? { date: r.date, month: r.month } : { date: "", month: "" };
 }
@@ -129,10 +149,20 @@ function toFrench(input: string) {
   return t.replace(/\s+/g, " ").trim();
 }
 
-export function parseSearch(input: string, today = new Date().toISOString().slice(0, 10), out?: { dest_only?: string; rest?: string; leftover?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
+export function parseSearch(input: string, today = todayInFrance(), out?: { dest_only?: string; rest?: string; leftover?: string; base?: Omit<ParsedSearch, "origin" | "destination" | "anywhere"> }): ParsedSearch | null {
   let t = simplify(` ${toFrench(norm(input))} `);
   let date = "", month = "";
 
+  // « aller le 3 mars retour le 10 », « du 3 mars au 10 », « 3-10 mars » ramenés à « du 3 mars au 10 mars »
+  const MO = MONTHS.join("|"), DAY = `(\\d{1,2})(?:er)?(?: (${MO})|[\\/.](\\d{1,2})(?:[\\/.]\\d{2,4})?)?`;
+  t = t.replace(new RegExp(`\\s(\\d{1,2}) ?- ?(\\d{1,2}) (${MO})(?=\\s)`, "g"), " du $1 au $2 $3");
+  t = t.replace(new RegExp(`\\s(?:aller |depart |partir |partant |pars |part |depuis )?(?:le |du )?${DAY}(?: (?:et|puis|,|-))?(?: (?:je|on|nous|un|avec))?(?: (?:retour|revenir|reviens|revient|revenant|revenons|rentrer|rentre|rentrant|rentrons))(?: (?:le|au|vers le))? ${DAY}(?=\\s)|\\sdu ${DAY} au ${DAY}(?=\\s)`, "g"), (all: string, ...g: (string | undefined)[]) => {
+    const [d1, m1, n1, d2, m2, n2] = g[0] ? g : g.slice(6);
+    const a = m1 ? MONTHS.indexOf(m1) + 1 : Number(n1) || 0, b = m2 ? MONTHS.indexOf(m2) + 1 : Number(n2) || 0;
+    if (!d1 || !d2 || (!a && !b)) return all;
+    const from = a || (Number(d1) <= Number(d2) ? b : ((b + 10) % 12) + 1), to = b || (Number(d2) >= Number(d1) ? a : (a % 12) + 1);
+    return from > 12 || to > 12 ? all : ` du ${Number(d1)} ${MONTHS[from - 1]} au ${Number(d2)} ${MONTHS[to - 1]}`;
+  });
   // Dates d'aller et de retour : « du 10 au 17 mars », « du 28 février au 7 mars », « du 10/03 au 17/03 »
   let rangeStay = "";
   const span = t.match(new RegExp(`\\s(?:du|entre le|le) (\\d{1,2})(?:er)?(?: (${MONTHS.join("|")}))?(?: \\d{4})? (?:au|et le|a|retour le) (\\d{1,2})(?:er)? (${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
@@ -220,11 +250,13 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
     }
   }
   if (!date && !month) {
-    const m = t.match(new RegExp(`\\s(?:en |au mois de |mois de |courant |fin |debut )?(${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
+    const m = t.match(new RegExp(`\\s(?:en |au mois de |mois de |courant |fin |debut |mi-? ?|a la mi-? ?)?(${MONTHS.join("|")})(?: (\\d{4}))?(?=\\s)`));
     if (m) {
       const idx = MONTHS.indexOf(m[1]) + 1;
       let y = m[2] ? Number(m[2]) : Number(today.slice(0, 4));
-      if (!m[2] && `${y}-${pad(idx)}` < today.slice(0, 7)) y += 1;
+      // Les tout derniers jours du mois, « en décembre » veut dire l'an prochain.
+      const over = addDays(today, 3).slice(0, 7) !== today.slice(0, 7);
+      if (!m[2] && (`${y}-${pad(idx)}` < today.slice(0, 7) || (over && `${y}-${pad(idx)}` === today.slice(0, 7)))) y += 1;
       month = `${y}-${pad(idx)}`;
       t = t.replace(m[0], " ");
     }
@@ -239,8 +271,8 @@ export function parseSearch(input: string, today = new Date().toISOString().slic
 
   // Budget, escales, séjour
   let max_price: number | null = null;
-  const PRE = "(?:(?:pas plus de|a moins de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?(?: de)?|jusqu'a|environ)\\s*)?";
-  const price = t.match(new RegExp(`${PRE}(\\d{2,5})\\s*(?:€|(?:euros?|eur|balles|e)\\b)(?:\\s*(?:max(?:imum)?|maxi|grand max|pas plus|tout compris|par personne|aller-retour)\\b)?`)) || t.match(new RegExp(`(?:pas plus de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?|jusqu'a)\\s*(?:de |d')?(\\d{2,5})\\b`));
+  const PRE = "(?<![\\p{L}\\d])(?:(?:pas plus de|a moins de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?(?: de)?|jusqu'a|environ)\\s*)?";
+  const price = t.match(new RegExp(`${PRE}(\\d{2,5})\\s*(?:€|(?:euros?|eur|balles|e)(?![\\p{L}\\d]))(?:\\s*(?:max(?:imum)?|maxi|grand max|pas plus|tout compris|par personne|aller-retour)(?![\\p{L}]))?`, "u")) || t.match(new RegExp(`(?<![\\p{L}])(?:pas plus de|moins de|max(?:imum)?|budget(?: max(?:imum)?)?|jusqu'a)\\s*(?:de |d')?(\\d{2,5})\\b`, "u"));
   if (price) { max_price = Number(price[1]); t = t.replace(price[0], " "); }
   const OW = /(?<![\p{L}-])(aller[ -]simple|simple aller|one way|juste l'aller|juste un aller|aller seulement|aller uniquement|seulement l'aller|uniquement l'aller|sans retour|pas de retour|billet simple)(?![\p{L}-])/u;
   const oneWay = OW.test(t);
