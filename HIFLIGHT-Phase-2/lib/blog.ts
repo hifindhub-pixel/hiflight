@@ -127,33 +127,33 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "vol-paris-marrakech-guide",
     "category": "Destinations",
-    "metaTitle": "Vol Paris Marrakech : durée, aéroports et transfert",
-    "title": "Vol Paris – Marrakech : ce qu’on aimerait savoir avant de réserver",
-    "description": "Vol Paris – Marrakech : durée, compagnies, Orly, Roissy ou Beauvais, transfert depuis l’aéroport Ménara, saisons et pièges à éviter.",
+    "metaTitle": "Paris–Marrakech : quel aéroport, bagages et transfert ?",
+    "title": "Vol Paris–Marrakech : quel aéroport choisir et comment préparer le trajet ?",
+    "description": "Paris–Marrakech : comparez Orly, Roissy et Beauvais, la durée de vol et les bagages. Organisez votre transfert depuis Marrakech-Ménara avant de réserver.",
     "heroImage": "https://images.unsplash.com/photo-1596750320291-a082a23dcc19?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-10-30",
-    "updated": "2026-11-07",
+    "updated": "2026-12-28",
     "readingMinutes": 6,
-    "intro": "Marrakech est la destination préférée des Français depuis cinq ans, d’après un classement des recherches de vols publié pour 2025. La liaison avec Paris est l’une des mieux fournies d’Europe, ce qui est une bonne nouvelle pour les prix, à condition de savoir où regarder et de ne pas se faire piéger à l’arrivée.",
+    "intro": "Pour préparer un vol Paris–Marrakech, commencez par choisir l’aéroport de départ : Orly, Charles-de-Gaulle ou Beauvais selon les offres à vos dates. Comparez ensuite le budget complet, bagages et trajets vers les aéroports compris. À l’arrivée, prévoyez le transfert entre Marrakech-Ménara (RAK) et votre hébergement.",
     "sections": [
       {
-        "heading": "Trois heures et quart, et beaucoup de choix",
+        "heading": "Combien de temps dure le vol Paris–Marrakech ?",
         "paragraphs": [
-          "Comptez environ 3 h 15 de vol direct. Les départs sont nombreux : Transavia, easyJet, Royal Air Maroc, Air France, Vueling ou Ryanair se partagent la ligne selon les aéroports et les saisons.",
-          "Les vols avec escale existent aussi. Ils ne valent le coup que si l’écart de prix compense vraiment les heures perdues, ce qui est rare sur une liaison aussi directe."
+          "Un vol direct dure autour de 3 h à 3 h 30 selon le programme. Des liaisons sont notamment proposées par Transavia depuis Orly et Air France depuis Charles-de-Gaulle ; vérifiez les compagnies qui opèrent réellement à vos dates.",
+          "Si vous envisagez une escale, vérifiez le temps total de voyage, les bagages et les conditions de correspondance avant de comparer le prix avec le direct."
         ]
       },
       {
         "heading": "Orly, Roissy ou Beauvais ?",
         "paragraphs": [
-          "Les trois proposent des vols vers Marrakech. Les prix les plus bas partent parfois de Beauvais, qui est à plus d’une heure de Paris en navette : l’économie sur le billet peut disparaître dans le transfert, sans parler de l’heure de réveil.",
+          "Pour chaque offre vers Marrakech, relevez le code IATA de départ : ORY (Orly), CDG (Charles-de-Gaulle) ou BVA (Beauvais). Beauvais est plus éloigné du centre de Paris : vérifiez la durée et le prix du trajet en navette ou en voiture avant de choisir.",
           "Faites le calcul complet avant de choisir : billet, bagage, transport jusqu’à l’aéroport. Notre comparatif Orly, Roissy et Beauvais détaille chaque cas."
         ]
       },
       {
-        "heading": "Les prix du moment",
+        "heading": "Prix de référence quand des relevés sont disponibles",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Les montants ci-dessous, lorsqu’ils sont disponibles, sont des prix indicatifs aller-retour issus des offres observées. Lancez une recherche pour vos dates, puis vérifiez le montant final et les bagages chez le partenaire."
         ],
         "routeTable": [
           "paris-marrakech",
@@ -165,16 +165,16 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "De l’aéroport Ménara à votre riad",
         "paragraphs": [
-          "L’aéroport de Marrakech-Ménara est tout près de la ville : environ 6 km de la place Jemaa el-Fna. Le trajet en taxi prend une quinzaine de minutes hors embouteillages.",
-          "Le bus n° 19 relie l’aéroport à la place Jemaa el-Fna et à la gare, à raison d’un départ toutes les 30 minutes environ, pour 30 dirhams l’aller (environ 3 €) d’après les guides de voyage. Le petit taxi est l’autre option : la course vers le centre est censée rester autour de 70 dirhams (environ 7 €), un peu plus la nuit.",
-          "Deux réflexes évitent les mauvaises surprises : convenez du prix avant de monter, ou exigez le compteur, et si le chauffeur refuse, passez au suivant. Beaucoup de voyageurs prennent aussi un transfert réservé par leur riad, à prix fixe.",
+          "Selon l’Office national des aéroports (ONDA), Marrakech-Ménara accueille un guichet unique de réservation de taxis à droite de la sortie Arrivées.",
+          "Une navette relie aussi l’aéroport et la ville ; son arrêt se trouve près de l’entrée du parking P1. Vérifiez les horaires et le tarif sur place, notamment pour une arrivée tardive.",
+          "Pour un taxi depuis l’aéroport, consultez le tarif affiché correspondant à votre destination et réglez la course au guichet. Vous pouvez aussi demander à votre riad un devis de transfert avant le départ.",
           "Autre détail : la médina est quasiment fermée aux voitures. Votre taxi vous dépose à une porte, et le dernier tronçon se fait à pied ou avec un porteur. Demandez à votre hébergement le point de rendez-vous exact."
         ]
       },
       {
         "heading": "Quand partir",
         "paragraphs": [
-          "Le printemps et l’automne sont les saisons les plus agréables, et les plus demandées. L’été est très chaud en journée, ce qui limite les visites. Les vacances scolaires françaises, les ponts et les fêtes font monter les prix. Si vous pouvez partir en semaine, faites-le."
+          "Le printemps et l’automne conviennent aux visites en plein air si vous préférez éviter les fortes chaleurs de l’été. Pour le billet, comparez plusieurs dates, en particulier autour des vacances scolaires et des ponts ; aucune période ne garantit un prix bas."
         ]
       },
       {
@@ -197,22 +197,23 @@ export const blogPosts: BlogPost[] = [
       "lyon-marrakech",
       "paris-casablanca"
     ],
+    "relatedPosts": ["orly-roissy-beauvais-quel-aeroport"],
     "faq": [
       {
         "question": "Combien de temps dure le vol Paris – Marrakech ?",
-        "answer": "Environ 3 h 15 en vol direct."
+        "answer": "Environ 3 h à 3 h 30 en vol direct, selon le programme."
       },
       {
         "question": "Quelles compagnies volent entre Paris et Marrakech ?",
-        "answer": "Transavia, easyJet, Royal Air Maroc, Air France, Vueling et Ryanair, selon l’aéroport et la saison."
+        "answer": "Transavia propose notamment des vols depuis Orly et Air France depuis Charles-de-Gaulle. Consultez les offres à vos dates pour connaître les compagnies disponibles."
       },
       {
         "question": "Comment aller de l’aéroport de Marrakech au centre ?",
-        "answer": "En petit taxi (environ 70 dirhams pour le centre, à convenir avant de monter), en bus n° 19 (environ 30 dirhams) ou en transfert réservé. L’aéroport est à environ 6 km de Jemaa el-Fna."
+        "answer": "Utilisez le guichet officiel de réservation de taxis à droite de la sortie Arrivées, la navette près du parking P1 ou un transfert convenu avec votre hébergement. Vérifiez le tarif et les horaires avant de choisir."
       },
       {
         "question": "Beauvais, c’est vraiment moins cher ?",
-        "answer": "Le billet, parfois. Une fois le transfert en navette ajouté, l’écart fond souvent. Comparez le total."
+        "answer": "Pas nécessairement. Ajoutez au billet le coût aller-retour du trajet jusqu’à Beauvais, les bagages et les conditions de l’offre, puis comparez avec Orly ou Roissy."
       }
     ]
   },
@@ -461,29 +462,29 @@ export const blogPosts: BlogPost[] = [
     "category": "Conseils",
     "metaTitle": "Week-end pas cher en Europe : quel vol choisir ?",
     "title": "Un week-end en Europe sans se ruiner : partez du budget, pas de la ville",
-    "description": "Barcelone, Lisbonne, Rome, Madrid ou Londres : comment choisir une escapade courte au meilleur prix, quels jours partir et quels pièges éviter sur les bagages.",
+    "description": "Comparez le coût d’un week-end en Europe à vos dates : vol aller-retour, bagages, transferts, hébergement et temps sur place.",
     "heroImage": "https://images.unsplash.com/photo-1616038242814-a6eac7845d88?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-30",
     "readingMinutes": 4,
-    "intro": "Un week-end se décide en trois jours et c’est précisément là qu’on paie le plus cher quand on ne compare pas. L’astuce n’a rien de compliqué : renverser la question. Au lieu de « combien pour Barcelone ? », demandez-vous « où puis-je aller pour ce budget ? ».",
+    "intro": "Au lieu de demander « combien coûte un vol pour Barcelone ? », partez de votre budget : « où puis-je passer le week-end, transport et logement compris ? » Un billet avantageux ne suffit pas si le transfert est cher ou si les horaires vous laissent peu de temps sur place.",
     "sections": [
       {
         "heading": "Comparer des villes, pas une seule",
         "paragraphs": [
-          "Regardez les prix de plusieurs capitales pour les mêmes dates : Barcelone, Lisbonne, Madrid, Rome, Londres. Selon la période, l’écart entre deux villes suffit à changer tout le budget du week-end."
+          "Comparez Barcelone, Lisbonne, Londres, Rome et Madrid aux mêmes dates d’aller et de retour, depuis le même aéroport de départ. Gardez le même nombre de voyageurs et les mêmes besoins en bagages. Pour chaque ville, additionnez le vol aller-retour, les bagages payants dont vous avez besoin, les transferts dans les deux sens et l’hébergement pour le même nombre de nuits. Prévoyez aussi les repas, les déplacements et les visites."
         ]
       },
       {
-        "heading": "Les jours qui coûtent moins",
+        "heading": "Tester d’autres dates si vous êtes flexible",
         "paragraphs": [
-          "Le départ du jeudi soir ou du vendredi matin, retour dimanche soir, c’est le créneau que tout le monde veut. Décaler d’un jour, en partant le jeudi matin ou en revenant le lundi, fait souvent baisser le prix. Les pages de vol HiFlight indiquent le jour de la semaine le moins cher quand les données le permettent."
+          "Si vos dates sont flexibles, testez un autre départ en gardant la même durée de séjour. Si vous ajoutez une nuit, comptez-la avant de comparer. Pour estimer vos heures utiles sur place, regardez quand vous pourrez rejoindre votre hébergement à l’aller et quand vous devrez repartir vers l’aéroport au retour."
         ]
       },
       {
-        "heading": "Quel week-end coûte le moins en ce moment ?",
+        "heading": "Billets aller-retour : repères depuis Paris",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Le tableau donne des repères pour le billet aller-retour au départ de Paris. Les prix les plus bas ont été relevés sur une fenêtre de six mois, sans filtre sur les séjours de week-end. Lorsqu’elle est renseignée, la colonne « Jour le moins cher » repose sur la moyenne des prix les plus bas relevés pour chaque date, regroupés par jour de la semaine. Elle ne donne pas les dates d’une offre précise. Ce n’est ni un classement des week-ends ni un tarif garanti pour vos dates."
         ],
         "routeTable": [
           "paris-barcelone",
@@ -496,8 +497,8 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les pièges des vols courts",
         "paragraphs": [
-          "Sur un vol court, la valise en soute peut doubler le prix du billet. Avec un seul bagage à main, on reste souvent au tarif de base, à condition de respecter les dimensions autorisées : vérifiez-les avant de réserver. Notre guide sur le vrai prix d’un billet détaille les options à surveiller.",
-          "Pensez aussi au transfert entre l’aéroport et le centre, à l’heure d’arrivée (une demi-journée perdue, c’est une demi-journée payée pour rien) et à la possibilité de modifier le billet si vos dates ne sont pas sûres."
+          "Vérifiez sur chaque vol si votre tarif couvre un petit sac sous le siège, une valise cabine ou un bagage en soute. Contrôlez les dimensions et le poids autorisés ; ajoutez au prix les bagages dont vous avez besoin sur chaque trajet. Le guide « Le vrai prix d’un billet d’avion », dans À lire aussi, détaille les options à surveiller.",
+          "Vérifiez les aéroports exacts et les horaires du premier ou du dernier transport entre l’aéroport et votre hébergement. Si vous envisagez un autre aéroport de départ, refaites le calcul en incluant le trajet depuis chez vous, à l’aller comme au retour."
         ]
       }
     ],
@@ -511,12 +512,16 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Quelle ville européenne est la moins chère pour un week-end ?",
-        "answer": "Cela change selon les dates. Comparez Barcelone, Lisbonne, Madrid, Rome et Londres pour les mêmes jours."
+        "answer": "Il n’y a pas de ville systématiquement moins chère : le coût dépend de vos dates et de votre aéroport de départ. Pour comparer les destinations, gardez ces critères identiques et additionnez le vol avec vos bagages, les transferts et l’hébergement."
       },
       {
         "question": "Vaut-il mieux partir le vendredi ou le jeudi ?",
-        "answer": "Le jeudi est souvent moins cher, car le vendredi est le jour le plus demandé."
+        "answer": "Partir le jeudi plutôt que le vendredi ne garantit pas un tarif plus bas. Comparez les allers-retours disponibles et le coût complet de chaque séjour, surtout si le changement de jour ajoute une nuit."
       }
+    ],
+    "hideRelatedRouteEstimates": true,
+    "relatedPosts": [
+      "compagnies-low-cost-frais-caches"
     ]
   },
   {
@@ -524,40 +529,40 @@ export const blogPosts: BlogPost[] = [
     "category": "Conseils",
     "metaTitle": "Vrai prix d’un billet d’avion : bagages et frais",
     "title": "Le vrai prix d’un billet d’avion : bagages, options, escale, aller simple",
-    "description": "Un billet à 20 € finit parfois à 90 €. Bagage cabine ou soute, options, escale, deux allers simples : comment comparer le prix réel de vos vols.",
+    "description": "Bagages, options, transferts et escales : comparez le coût complet de vos vols et vérifiez ce qui est inclus avant de réserver.",
     "heroImage": "https://images.unsplash.com/photo-1529074963764-98f45c47344b?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-07",
+    "updated": "2026-12-29",
     "readingMinutes": 7,
-    "intro": "Un billet à 20 € peut très bien finir à 90 € une fois toutes les options ajoutées. Ce n’est pas une arnaque, c’est un modèle économique : le tarif d’appel attire, le reste se paie à part. Autant savoir où l’addition grimpe, pour comparer des billets qui comprennent la même chose.",
+    "intro": "Pour comparer deux billets d’avion, partez du prix affiché et ajoutez seulement ce qui vous manque : les bagages dont vous avez besoin, les options que vous choisissez et les transferts. Comparez ensuite le temps de trajet et, s’il y a une escale, les conditions de correspondance.",
     "sections": [
       {
         "heading": "Là où l’addition grimpe",
         "paragraphs": [
-          "Bagage en soute, grand bagage cabine, choix du siège, enregistrement à l’aéroport, embarquement prioritaire : chaque option ajoute quelques euros, et elles s’accumulent. Le détail dépend de la compagnie et change régulièrement, donc lisez le récapitulatif avant de payer.",
-          "Bonne nouvelle : le droit européen impose d’afficher le prix final, taxes et frais obligatoires compris, et les options facultatives ne doivent pas être précochées. Si une assurance ou un supplément est déjà coché, c’est à vous de le décocher."
+          "Au départ d’un aéroport de l’Union européenne, le prix total à payer doit être affiché dès la présentation de l’offre. Il inclut le billet, les taxes ainsi que les redevances et autres frais inévitables et prévisibles au moment où l’offre est publiée.",
+          "Les suppléments facultatifs, comme le choix d’un siège, l’embarquement prioritaire ou une assurance, doivent être présentés clairement dès le début de la réservation. Ils ne peuvent être ajoutés qu’avec votre accord explicite : une case précochée ne vaut pas consentement. Avant de payer, vérifiez le récapitulatif, y compris les conditions d’enregistrement à l’aéroport si vous comptez vous enregistrer au comptoir."
         ]
       },
       {
         "heading": "Cabine ou soute : la valise change tout",
         "paragraphs": [
-          "Le Centre européen des consommateurs le rappelle : si le bagage en cabine est souvent gratuit, les compagnies facturent de plus en plus la soute. Beaucoup de tarifs d’appel ne comprennent qu’un petit sac. Sur un vol court, la valise peut faire passer le billet du simple au double.",
-          "Si vous avez besoin d’une valise, ajoutez-la avant de comparer deux billets, sinon vous comparez des choses différentes. Pour un week-end, un bagage cabine suffit souvent : surveillez alors les dimensions, le poids et les liquides, qui varient selon la compagnie.",
-          "Évitez d’ajouter un bagage au comptoir ou à la porte d’embarquement : c’est en général plus cher qu’en ligne, parfois beaucoup plus. Pesez votre bagage chez vous, pas devant la file d’attente."
+          "Un petit sac sous le siège et une valise cabine ne sont pas forcément compris dans le même tarif. Pour chaque trajet, vérifiez le nombre de bagages inclus, leurs dimensions et le poids autorisé. Si vous avez besoin d’une valise cabine ou en soute qui n’est pas comprise, ajoutez son prix avant de comparer.",
+          "La franchise de la compagnie et les règles de sûreté sont deux choses différentes. Même si votre bagage est accepté en cabine, son contenu est soumis au contrôle de sûreté. Pour les liquides, gels et aérosols, vérifiez les consignes des aéroports où vous passerez ce contrôle.",
+          "Mesurez et pesez votre bagage à la maison. Si vous devez l’ajouter, vérifiez le prix en ligne et celui qui s’applique au comptoir ou à la porte d’embarquement."
         ]
       },
       {
         "heading": "Direct ou escale : de l’argent contre du temps",
         "paragraphs": [
-          "Un vol avec escale est souvent moins cher, surtout sur le long-courrier. En échange, le voyage s’allonge de plusieurs heures. Sur un trajet court, l’écart de prix suffit rarement à justifier le détour. La bonne question n’est pas « combien ça me fait gagner ? » mais « combien d’heures suis-je prêt à vendre pour ça ? ».",
-          "Regardez le temps entre les deux vols : trop court, un retard suffit à vous faire rater le second ; trop long, vous perdez une demi-journée dans un terminal.",
-          "Un détail qui compte : sur un billet unique, la compagnie doit en général vous réacheminer si le premier vol est en retard et que vous manquez la correspondance. Avec deux billets séparés, vous êtes seul. Pour un week-end, un voyage en famille ou un horaire serré, le direct s’impose le plus souvent."
+          "Un vol avec escale n’est pas forcément moins cher qu’un direct. Comparez le coût complet et la durée totale, escale comprise. Le direct peut être préférable si vous partez pour un week-end, voyagez en famille ou devez arriver à une heure précise.",
+          "Vérifiez le temps disponible entre les deux vols. Pour une correspondance autonome, prévoyez une marge si vous devez récupérer et réenregistrer votre bagage, repasser le contrôle de sûreté ou changer de terminal ou d’aéroport.",
+          "Si le retard du premier vol vous fait manquer la correspondance, la compagnie doit vous proposer un vol de remplacement vers votre destination finale, dans le champ des droits européens, si les vols ont été achetés ensemble sous une même référence de réservation. Une indemnisation peut s’ajouter si ses propres conditions sont remplies. Avec des billets séparés en correspondance autonome, ne comptez pas sur un réacheminement vers la destination finale : vérifiez si le vendeur a prévu une garantie et ce qu’elle couvre."
         ]
       },
       {
         "heading": "Quelques long-courriers à comparer",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Les prix indicatifs aller-retour du tableau, lorsqu’ils sont disponibles, donnent un repère pour le billet, pas le coût total avec vos bagages et vos options. Recherchez vos dates, puis vérifiez avant de payer le montant avec les bagages dont vous avez besoin."
         ],
         "routeTable": [
           "paris-new-york",
@@ -568,15 +573,15 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Aller-retour ou deux allers simples ?",
         "paragraphs": [
-          "On croit tous qu’un aller-retour est plus avantageux. C’est vrai assez souvent pour que personne ne vérifie, et faux assez souvent pour que ça vaille quelques minutes. Les compagnies à bas prix vendent chaque trajet séparément, ce qui permet de mélanger deux compagnies ou deux aéroports ; les compagnies classiques proposent parfois des aller-retour très compétitifs.",
-          "Pour comparer : cherchez l’aller-retour, puis chaque aller simple, et comparez le total, bagages compris. Gardez en tête le risque des deux billets : si le premier vol est retardé, la compagnie du second n’a aucune obligation de vous réacheminer. Pour un voyage important, un billet unique rassure, même s’il coûte un peu plus."
+          "Cherchez d’abord un aller-retour, puis un aller simple pour chaque sens. Deux billets séparés vous permettent de comparer d’autres combinaisons de compagnies ou d’aéroports. Additionnez le prix des deux trajets, bagages et transferts compris.",
+          "Acheter l’aller et le retour séparément n’est pas une correspondance autonome : il s’agit de deux trajets en sens inverse. Si l’un des trajets comporte plusieurs vols, vérifiez séparément comment la correspondance est réservée."
         ]
       },
       {
         "heading": "Les réflexes qui évitent les mauvaises surprises",
         "paragraphs": [
           "Enregistrez-vous en ligne, mesurez votre bagage chez vous et gardez une copie de votre carte d’embarquement. Vérifiez l’aéroport exact : certains vols « pour Paris » ou « pour Londres » partent d’un aéroport éloigné de la ville, et le transfert pèse dans le prix réel.",
-          "Au final, comparez toujours le total : billet, bagage, siège si vous y tenez, transport jusqu’à l’aéroport."
+          "Au final, comparez le prix du billet avec vos bagages et vos options, puis ajoutez vos transferts vers l’aéroport de départ et depuis l’aéroport d’arrivée."
         ]
       }
     ],
@@ -590,23 +595,23 @@ export const blogPosts: BlogPost[] = [
     "faq": [
       {
         "question": "Pourquoi un billet low cost finit-il plus cher que prévu ?",
-        "answer": "Parce que bagages, siège, enregistrement et assurances sont souvent facturés en plus du tarif d’appel."
+        "answer": "Les bagages non inclus, le choix du siège ou une assurance facultative peuvent s’ajouter si vous les choisissez. Pour un départ de l’UE, les taxes et frais inévitables et prévisibles doivent déjà figurer dans le prix total affiché."
       },
       {
         "question": "Le bagage cabine est-il toujours gratuit ?",
-        "answer": "Souvent, mais les règles varient selon la compagnie et le tarif. Vérifiez les dimensions et le poids autorisés avant de réserver."
+        "answer": "Vérifiez ce que votre tarif inclut : un petit sac sous le siège n’est pas la même chose qu’une valise cabine. Contrôlez le nombre de bagages, leurs dimensions et le poids autorisé."
       },
       {
         "question": "Un vol avec escale est-il toujours moins cher ?",
-        "answer": "Souvent sur le long-courrier, rarement assez sur un trajet court pour justifier le détour."
+        "answer": "Non. Comparez les offres à vos dates, bagages et transferts compris, et tenez compte du temps total de trajet."
       },
       {
         "question": "Que se passe-t-il si je rate ma correspondance ?",
-        "answer": "Sur un billet unique, la compagnie doit en général vous réacheminer. Avec deux billets séparés, aucune protection de ce type."
+        "answer": "Dans le champ des droits européens, si le retard du premier vol vous fait manquer le suivant et que les vols ont été achetés ensemble sous une même référence, la compagnie doit proposer un vol de remplacement vers la destination finale. Une éventuelle indemnisation obéit à d’autres conditions. Avec des billets séparés en correspondance autonome, vérifiez si une garantie est prévue."
       },
       {
         "question": "Deux allers simples sont-ils parfois moins chers qu’un aller-retour ?",
-        "answer": "Oui, sur certaines liaisons, surtout avec des compagnies low cost. Comparez le total, bagages compris."
+        "answer": "Oui, selon les offres à vos dates. Comparez le total de l’aller et du retour avec les mêmes bagages et les mêmes besoins de transfert."
       }
     ]
   },
@@ -1253,56 +1258,57 @@ export const blogPosts: BlogPost[] = [
     "slug": "vol-marrakech-depuis-la-province",
     "category": "Destinations",
     "metaTitle": "Vol pour Marrakech depuis la province",
-    "title": "Marrakech sans passer par Paris : qui vole depuis chez vous",
-    "description": "Marrakech depuis Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille ou Bâle-Mulhouse : compagnies, durées et conseils pour comparer.",
+    "title": "Marrakech sans passer par Paris : comment trouver un vol direct",
+    "description": "Cherchez un vol sans escale vers Marrakech-Ménara (RAK) depuis un aéroport de province. Comparez les départs et vérifiez l’aller comme le retour à vos dates.",
     "heroImage": "https://images.unsplash.com/photo-1570135460237-510ca82c6781?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-11-03",
+    "updated": "2026-12-31",
     "readingMinutes": 4,
-    "intro": "Marrakech n’est pas réservée aux Parisiens. De Bordeaux à Lille, de nombreuses villes de province ont des vols, et partir de chez soi évite un train, parfois une nuit d’hôtel, et toujours du stress.",
+    "intro": "Pour chercher un vol direct vers Marrakech sans passer par Paris, sélectionnez Marrakech-Ménara (RAK), pas « Maroc ». Commencez par l’aéroport le plus proche de chez vous et vérifiez qu’il existe une option sans escale dans les deux sens à vos dates.",
     "sections": [
       {
         "heading": "Qui vole depuis où",
         "paragraphs": [
-          "Le tableau ci-dessous reprend les compagnies relevées au départ des principales villes, d’après des relevés publics d’offres. L’offre varie selon la saison, donc vérifiez toujours les jours de desserte."
+          "Le tableau donne un exemple de compagnie qui affiche une liaison sans escale vers Marrakech-Ménara (RAK) pour chaque départ, d’après les sites des aéroports ou des compagnies consultés le 31 décembre 2026. Ce n’est ni une liste complète ni une garantie pour vos dates. Une compagnie qui dessert une autre ville au Maroc depuis votre aéroport ne vole pas forcément vers Marrakech.",
+          "Indiquez vos dates d’aller et de retour, puis activez le filtre « Sans escale » ou « Vols directs » s’il est proposé. Ouvrez le détail du billet : l’aller doit arriver à RAK sans escale et le retour doit repartir de RAK sans escale."
         ],
         "table": {
           "headers": [
             "Départ",
-            "Compagnies relevées vers le Maroc"
+            "Exemple de compagnie vers Marrakech (RAK)"
           ],
           "rows": [
             [
               "Lyon",
-              "Air Arabia Maroc, easyJet, Transavia, Royal Air Maroc, Volotea"
+              "Transavia"
             ],
             [
               "Marseille",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, Transavia"
+              "Ryanair"
             ],
             [
               "Toulouse",
-              "Ryanair, Air Arabia Maroc, Royal Air Maroc, easyJet"
+              "Ryanair"
             ],
             [
               "Bordeaux",
-              "Air Arabia Maroc, easyJet, Royal Air Maroc, Volotea"
+              "easyJet"
             ],
             [
               "Nantes",
-              "easyJet, Ryanair, Royal Air Maroc, Transavia, Volotea"
+              "Volotea"
             ],
             [
               "Nice",
-              "easyJet, Royal Air Maroc"
+              "easyJet"
             ],
             [
               "Lille",
-              "TUI fly, Ryanair, Transavia, easyJet, Royal Air Maroc, Volotea"
+              "easyJet"
             ],
             [
               "Bâle-Mulhouse",
-              "Air Arabia Maroc, easyJet"
+              "easyJet"
             ]
           ]
         }
@@ -1316,7 +1322,7 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Les prix du moment, ville par ville",
         "paragraphs": [
-          "Relevés récents du réseau de partenaires HiFlight, recalculés chaque jour : ce sont des planchers aller-retour pour des départs dans les six prochains mois, pas des prix garantis. Le tarif final se confirme chez le partenaire."
+          "Ces relevés HiFlight donnent des prix aller-retour indicatifs sur les dates de départ disponibles dans l’échantillon. Le prix le plus bas n’est pas nécessairement celui d’un vol sans escale, et la part de vols directs parmi les offres relevées ne dit pas si un direct est disponible à vos dates."
         ],
         "routeTable": [
           "lyon-marrakech",
@@ -1332,28 +1338,28 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Quand partir",
         "paragraphs": [
-          "Le printemps et l’automne sont les saisons les plus agréables. L’été est très chaud, avec des prix souvent plus bas. Les vacances scolaires font monter les tarifs."
+          "Le programme peut changer selon la saison et le jour de la semaine. Si vos dates sont flexibles, testez la veille ou le lendemain pour l’aller et pour le retour. Si vos dates sont fixes, comparez un autre aéroport accessible et vérifiez le programme de la compagnie pour le mois qui vous intéresse."
         ]
       },
       {
         "heading": "Avant de réserver",
         "paragraphs": [
-          "Certaines liaisons ne sont pas quotidiennes : vérifiez les jours de vol. Regardez aussi les bagages inclus, et les formalités d’entrée selon votre nationalité."
+          "Avant de payer, vérifiez l’aéroport exact dans les deux sens, les horaires et les bagages inclus. Consultez aussi les formalités d’entrée qui s’appliquent à votre passeport."
         ]
       }
     ],
     "faq": [
       {
-        "question": "Quelles villes de province ont des vols vers Marrakech ?",
-        "answer": "Lyon, Marseille, Nice, Toulouse, Bordeaux, Nantes, Lille et Bâle-Mulhouse, entre autres. L’offre varie selon la saison."
+        "question": "Comment vérifier qu’un aller-retour pour Marrakech est sans escale ?",
+        "answer": "Sélectionnez Marrakech-Ménara (RAK) et ouvrez le détail de chaque trajet. Vérifiez qu’aucun arrêt n’est indiqué à l’aller ni au retour, même si le premier résultat affiche la mention « direct »."
       },
       {
-        "question": "Combien de temps dure le vol ?",
-        "answer": "Environ 2 h 30 à 3 h 20 selon la ville de départ."
+        "question": "Que faire si aucun direct n’apparaît à mes dates ?",
+        "answer": "Vérifiez le programme de la compagnie pour le mois recherché. Si vous pouvez bouger vos dates, testez les jours voisins. Sinon, essayez un autre aéroport de départ en tenant compte du temps et du coût pour vous y rendre."
       },
       {
         "question": "Est-ce moins cher de partir de Paris ?",
-        "answer": "Pas toujours. Comparez le prix total, transport jusqu’à l’aéroport compris, avec un vol direct depuis votre région."
+        "answer": "Pas toujours. Comparez le total porte à porte au même niveau de bagages : billet, accès à l’aéroport et éventuelle nuit d’hôtel."
       }
     ],
     "relatedRoutes": [
@@ -1365,6 +1371,10 @@ export const blogPosts: BlogPost[] = [
       "nantes-marrakech",
       "lille-marrakech",
       "bale-mulhouse-marrakech"
+    ],
+    "hideRelatedRouteEstimates": true,
+    "relatedPosts": [
+      "compagnies-low-cost-frais-caches"
     ]
   },
   {
