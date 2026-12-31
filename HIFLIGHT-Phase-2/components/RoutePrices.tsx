@@ -2,10 +2,10 @@ import type { FlightRoute } from "@/lib/content";
 import type { RouteStats } from "@/lib/route-stats";
 
 const euro = (value: number) => `${value} €`;
-const frDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const frDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
- * Indicateurs de prix d’un trajet, à partir de relevés récents (voir lib/route-data.ts).
+ * Indicateurs de prix d’un trajet, à partir de recherches antérieures (voir lib/route-data.ts).
  * Rendu serveur, sans JavaScript client : l’histogramme est en CSS et chaque valeur est aussi en texte.
  */
 export default function RoutePrices({ route, stats }: { route: FlightRoute; stats: RouteStats }) {
@@ -15,7 +15,7 @@ export default function RoutePrices({ route, stats }: { route: FlightRoute; stat
   return (
     <section aria-labelledby="prix-par-mois">
       <h2 id="prix-par-mois">Prix {pair} : par mois, par jour, en direct</h2>
-      <p>Tarifs aller-retour les plus bas récemment relevés pour les prochains mois. Ils servent de repère pour choisir une période, pas de prix garanti.</p>
+      <p>Tarifs aller-retour les plus bas issus de recherches antérieures pour les prochains mois. Ils servent de repère pour choisir une période, pas de prix garanti.</p>
 
       <dl className="stat-cards">
         <div><dt>Prix le plus bas relevé</dt><dd>{euro(stats.lowest.price)}<small>en {stats.lowest.monthLabel}</small></dd></div>
@@ -53,7 +53,7 @@ export default function RoutePrices({ route, stats }: { route: FlightRoute; stat
       ) : null}
 
       <p className="price-note">
-        Méthode : prix aller-retour les plus bas relevés par le réseau de partenaires HiFlight sur {stats.sample} dates de départ, actualisés chaque jour (dernier calcul le {frDate.format(new Date(stats.updatedAt))}).
+        Méthode : prix aller-retour les plus bas issus de recherches antérieures, sur {stats.sample} dates de départ. Statistiques calculées le {frDate.format(new Date(stats.updatedAt))}.
         Prix indicatifs, susceptibles de ne plus être disponibles ; le montant définitif est celui affiché par le partenaire avant le paiement.
       </p>
     </section>

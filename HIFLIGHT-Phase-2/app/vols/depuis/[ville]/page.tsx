@@ -32,10 +32,10 @@ export default async function DepartureCityPage({ params }: { params: Promise<{ 
   const cheapest = withStats.filter((item) => item.stats).sort((a, b) => (a.stats!.lowest.price - b.stats!.lowest.price)).slice(0, 3);
   const destinationNames = routes.slice(0, 6).map((route) => route.destination).join(", ");
   const faq = [
-    { question: `Quelles sont les destinations au départ de ${city.name} ?`, answer: `HiFlight compare ${routes.length} liaisons ${city.from}, par exemple ${destinationNames}. Chaque page indique la durée du vol, les prix par mois et des conseils pour réserver.` },
+    { question: `Quelles sont les destinations au départ de ${city.name} ?`, answer: `HiFlight compare ${routes.length} liaisons ${city.from}, par exemple ${destinationNames}. Chaque page indique la durée du vol, des conseils pour réserver et des prix par mois lorsque les données sont suffisantes.` },
     { question: `Quel aéroport utiliser ${city.from} ?`, answer: `${city.airport}. ${city.tip}` },
-    ...(cheapest.length ? [{ question: `Quels sont les vols les moins chers ${city.from} ?`, answer: `Sur les derniers relevés, les prix de départ les plus bas sont ${cheapest.map(({ route, stats }) => `${route.destination} dès ${stats!.lowest.price} €`).join(", ")} (aller-retour). Les prix changent chaque jour : confirmez-les avant de réserver.` }] : []),
-    { question: "Les prix affichés sont-ils garantis ?", answer: "Non : ce sont des prix indicatifs relevés récemment. Le prix final est confirmé chez le partenaire au moment de la réservation." },
+    ...(cheapest.length ? [{ question: `Quels sont les vols les moins chers ${city.from} ?`, answer: `Parmi les dates analysées, les prix de départ les plus bas sont ${cheapest.map(({ route, stats }) => `${route.destination} dès ${stats!.lowest.price} €`).join(", ")} (aller-retour). Ces prix indicatifs sont issus de recherches antérieures : confirmez-les avant de réserver.` }] : []),
+    { question: "Les prix affichés sont-ils garantis ?", answer: "Non : ce sont des prix indicatifs issus de recherches antérieures. Le prix final est confirmé chez le partenaire au moment de la réservation." },
   ];
 
   return (
@@ -87,7 +87,7 @@ export default async function DepartureCityPage({ params }: { params: Promise<{ 
             </section>
           );
         })}
-        <p className="price-note">Prix indicatifs aller-retour relevés récemment ; le tarif final est confirmé chez le partenaire.</p>
+        <p className="price-note">Prix indicatifs aller-retour issus de recherches antérieures. Le tarif final est confirmé chez le partenaire.</p>
         <section>
           <h2>Questions fréquentes</h2>
           <dl className="faq-inline">
