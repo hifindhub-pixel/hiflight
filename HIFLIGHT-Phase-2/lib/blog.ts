@@ -786,7 +786,7 @@ export const blogPosts: BlogPost[] = [
         "list": [
           "Heathrow : Elizabeth line vers plusieurs gares centrales, Heathrow Express vers Paddington (environ 15 min depuis les terminaux 2 et 3), ou Piccadilly line en métro (environ 50 min jusqu’au centre).",
           "Gatwick : trains depuis le terminal Sud vers Victoria ou London Bridge. Le Gatwick Express rejoint Victoria en environ 30 min ; un train Southern ou Thameslink peut être plus adapté à votre quartier.",
-          "Luton : train depuis Luton Airport Parkway vers St Pancras International (dès 22 min avec le Luton Airport Express), puis correspondance avec le DART entre la gare et le terminal (environ 4 min). Ajoutez l’attente entre les deux.",
+          "Luton : prenez le DART du terminal jusqu’à Luton Airport Parkway (environ 4 min), puis le train vers St Pancras International (dès 22 min avec le Luton Airport Express). Ajoutez l’attente entre les deux.",
           "Stansted : train vers Liverpool Street (environ 48 min) ou Tottenham Hale, pour rejoindre l’est ou le nord de Londres.",
           "London City : DLR vers le réseau urbain, notamment Bank (environ 21 min), pratique pour la City et les Docklands.",
           "Southend : train vers Liverpool Street ; vérifiez les liaisons et les horaires à vos dates."
