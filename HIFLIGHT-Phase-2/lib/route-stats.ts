@@ -1,7 +1,7 @@
 // Module volontairement pur (aucun import) : il se teste hors Next.js avec
 // `node --experimental-strip-types scripts/test-route-stats.mjs`.
 
-export type Offer = { depart_date?: string; value?: number; number_of_changes?: number };
+export type Offer = { depart_date?: string; return_date?: string; value?: number; number_of_changes?: number };
 
 export type MonthStat = { key: string; label: string; min: number; directMin: number | null };
 export type WeekdayStat = { label: string; avg: number };
@@ -38,6 +38,12 @@ function weekdayOf(date: string): number | null {
 
 const valid = (offer: Offer): offer is Offer & { value: number } => typeof offer.value === "number" && Number.isFinite(offer.value) && offer.value > 0;
 
+function isIsoDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /**
  * Agrège les offres « month-matrix » (une liste par mois) en indicateurs lisibles.
  * Retourne null quand les données sont trop maigres pour être affichées honnêtement.
@@ -54,9 +60,11 @@ export function buildStats(byMonth: { key: string; offers: Offer[] }[], now: Dat
     const usable = offers.filter((offer): offer is Offer & { value: number; depart_date: string } => {
       if (!valid(offer)) return false;
       const date = offer.depart_date;
-      if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < calculatedOn || date.slice(0, 7) !== key) return false;
-      const parsed = new Date(`${date}T00:00:00Z`);
-      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+      if (!isIsoDate(date) || date < calculatedOn || date.slice(0, 7) !== key) return false;
+      // Toutes les statistiques sont annoncées en aller-retour : une date de
+      // retour réelle et strictement postérieure au départ est indispensable.
+      // Cette seconde barrière protège aussi les données déjà mises en cache.
+      return isIsoDate(offer.return_date) && offer.return_date > date;
     });
     if (!usable.length) continue;
     const min = Math.min(...usable.map((offer) => offer.value));

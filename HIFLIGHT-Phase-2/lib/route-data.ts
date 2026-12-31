@@ -6,18 +6,20 @@ import { createPriceCollector, type MonthResult } from "./price-collector";
 
 const collectMonth = createPriceCollector();
 const cacheable = (value: MonthResult) => value.kind === "data" || value.kind === "empty";
-class InvalidMonth extends Error { constructor(readonly kind: string) { super(kind); } }
+class InvalidMonth extends Error {
+  constructor(readonly kind: string, readonly rejectedTripType: number) { super(kind); }
+}
 async function collectValidatedMonth(url: URL, token: string): Promise<MonthResult> {
   // Cache only a validated result, never an HTTP 200 error envelope or malformed JSON.
   // The explicit Next cache scope keeps the uncached upstream fetch inside a static-safe boundary.
   try {
     return await unstable_cache(async () => {
       const result = await collectMonth(url, token);
-      if (!cacheable(result)) throw new InvalidMonth(result.kind);
+      if (!cacheable(result)) throw new InvalidMonth(result.kind, result.rejectedTripType);
       return result;
-    }, ["flight-month-validated-v1", url.toString()], { revalidate: 86400 })();
+    }, ["flight-month-validated-roundtrip-v2", url.toString()], { revalidate: 86400 })();
   } catch (error) {
-    return { offers: [], kind: error instanceof InvalidMonth ? error.kind : "cache-error" };
+    return { offers: [], kind: error instanceof InvalidMonth ? error.kind : "cache-error", rejectedTripType: error instanceof InvalidMonth ? error.rejectedTripType : 0 };
   }
 }
 const buildMonthCache = new Map<string, { at: number; promise: Promise<MonthResult> }>();
@@ -81,8 +83,8 @@ export const getRouteStats = cache(async (route: FlightRoute): Promise<RouteStat
     throw new Error("[prix] Authentification Travelpayouts refusée (HTTP 401). Vérifiez TP_TOKEN dans les variables de BUILD ; publication annulée.");
   }
   const stats = buildStats(keys.map((key, index) => ({ key, offers: results[index].offers })), start);
-  if (!stats || results.some((item) => item.kind !== "data" && item.kind !== "empty")) {
-    console.warn(`[prix] ${route.slug}: ${keys.map((key, index) => `${key}=${results[index].kind}:${results[index].offers.length}`).join(" ")}`);
+  if (!stats || results.some((item) => item.rejectedTripType > 0 || (item.kind !== "data" && item.kind !== "empty"))) {
+    console.warn(`[prix] ${route.slug}: ${keys.map((key, index) => `${key}=${results[index].kind}:${results[index].offers.length}${results[index].rejectedTripType ? `:trip-rejected=${results[index].rejectedTripType}` : ""}`).join(" ")}`);
   }
   return stats;
 });

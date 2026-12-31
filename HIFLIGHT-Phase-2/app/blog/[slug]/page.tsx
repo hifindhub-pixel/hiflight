@@ -168,7 +168,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 const best = lowest(rows);
                 return (
                   <figure className="mag-table mag-prices">
-                    <figcaption><strong>Prix de référence</strong><span>Aller-retour{calculatedOn ? ` · calcul du ${dateFormat.format(new Date(calculatedOn))}` : ""}</span></figcaption>
+                    <figcaption><strong>Prix de référence</strong><span>Aller-retour{calculatedOn ? ` · statistiques calculées le ${dateFormat.format(new Date(calculatedOn))}` : ""}</span></figcaption>
                     <div className="table-scroll">
                       <table className="data-table ref-table wide">
                         <thead><tr><th>Trajet</th><th>Prix le plus bas</th><th>Mois le moins cher</th><th>Jour le moins cher</th><th>Vols directs</th></tr></thead>
@@ -183,7 +183,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         ) : null)}</tbody>
                       </table>
                     </div>
-                    <p className="price-note">Ce sont des planchers relevés pour des départs dans les six prochains mois, pas des prix garantis : le tarif final se confirme chez la compagnie.</p>
+                    <p className="price-note">Ces prix indicatifs sont issus de recherches antérieures pour des départs dans les six prochains mois. Le tarif final est confirmé chez le partenaire.</p>
                   </figure>
                 );
               })() : null}
@@ -229,14 +229,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   </Link>
                 ))}
               </div>
-              {cards.some(({ stats }) => stats) ? <p className="price-note">Prix indicatifs relevés récemment, aller-retour. Le tarif final est confirmé chez le partenaire.</p> : null}
+              {cards.some(({ stats }) => stats) ? <p className="price-note">Prix indicatifs aller-retour issus de recherches antérieures. Le tarif final est confirmé chez le partenaire.</p> : null}
             </section>
           ) : null}
 
           <aside className="mag-endcta">
             <div>
               <strong>Le prix du jour sur votre trajet</strong>
-              <p>{post.hideRelatedRouteEstimates ? "Une recherche HiFlight compare les offres de ses partenaires au moment où vous la lancez. Vérifiez le prix final, les bagages et les conditions du tarif choisi." : "Prix, horaires et conditions bougent vite : les chiffres de cet article datent de sa mise à jour. Une recherche HiFlight compare en quelques secondes les offres de ses partenaires."}</p>
+              <p>{post.hideRelatedRouteEstimates ? "Une recherche HiFlight compare les offres de ses partenaires au moment où vous la lancez. Vérifiez le prix final, les bagages et les conditions du tarif choisi." : "Les prix de référence sont issus de recherches antérieures et peuvent changer. Une recherche HiFlight compare les offres de ses partenaires au moment où vous la lancez."}</p>
             </div>
             <Link href="/#recherche">Lancer une recherche →</Link>
           </aside>

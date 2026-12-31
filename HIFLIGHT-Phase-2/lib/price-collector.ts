@@ -2,8 +2,15 @@ import type { Offer } from './route-stats';
 
 type FetchOptions = RequestInit;
 type Fetcher = (url: URL, options: FetchOptions) => Promise<Response>;
-export type MonthResult = { offers: Offer[]; kind: string };
-const result = (kind: string, offers: Offer[] = []): MonthResult => ({ kind, offers });
+export type MonthResult = { offers: Offer[]; kind: string; rejectedTripType: number };
+const result = (kind: string, offers: Offer[] = [], rejectedTripType = 0): MonthResult => ({ kind, offers, rejectedTripType });
+
+// Keep this guard on the ingestion side, before the result can enter a cache.
+function isIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
 
 /** Provider documents X-Rate-Limit-Reset as seconds until the limit resets. */
 export function quotaDelay(headers: Headers, now: number): number {
@@ -81,14 +88,20 @@ export function createPriceCollector(options: {
           if (data.success === false || !Array.isArray(data.data)) return result('invalid-payload');
           if (!data.data.length) return result('empty');
           const requestedMonth = url.searchParams.get('month')?.slice(0, 7);
+          let rejectedTripType = 0;
           const offers = data.data.filter((o): o is Offer => {
             if (typeof o !== 'object' || o === null || typeof o.value !== 'number' || !Number.isFinite(o.value) || o.value <= 0) return false;
             const date = o.depart_date;
-            if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.slice(0, 7) !== requestedMonth) return false;
-            const parsed = new Date(`${date}T00:00:00Z`);
-            return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+            if (!isIsoDate(date) || date.slice(0, 7) !== requestedMonth) return false;
+            // HTTP 200 and one_way=false are not enough to prove a round trip.
+            if (!isIsoDate(o.return_date) || o.return_date <= date) {
+              rejectedTripType++;
+              return false;
+            }
+            return true;
           });
-          return offers.length ? result('data', offers) : result('invalid-offers');
+          if (offers.length) return result('data', offers, rejectedTripType);
+          return result(rejectedTripType ? 'invalid-trip-type' : 'invalid-offers', [], rejectedTripType);
         }
       } catch { last = 'network'; if (++transientFailures >= 2) return result(last); }
       if (now() + 1000 >= deadline) return result(last);

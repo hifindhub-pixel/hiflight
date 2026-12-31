@@ -115,7 +115,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
               {stats.directLowest ? `Le vol direct le moins cher relevé est à ${stats.directLowest} €. ` : ""}
               {stats.cheapestWeekday ? `Le jour de départ le moins cher est le ${stats.cheapestWeekday.label} (environ ${stats.cheapestWeekday.avg} €). ` : ""}
               {stats.directShare !== null ? `${stats.directShare} % des offres relevées sont des vols directs. ` : ""}
-              {`Calcul du ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${stats.updatedAt}T00:00:00Z`))} sur ${stats.sample} dates de départ ; prix indicatifs.`}
+              {`Statistiques calculées le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${stats.updatedAt}T00:00:00Z`))} sur ${stats.sample} dates de départ ; prix indicatifs.`}
             </p>
           </aside>
         ) : null}

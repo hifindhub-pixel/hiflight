@@ -10,8 +10,18 @@ assert.equal(await single(new Response(JSON.stringify({success:false,data:[]})))
 assert.equal(await single(new Response('{}')),'invalid-payload');
 assert.equal(await single(ok([null,{value:0}])),'invalid-offers');
 const unusable=[{value:123},{value:100,depart_date:'2027-01-32'},{value:100,depart_date:'2027-02-01'},{value:100,depart_date:'2027-1-01'}]; assert.equal(await single(ok(unusable)),'invalid-offers');
-let invalidThenValid=fixture([ok(unusable),ok([{value:99,depart_date:'2027-01-28'}])]); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'invalid-offers'); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'data'); assert.equal(invalidThenValid.starts.length,2);
-let f=fixture([ok([null,{value:0},{value:123,depart_date:'2027-01-10'}])]);assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[{value:123,depart_date:'2027-01-10'}]});
+let invalidThenValid=fixture([ok(unusable),ok([{value:99,depart_date:'2027-01-28',return_date:'2027-02-04'}])]); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'invalid-offers'); assert.equal((await invalidThenValid.collect(url,'fixture')).kind,'data'); assert.equal(invalidThenValid.starts.length,2);
+let f=fixture([ok([null,{value:0},{value:123,depart_date:'2027-01-10',return_date:'2027-01-17'}])]);assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[{value:123,depart_date:'2027-01-10',return_date:'2027-01-17'}],rejectedTripType:0});
+// Realistic 200 response may omit return_date even with one_way=false.
+const validTrip={value:123,depart_date:'2027-01-10',return_date:'2027-01-17'};
+const badReturns=[undefined,'',null,20270117,'2027-01-10','2027-01-09','2027-01-32','2027-02-29','2027-01-17T00:00:00Z'];
+const wrongType=badReturns.map(return_date=>({value:1,depart_date:'2027-01-10',return_date}));
+f=fixture([ok(wrongType),ok([validTrip])]);
+assert.deepEqual(await f.collect(url,'fixture'),{kind:'invalid-trip-type',offers:[],rejectedTripType:badReturns.length});
+assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[validTrip],rejectedTripType:0});
+assert.equal(f.starts.length,2);
+f=fixture([ok([...wrongType,validTrip,{value:0}])]);
+assert.deepEqual(await f.collect(url,'fixture'),{kind:'data',offers:[validTrip],rejectedTripType:badReturns.length});
 f=fixture([new Response('',{status:401})]);assert.equal((await f.collect(url,'fixture')).kind,'http-401');assert.equal(f.starts.length,1);
 // One rejected credential must not generate hundreds of upstream calls. A new token is not blocked.
 f=fixture([new Response('',{status:401}),ok([])]);const rejected=await Promise.all(Array.from({length:20},()=>f.collect(url,'fixture')));assert.ok(rejected.every(x=>x.kind==='http-401'));assert.equal(f.starts.length,1);assert.equal((await f.collect(url,'replacement')).kind,'empty');assert.equal(f.starts.length,2);
