@@ -155,8 +155,8 @@ export const routeGuides: Record<string, RouteGuide> = {
     arrivalHeading: "D’Orly ou de CDG à votre hébergement à La Réunion",
     arrival: [
       "Des vols sans escale rejoignent Roland-Garros (RUN) depuis Paris-Orly (ORY) et Paris-Charles de Gaulle (CDG). Dans le comparateur, cochez « Vols directs uniquement » si vous ne voulez pas d’escale. Avant de payer, vérifiez le code de l’aéroport parisien et l’absence d’escale dans le détail de l’aller et du retour.",
-      "À l’arrivée, la ligne T de Car Jaune dessert la gare routière de Saint-Denis, passe par Saint-Paul et Saint-Gilles-les-Bains sur la côte ouest et continue vers Saint-Pierre, dans le sud. Consultez Car Jaune pour vérifier l’arrêt le plus proche de votre hébergement et les horaires à votre date d’arrivée.",
-      "Si le dernier car est trop tôt ou si votre hébergement est loin d’un arrêt, comparez le taxi et la location de voiture. L’aéroport indique où les trouver près du terminal, dans sa rubrique « Moyens de transport »."
+      "À l’arrivée, la ligne T de Car Jaune dessert la gare routière de Saint-Denis, passe par Saint-Paul et Saint-Gilles-les-Bains sur la côte ouest et continue vers Saint-Pierre, dans le sud. Vérifiez les horaires pour le jour de votre arrivée et la distance entre l’arrêt et votre hébergement.",
+      "Si le dernier car part avant votre arrivée ou si votre hébergement est loin d’un arrêt, comparez le taxi et la location de voiture. Les taxis attendent devant le terminal et les loueurs se trouvent à quelques mètres de l’aérogare."
     ],
     documentsHeading: "Carte d’identité ou passeport pour La Réunion ?",
     documents: [
