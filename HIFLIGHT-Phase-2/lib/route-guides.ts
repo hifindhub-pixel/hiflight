@@ -148,19 +148,20 @@ export const routeGuides: Record<string, RouteGuide> = {
     ]
   },
   "paris-la-reunion": {
-    checkedOn: "2026-12-09",
+    checkedOn: "2027-01-01",
     searchTitle: "Vol Paris La Réunion dès {price} € · {duration}",
     fallbackSearchTitle: "Vol Paris–La Réunion : vols directs, Saint-Denis",
     fallbackSearchDescription: "Comparez les vols Paris–La Réunion vers Saint-Denis (RUN) pour vos dates. Vol direct d’environ 11 h, départ Orly ou CDG, bagages à vérifier.",
-    arrivalHeading: "De l’aéroport Roland-Garros à Saint-Denis et au reste de l’île",
+    arrivalHeading: "D’Orly ou de CDG à votre hébergement à La Réunion",
     arrival: [
-      "L’aéroport Roland-Garros se trouve à Sainte-Marie, à quelques kilomètres de Saint-Denis. Des lignes de car Car Jaune relient l’aéroport à Saint-Denis et à d’autres villes de l’île ; le site de l’aéroport annonce 2 € le trajet sur ces lignes.",
-      "Pour rejoindre le sud ou l’ouest de l’île avec des bagages, comparez le car, le taxi (demandez le tarif avant de monter) et la voiture de location. Les loueurs sont présents à la sortie de l’aéroport : réservez-la tôt si vous arrivez pendant les vacances scolaires."
+      "Des vols sans escale rejoignent Roland-Garros (RUN) depuis Paris-Orly (ORY) et Paris-Charles de Gaulle (CDG). Dans le comparateur, cochez « Vols directs uniquement » si vous ne voulez pas d’escale. Avant de payer, vérifiez le code de l’aéroport parisien et l’absence d’escale dans le détail de l’aller et du retour.",
+      "À l’arrivée, la ligne T de Car Jaune dessert la gare routière de Saint-Denis, passe par Saint-Paul et Saint-Gilles-les-Bains sur la côte ouest et continue vers Saint-Pierre, dans le sud. Consultez Car Jaune pour vérifier l’arrêt le plus proche de votre hébergement et les horaires à votre date d’arrivée.",
+      "Si le dernier car est trop tôt ou si votre hébergement est loin d’un arrêt, comparez le taxi et la location de voiture. L’aéroport indique où les trouver près du terminal, dans sa rubrique « Moyens de transport »."
     ],
-    documentsHeading: "Pas de visa : vérifiez simplement vos pièces d’identité",
+    documentsHeading: "Carte d’identité ou passeport pour La Réunion ?",
     documents: [
-      "La Réunion est un département français : un voyageur français n’a besoin d’aucun visa. Il présente une pièce d’identité en cours de validité à l’embarquement.",
-      "Contrôlez la date d’expiration de la pièce de chaque voyageur, enfants compris, avant de payer le billet."
+      "Pour un voyageur français dont le trajet reste en France, une carte nationale d’identité ou un passeport en cours de validité suffit selon Service Public. Vérifiez aussi les documents acceptés par votre transporteur.",
+      "En cas d’escale à l’étranger, les documents requis peuvent changer même sans quitter l’aéroport. Consultez la fiche F398 de Service Public selon le pays de transit et vérifiez les règles applicables si un mineur voyage."
     ]
   },
   "paris-pointe-a-pitre": {
