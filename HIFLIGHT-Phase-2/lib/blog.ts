@@ -774,7 +774,7 @@ export const blogPosts: BlogPost[] = [
     "description": "Comparez les aéroports de Londres : Gatwick ou Luton, Stansted, Heathrow et City. Temps et gares de transfert, coût total et formalités ETA.",
     "heroImage": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=1600&q=75",
     "published": "2026-11-02",
-    "updated": "2026-12-31",
+    "updated": "2027-01-02",
     "readingMinutes": 6,
     "intro": "Pour rejoindre le centre de Londres, Gatwick est pratique pour Victoria ou London Bridge, Luton pour St Pancras, Stansted pour Liverpool Street. Heathrow dessert plusieurs quartiers en métro ou en train, et London City est proche de l’est de Londres. Le bon choix dépend surtout de l’adresse de votre logement et du coût total du trajet.",
     "sections": [
@@ -795,9 +795,9 @@ export const blogPosts: BlogPost[] = [
       {
         "heading": "Gatwick ou Luton, et Gatwick ou Stansted ?",
         "paragraphs": [
-          "Gatwick est souvent plus simple si votre hébergement se trouve près de Victoria ou de London Bridge : le train part directement de l’aéroport (terminal Sud). Pour St Pancras, King’s Cross ou le nord du centre, Luton peut être intéressant ; ajoutez la correspondance DART au temps et au prix annoncés.",
-          "Stansted peut être pratique si vous logez près de Liverpool Street ou si vous souhaitez poursuivre vers Tottenham Hale. Comparez alors Gatwick et Stansted jusqu’à l’adresse de votre hôtel, pas seulement la gare centrale annoncée.",
-          "Avant de choisir, additionnez le billet aller-retour, les bagages et les transferts pour chaque voyageur. Vérifiez aussi l’heure d’arrivée et le dernier train ou car de retour. Les itinéraires et horaires sont à contrôler sur les sites des aéroports et Transport for London."
+          "Gatwick est souvent plus simple si vous logez près de Victoria ou de London Bridge. Si vous arrivez au terminal Nord, comptez la navette vers la gare du terminal Sud. Pour St Pancras ou King’s Cross, comparez avec Luton en incluant le DART et l’attente du train. Pour Liverpool Street ou Tottenham Hale, comparez plutôt avec Stansted.",
+          "Comparez jusqu’à la porte de votre logement : incluez l’attente, les correspondances et le trajet depuis la gare ou l’arrêt du car. Additionnez le vol, les bagages et les transferts à l’aller comme au retour, pour tous les voyageurs. À Luton, vérifiez si le DART est déjà compris dans votre billet de train.",
+          "Vous arrivez tard ? Repérez le dernier train ou car que vous pouvez prendre après le contrôle des passeports et la récupération des bagages. Vérifiez aussi la dernière correspondance vers votre quartier et l’heure limite d’accès au logement. Si la marge est trop courte, comparez avec un vol plus tôt. Au retour, calculez à rebours depuis l’heure à laquelle vous devez être au terminal. Avec deux vols sur des réservations séparées, vérifiez si vous devrez récupérer et réenregistrer vos bagages en soute."
         ]
       },
       {
